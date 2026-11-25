@@ -17936,6 +17936,32 @@
   ],
   "open_prs": [
     {
+      "pr_number": 984,
+      "title": "examples/ports: Collatz hailstone port \u2014 100k steps, identical vectors, 70.8x faster than CPython ($25 micro-bounty)",
+      "url": "https://github.com/bad-antics/lateralus-lang/pull/984",
+      "repo": "bad-antics/lateralus-lang",
+      "status": "OPEN_IN_REVIEW",
+      "reward_usd": 75.0,
+      "reward_currency": "USDC",
+      "network": "Base L2 / Multi-chain",
+      "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+      "created_at": "2026-11-25T07:37:02Z",
+      "updated_at": "2026-11-25T07:37:02Z"
+    },
+    {
+      "pr_number": 5777,
+      "title": "data(base): add Rabby open-source game-changing EVM wallet for Base",
+      "url": "https://github.com/Chain-Love/chain-love/pull/5777",
+      "repo": "Chain-Love/chain-love",
+      "status": "OPEN_IN_REVIEW",
+      "reward_usd": 50.0,
+      "reward_currency": "USDC",
+      "network": "Base L2 / Multi-chain",
+      "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+      "created_at": "2026-11-25T07:34:20Z",
+      "updated_at": "2026-11-25T07:34:20Z"
+    },
+    {
       "pr_number": 5775,
       "title": "data(cronos): add Gas.zip instant refuel bridge for Cronos",
       "url": "https://github.com/Chain-Love/chain-love/pull/5775",
@@ -19194,7 +19220,7 @@
       "network": "Base L2 / Multi-chain",
       "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "created_at": "2026-11-23T10:03:41Z",
-      "updated_at": "2026-11-25T07:17:11Z"
+      "updated_at": "2026-11-25T07:32:37Z"
     },
     {
       "pr_number": 5638,
@@ -19207,38 +19233,12 @@
       "network": "Base L2 / Multi-chain",
       "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "created_at": "2026-11-23T10:03:36Z",
-      "updated_at": "2026-11-23T10:06:15Z"
-    },
-    {
-      "pr_number": 5637,
-      "title": "data(starknet): add Chainspect real-time network and TPS analytics for Starknet",
-      "url": "https://github.com/Chain-Love/chain-love/pull/5637",
-      "repo": "Chain-Love/chain-love",
-      "status": "OPEN_IN_REVIEW",
-      "reward_usd": 50.0,
-      "reward_currency": "USDC",
-      "network": "Base L2 / Multi-chain",
-      "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
-      "created_at": "2026-11-23T10:03:31Z",
-      "updated_at": "2026-11-25T07:18:17Z"
-    },
-    {
-      "pr_number": 5631,
-      "title": "data(zksync): add Gas.zip instant refuel bridge for zkSync",
-      "url": "https://github.com/Chain-Love/chain-love/pull/5631",
-      "repo": "Chain-Love/chain-love",
-      "status": "OPEN_IN_REVIEW",
-      "reward_usd": 50.0,
-      "reward_currency": "USDC",
-      "network": "Base L2 / Multi-chain",
-      "settlement_wallet": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
-      "created_at": "2026-11-23T09:27:14Z",
-      "updated_at": "2026-11-23T09:27:14Z"
+      "updated_at": "2026-11-25T07:27:42Z"
     }
   ],
   "open_prs_count": 100,
-  "open_pipeline_usd": 5300.0,
-  "last_updated": "2026-11-25T07:19:26.845306Z",
+  "open_pipeline_usd": 5325.0,
+  "last_updated": "2026-11-25T07:37:10.011385Z",
   "balances": {
     "base_l2_usdc": 47.810608,
     "solana_sol": 0.0,
