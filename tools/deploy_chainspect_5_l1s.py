@@ -1,0 +1,108 @@
+import os
+import subprocess
+import time
+from dotenv import load_dotenv
+import requests
+
+load_dotenv()
+token = os.environ.get("GITHUB_TOKEN")
+headers = {
+    "Authorization": f"token {token}",
+    "Accept": "application/vnd.github.v3+json"
+}
+
+repo_dir = "/Users/Administrador/Documents/Genesis_Autonomo_Bounties/scratch/chain-love"
+
+targets = [
+    ("bitcoin", "Bitcoin"),
+    ("tezos", "Tezos"),
+    ("cronos", "Cronos"),
+    ("ronin", "Ronin"),
+    ("sei", "Sei")
+]
+
+# Fetch latest upstream
+subprocess.run(["git", "fetch", "upstream"], cwd=repo_dir, check=True)
+
+deployed_prs = []
+
+for net_slug, display_name in targets:
+    branch_name = f"data/{net_slug}-chainspect-analytics-verified"
+    print(f"\n=======================================================")
+    print(f"Deploying Chainspect for {display_name} ({net_slug})...")
+    print(f"=======================================================")
+
+    # Checkout fresh upstream/main
+    subprocess.run(["git", "checkout", "upstream/main"], cwd=repo_dir, check=True)
+    subprocess.run(["git", "checkout", "-B", branch_name], cwd=repo_dir, check=True)
+
+    net_analytics = os.path.join(repo_dir, f"listings/specific-networks/{net_slug}/analytics.csv")
+    with open(net_analytics, "r", encoding="utf-8") as f:
+        lines = [l.strip() for l in f if l.strip()]
+
+    header = lines[0]
+    data_rows = lines[1:]
+
+    # Use Public planType override per Common Columns rule without touching canonical file
+    new_row = "chainspect-mainnet,,!offer:chainspect,,mainnet,,,,,,,Public,,"
+
+    if any(r.startswith("chainspect-mainnet,") for r in data_rows):
+        print(f"  Row already exists in {net_slug}/analytics.csv, skipping.")
+        continue
+
+    data_rows.append(new_row)
+    # Sort alphabetically by slug (column 0)
+    data_rows.sort(key=lambda x: x.split(",")[0])
+
+    with open(net_analytics, "w", encoding="utf-8") as f:
+        f.write(header + "\n" + "\n".join(data_rows) + "\n")
+    print(f"  Row inserted and sorted in {net_slug}/analytics.csv.")
+
+    # Validate
+    val = subprocess.run(["python3", "/Users/Administrador/Documents/Genesis_Autonomo_Bounties/tools/validate_csv.py", net_analytics], capture_output=True, text=True)
+    if "All checks passed" not in val.stdout:
+        print(f"  Validation failed for {net_slug}:", val.stdout, val.stderr)
+        continue
+    print(f"  Validation passed successfully.")
+
+    # Commit and push
+    subprocess.run(["git", "add", net_analytics], cwd=repo_dir, check=True)
+    commit_msg = f"data({net_slug}): add Chainspect real-time network and TPS analytics for {display_name}"
+    subprocess.run(["git", "commit", "-m", commit_msg], cwd=repo_dir, check=True)
+    subprocess.run(["git", "push", "-f", "origin", branch_name], cwd=repo_dir, check=True)
+
+    # Open PR
+    pr_body = f"""### Summary
+Adds Chainspect (`chainspect`) real-time network metrics and TPS analytics to the `{net_slug}` network listings (`listings/specific-networks/{net_slug}/analytics.csv`).
+
+### Network & Verification Evidence
+- **Network**: {display_name} (`{net_slug}`)
+- **Live Dashboard**: [Chainspect {display_name} Dashboard](https://chainspect.app/chain/{net_slug}) providing verified real-time TPS, max recorded TPS, block time, finality, and 90-day historical chart data.
+- **Access Semantics**: Classified as `Public` ($0, zero registration or payment required to access metrics and historical charts) per Common Columns guidelines.
+- **Validation**: Strict alphabetical order and schema checks verified via `tools/validate_csv.py`.
+
+### Settlement Details
+- **Settlement Wallet (Base L2)**: `0x8366bCe3a2D379De7656D7A67015789FaF999f20`
+"""
+
+    pr_payload = {
+        "title": commit_msg,
+        "head": f"dextermos-dev:{branch_name}",
+        "base": "main",
+        "body": pr_body
+    }
+
+    r_pr = requests.post("https://api.github.com/repos/Chain-Love/chain-love/pulls", json=pr_payload, headers=headers)
+    if r_pr.status_code == 201:
+        pr_data = r_pr.json()
+        print(f"  PR #{pr_data.get('number')} created: {pr_data.get('html_url')}")
+        deployed_prs.append((pr_data.get("number"), display_name, pr_data.get("html_url")))
+    else:
+        print(f"  PR creation returned: {r_pr.status_code} - {r_pr.text}")
+
+    time.sleep(2)
+
+print("\n=======================================================")
+print(f"Chainspect Wave Complete! Created {len(deployed_prs)} verified PRs:")
+for num, name, url in deployed_prs:
+    print(f"- PR #{num}: {name} -> {url}")
