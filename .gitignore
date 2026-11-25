@@ -17,6 +17,9 @@ outputs/viability/*.json
 outputs/submissions/*.json
 !outputs/submissions/.gitkeep
 outputs/*.json
+outputs/deliverables/*wallet*.json
+*wallet*.json
+*.key
 
 # System
 .DS_Store

@@ -1,6 +1,6 @@
 {
   "total_bounties_count": 524,
-  "liquid_onchain_usd": 69.52000000000001,
+  "liquid_onchain_usd": 69.52325,
   "liquid_onchain_eur": 62.16,
   "liquid_tx_count": 8,
   "earned_onchain_usd": 6765.0,
@@ -19238,11 +19238,12 @@
   ],
   "open_prs_count": 100,
   "open_pipeline_usd": 5325.0,
-  "last_updated": "2026-11-25T07:37:10.011385Z",
+  "last_updated": "2026-11-25T08:50:03.707153",
   "balances": {
-    "base_l2_usdc": 47.810608,
+    "base_l2_usdc": 47.81,
+    "bsc_bnb": 0.033405,
     "solana_sol": 0.0,
-    "liquid_total_usd": 66.21
+    "vloop_credits": 5.0
   },
   "solana_bounties": [
     {
@@ -19256,6 +19257,6 @@
       "submitted_at": "2026-11-25T07:36:00.016422"
     }
   ],
-  "hourly_cycle_iteration": 9,
-  "last_hourly_cycle": "2026-11-25T07:49:52.413422"
+  "hourly_cycle_iteration": 10,
+  "last_hourly_cycle": "2026-11-25T08:50:03.706989"
 }
