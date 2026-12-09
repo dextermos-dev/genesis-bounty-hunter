@@ -115,7 +115,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         spec = oa.json()
         self.assertIn("email", spec["info"].get("contact", {}))
         self.assertIn("x-guidance", spec["info"])
-        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"]:
+        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"]:
             ops = spec["paths"][free_p]
             op = ops.get("get") or ops.get("post")
             self.assertEqual(op.get("security"), [])
@@ -154,6 +154,17 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         )
         self.assertEqual(mcp_call.status_code, 200)
         self.assertFalse(mcp_call.json()["result"]["isError"])
+
+        mcp_ping = client.post("/mcp", json={"jsonrpc": "2.0", "id": 3, "method": "ping"})
+        self.assertEqual(mcp_ping.status_code, 200)
+        self.assertEqual(mcp_ping.json()["result"], {})
+
+        mcp_notif = client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+        self.assertEqual(mcp_notif.status_code, 202)
+
+        glama = client.get("/mcp/.well-known/glama.json")
+        self.assertEqual(glama.status_code, 200)
+        self.assertEqual(glama.json()["claim"], "glama_claim_SLRCPBj3rw5JP97O2EHt6BFTR5EpDtEd")
 
     def test_05_market_endpoints_live_data_mocked(self):
         valid_tx = "0x" + "c" * 64

@@ -813,6 +813,14 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             ],
         }
 
+    @app.get("/.well-known/glama.json")
+    @app.get("/mcp/.well-known/glama.json")
+    def glama_claim():
+        return {
+            "$schema": "https://glama.ai/mcp/schemas/connector.json",
+            "claim": "glama_claim_SLRCPBj3rw5JP97O2EHt6BFTR5EpDtEd",
+        }
+
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
         try:
@@ -823,6 +831,14 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         method = body.get("method", "")
         params = body.get("params") or {}
 
+        if rpc_id is None or str(method).startswith("notifications/"):
+            return Response(status_code=202)
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {}}
+        if method == "resources/list":
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"resources": []}}
+        if method == "prompts/list":
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"prompts": []}}
         if method == "initialize":
             return {
                 "jsonrpc": "2.0",
@@ -945,7 +961,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
