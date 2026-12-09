@@ -1,0 +1,30 @@
+name: Publish to Official MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - server.json
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          TAG=$(curl -sSf https://api.github.com/repos/modelcontextprotocol/registry/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+          curl -sSfL "https://github.com/modelcontextprotocol/registry/releases/download/${TAG}/mcp-publisher_linux_amd64.tar.gz" -o /tmp/mcp-publisher.tar.gz || curl -sSfL "https://github.com/modelcontextprotocol/registry/releases/download/${TAG}/mcp-publisher_${TAG#v}_linux_amd64.tar.gz" -o /tmp/mcp-publisher.tar.gz
+          tar -xzf /tmp/mcp-publisher.tar.gz -C /usr/local/bin mcp-publisher || (tar -xzf /tmp/mcp-publisher.tar.gz -C /tmp && find /tmp -name mcp-publisher -type f -exec mv {} /usr/local/bin/mcp-publisher \;)
+          chmod +x /usr/local/bin/mcp-publisher
+
+      - name: Authenticate via GitHub OIDC and Publish server.json
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish

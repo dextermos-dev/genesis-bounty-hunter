@@ -444,6 +444,15 @@ class LiveX402MicroServiceServer:
                     },
                 }
             ],
+            "extensions": {
+                "bazaar": {
+                    "discoverable": True,
+                    "info": {
+                        "input": {"type": "http", "method": "POST", "bodyType": "json"},
+                        "output": {"type": "json"},
+                    },
+                }
+            },
             "paymentOptions": {
                 "scheme": "exact",
                 "network": "base",
