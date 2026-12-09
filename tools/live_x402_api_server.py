@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 import requests
 from fastapi import FastAPI, Request
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
@@ -690,7 +690,42 @@ def create_fastapi_app(verify_onchain: bool = True):
     }
 
     @app.get("/")
-    def root():
+    def root(request: Request):
+        accept = request.headers.get("accept", "").lower()
+        if "text/html" in accept and "application/json" not in accept:
+            rows_html = "".join(
+                f"<tr><td><code>{html.escape(ep)}</code></td>"
+                f"<td><strong>${html.escape(meta['price'])}</strong></td>"
+                f"<td>{html.escape(meta['summary'])}</td></tr>"
+                for ep, meta in endpoint_specs.items()
+            )
+            page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis Sovereign x402 Gateway</title>
+<style>
+body{{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0;max-width:920px;margin:40px auto;padding:0 20px;line-height:1.6}}
+h1,h2{{color:#38bdf8}} code,pre{{background:#1e293b;padding:2px 6px;border-radius:6px;font-size:13px}}
+pre{{padding:14px;overflow-x:auto}} table{{width:100%;border-collapse:collapse;margin:16px 0}}
+th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#7dd3fc}}
+.badge{{display:inline-block;background:#0f172a;border:1px solid #38bdf8;padding:4px 10px;border-radius:999px;font-size:12px;margin-right:8px}}
+</style></head><body>
+<h1>Genesis Sovereign x402 Data &amp; Security Gateway</h1>
+<p><span class="badge">RFC-x402 v2</span><span class="badge">Base L2 (eip155:8453)</span><span class="badge">USDC Pay-Per-Request</span></p>
+<p>Real-time crypto market intelligence, DexScreener token risk verdicts, prompt-injection defense, and RAG web extraction for AI agents. No account, no API key.</p>
+<p>
+  <a href="https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c">x402scan Catalog</a> &middot;
+  <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com">Merchant Checkout</a> &middot;
+  <a href="/openapi.json">OpenAPI 3.1</a> &middot;
+  <a href="/llms.txt">llms.txt</a> &middot;
+  <a href="/.well-known/agent.json">agent.json</a>
+</p>
+<h2>Paid Endpoints (USDC on Base L2)</h2>
+<table><thead><tr><th>Endpoint</th><th>Price</th><th>Capability</th></tr></thead><tbody>{rows_html}</tbody></table>
+<h2>Quickstart (x402-fetch / cURL / MCP)</h2>
+<pre>curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
+<p>Settlement Wallet: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code></p>
+</body></html>"""
+            return HTMLResponse(content=page, status_code=200)
         return {
             "server": "Genesis Sovereign x402 Data & Security Gateway",
             "standard": "RFC-x402 v2",
@@ -778,6 +813,59 @@ def create_fastapi_app(verify_onchain: bool = True):
             ],
         }
 
+    @app.post("/mcp")
+    async def mcp_endpoint(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        rpc_id = body.get("id")
+        method = body.get("method", "")
+        params = body.get("params") or {}
+
+        if method == "initialize":
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "genesis-x402-gateway", "version": "3.0.0"},
+                },
+            }
+        if method == "tools/list":
+            tools = [
+                {
+                    "name": ep.strip("/").replace("/", "_").replace("-", "_"),
+                    "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
+                    "inputSchema": meta["schema"],
+                }
+                for ep, meta in endpoint_specs.items()
+            ]
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": tools}}
+        if method == "tools/call":
+            tool_name = str(params.get("name", ""))
+            args = params.get("arguments") or {}
+            ep_map = {ep.strip("/").replace("/", "_").replace("-", "_"): ep for ep in endpoint_specs}
+            ep = ep_map.get(tool_name)
+            if not ep:
+                return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32602, "message": f"Unknown tool: {tool_name}"}}
+            pay_hdr = (
+                request.headers.get("PAYMENT-SIGNATURE")
+                or request.headers.get("X-Payment")
+                or (params.get("_meta") or {}).get("payment")
+            )
+            res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr)
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "isError": res.get("status", 200) != 200,
+                    "content": [{"type": "text", "text": json.dumps(res)}],
+                },
+            }
+        return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
     def _make_paid_handler(endpoint: str):
         async def _handler(request: Request):
             auth_header = (
@@ -854,10 +942,10 @@ def create_fastapi_app(verify_onchain: bool = True):
             "email": "ops@genesishunter.ai",
         }
         schema["info"]["x-guidance"] = (
-            "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /favicon.ico) require no payment. "
+            "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -881,6 +969,24 @@ def create_fastapi_app(verify_onchain: bool = True):
                         "description": f"Successful {meta['summary']} response with Base L2 settlement receipt",
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["status", "data", "receipt"],
+                                    "properties": {
+                                        "status": {"type": "integer", "example": 200},
+                                        "data": {"type": "object", "additionalProperties": True},
+                                        "receipt": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cost_usdc": {"type": "number"},
+                                                "network": {"type": "string"},
+                                                "beneficiary": {"type": "string"},
+                                                "tx_proof": {"type": "string"},
+                                                "timestamp": {"type": "integer"},
+                                            },
+                                        },
+                                    },
+                                },
                                 "example": {
                                     "status": 200,
                                     "data": {"summary": meta["summary"]},
@@ -889,7 +995,7 @@ def create_fastapi_app(verify_onchain: bool = True):
                                         "network": "Base L2 (8453)",
                                         "beneficiary": server_instance.OFFICIAL_SETTLEMENT_WALLET,
                                     },
-                                }
+                                },
                             }
                         },
                     }

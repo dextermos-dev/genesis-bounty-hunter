@@ -24,6 +24,41 @@ The repository houses production-grade smart contracts, MEV mitigation systems, 
 
 ---
 
+## 🌐 Live RFC-x402 v2 Data & Security Gateway (Base L2 USDC)
+
+No account, no API key — AI agents and scripts pay per request in **USDC on Base (`eip155:8453`)** via `PAYMENT-SIGNATURE` (EIP-3009) or direct Base `tx_hash`.
+
+- **Live Endpoint:** `https://genesis-x402-gateway.onrender.com`
+- **x402scan Catalog (26 resources):** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
+- **Merchant Checkout:** [tryponcho.com](https://tryponcho.com/m/genesis-x402-gateway.onrender.com)
+- **Agent Discovery:** [`/openapi.json`](https://genesis-x402-gateway.onrender.com/openapi.json) · [`/llms.txt`](https://genesis-x402-gateway.onrender.com/llms.txt) · [`/.well-known/agent.json`](https://genesis-x402-gateway.onrender.com/.well-known/agent.json) · `POST /mcp`
+
+| Endpoint | Price (USDC) | Capability |
+| :--- | :--- | :--- |
+| `POST /api/v1/x402/ping` | `$0.001` | Ultra-cheap x402 v2 payment smoke-test & echo |
+| `POST /api/v1/agent/injection-check` | `$0.002` | Prompt-injection, jailbreak & wallet-drain detector |
+| `POST /api/v1/shield/url` | `$0.002` | Web3 phishing & drainer URL scanner |
+| `POST /api/v1/agent/web-extract` | `$0.003` | Clean RAG/LLM HTML-to-text extractor + injection scan |
+| `POST /api/v1/shield/threat` | `$0.003` | EVM & Solana wallet threat score |
+| `POST /api/v1/market/early-protocols` | `$0.005` | DeFiLlama newly listed protocols radar (zero leverage) |
+| `POST /api/v1/market/funding-board` | `$0.008` | Hyperliquid 235+ perps live funding APR & OI |
+| `POST /api/v1/market/signals-15m` | `$0.010` | 365d-backtested 15m mean-reversion signals (NEAR/SUI/XRP) |
+| `POST /api/v1/market/token-verdict` | `$0.015` | Live DexScreener liquidity, drawdown & token risk verdict |
+| `POST /api/v1/audit/anchor` | `$0.020` | Solana Anchor Rust AST static security auditor |
+
+```bash
+# 1. Inspect 402 payment challenge
+curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping \
+  -H "Content-Type: application/json" -d '{"ping":"ok"}'
+
+# 2. Discover tools via remote MCP (JSON-RPC 2.0)
+curl -s -X POST https://genesis-x402-gateway.onrender.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+---
+
 ## 🏛️ Flagship Protocols & Engineering Deliverables
 
 ### 1. 🦀 Solana Ecosystem Architecture & Token-2022

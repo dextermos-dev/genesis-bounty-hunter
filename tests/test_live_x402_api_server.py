@@ -115,8 +115,10 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         spec = oa.json()
         self.assertIn("email", spec["info"].get("contact", {}))
         self.assertIn("x-guidance", spec["info"])
-        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/health", "/favicon.ico"]:
-            self.assertEqual(spec["paths"][free_p]["get"].get("security"), [])
+        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"]:
+            ops = spec["paths"][free_p]
+            op = ops.get("get") or ops.get("post")
+            self.assertEqual(op.get("security"), [])
         paid_paths = [
             "/api/v1/x402/ping",
             "/api/v1/agent/injection-check",
@@ -134,7 +136,24 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertIn("x-payment-info", post_op)
             self.assertIn("402", post_op["responses"])
             self.assertIn("200", post_op["responses"])
+            self.assertIn("schema", post_op["responses"]["200"]["content"]["application/json"])
             self.assertIn("requestBody", post_op)
+
+        html_root = client.get("/", headers={"Accept": "text/html"})
+        self.assertEqual(html_root.status_code, 200)
+        self.assertIn("Genesis Sovereign x402", html_root.text)
+
+        mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        self.assertEqual(mcp_list.status_code, 200)
+        self.assertEqual(len(mcp_list.json()["result"]["tools"]), 10)
+
+        mcp_call = client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "api_v1_x402_ping", "arguments": {"ping": "hi"}}},
+            headers={"X-Payment": "0x" + "f" * 64},
+        )
+        self.assertEqual(mcp_call.status_code, 200)
+        self.assertFalse(mcp_call.json()["result"]["isError"])
 
     def test_05_market_endpoints_live_data_mocked(self):
         valid_tx = "0x" + "c" * 64
