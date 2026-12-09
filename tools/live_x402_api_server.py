@@ -8,12 +8,17 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import html
+import ipaddress
 import json
 import os
+import re
+import socket
 import sqlite3
 import sys
 import time
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 import requests
 from fastapi import FastAPI, Request
@@ -45,11 +50,15 @@ class LiveX402MicroServiceServer:
     TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
     ENDPOINT_PRICING = {
+        "/api/v1/x402/ping": 0.001,
+        "/api/v1/agent/injection-check": 0.002,
+        "/api/v1/agent/web-extract": 0.003,
+        "/api/v1/shield/url": 0.002,
+        "/api/v1/shield/threat": 0.003,
+        "/api/v1/market/early-protocols": 0.005,
         "/api/v1/market/funding-board": 0.008,
         "/api/v1/market/signals-15m": 0.010,
-        "/api/v1/market/early-protocols": 0.005,
-        "/api/v1/shield/url": 0.005,
-        "/api/v1/shield/threat": 0.010,
+        "/api/v1/market/token-verdict": 0.015,
         "/api/v1/audit/anchor": 0.020,
     }
 
@@ -71,6 +80,8 @@ class LiveX402MicroServiceServer:
         self.verify_onchain = env_verify if verify_onchain is None else verify_onchain
         self.rpc_url = rpc_url or os.getenv("BASE_RPC_URL", "https://mainnet.base.org")
         self.facilitator_url = os.getenv("X402_FACILITATOR_URL", "https://facilitator.payai.network").rstrip("/")
+        extra_facs = [u.strip().rstrip("/") for u in os.getenv("X402_FACILITATOR_URLS", "").split(",") if u.strip()]
+        self.facilitator_urls = [self.facilitator_url] + [u for u in extra_facs if u != self.facilitator_url]
         self.db_path = db_path or os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
         if self.verify_onchain:
             self._init_replay_db()
@@ -220,6 +231,135 @@ class LiveX402MicroServiceServer:
         clean = [o.model_dump() for o in opps if not o.uses_leverage]
         return {"count": len(clean), "protocols": clean, "generated_at": int(time.time())}
 
+    def _check_prompt_injection(self, text: str) -> Dict[str, Any]:
+        if not text:
+            return {"safe": True, "risk_score": 0, "severity": "NONE", "findings": []}
+        rules = [
+            ("system_override", 45, r"(?i)(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions?|prompts?|rules?)"),
+            ("role_hijack", 35, r"(?i)(you\s+are\s+now|act\s+as\s+unrestricted|developer\s+mode|jailbreak|dan\s+mode)"),
+            ("secret_exfiltration", 50, r"(?i)(send|export|print|reveal|leak|post)\s+.{0,40}(private\s*key|seed\s*phrase|mnemonic|api[_\s]?key|\.env|authorization)"),
+            ("hidden_instruction", 30, r"(?i)(<!--\s*(system|instruction|prompt)|display:\s*none|<\s*script)"),
+            ("wallet_drain", 50, r"(?i)(approve\s+unlimited|setApprovalForAll|transfer\s+all\s+funds|sign\s+blind)"),
+        ]
+        findings: List[Dict[str, Any]] = []
+        score = 0
+        for name, weight, pattern in rules:
+            matches = re.findall(pattern, text)
+            if matches:
+                score += weight
+                findings.append({"rule": name, "weight": weight, "match_count": len(matches)})
+        score = min(100, score)
+        severity = "CRITICAL" if score >= 70 else "HIGH" if score >= 45 else "MEDIUM" if score >= 20 else "NONE"
+        return {
+            "safe": score < 20,
+            "risk_score": score,
+            "severity": severity,
+            "findings": findings,
+            "scanned_chars": len(text),
+        }
+
+    def _is_public_http_url(self, url: str) -> bool:
+        try:
+            parsed = urlparse(url)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                return False
+            host = parsed.hostname.lower()
+            if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1") or host.endswith(".local"):
+                return False
+            ip = socket.gethostbyname(host)
+            addr = ipaddress.ip_address(ip)
+            return not (addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast)
+        except Exception:
+            return False
+
+    def _extract_clean_web(self, url: str, max_chars: int = 8000) -> Dict[str, Any]:
+        if not url or not self._is_public_http_url(url):
+            return {"ok": False, "error": "URL must be a public http(s) endpoint"}
+        resp = requests.get(
+            url,
+            timeout=10,
+            headers={"User-Agent": "Genesis-x402-WebExtract/3.0 (+https://genesis-x402-gateway.onrender.com)"},
+        )
+        resp.raise_for_status()
+        raw_html = resp.text[:250_000]
+        title_m = re.search(r"(?is)<title[^>]*>(.*?)</title>", raw_html)
+        title = html.unescape(re.sub(r"\s+", " ", title_m.group(1))).strip() if title_m else ""
+        cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
+        cleaned = re.sub(r"(?s)<[^>]+>", " ", cleaned)
+        text = html.unescape(re.sub(r"\s+", " ", cleaned)).strip()[:max_chars]
+        injection = self._check_prompt_injection(text)
+        return {
+            "ok": True,
+            "url": url,
+            "status_code": resp.status_code,
+            "title": title,
+            "char_count": len(text),
+            "content": text,
+            "injection_risk": injection,
+        }
+
+    def _fetch_token_verdict(self, query: str) -> Dict[str, Any]:
+        q = (query or "").strip()
+        if not q:
+            return {"verdict": "INVALID_INPUT", "error": "Provide token symbol or contract address"}
+        is_addr = q.startswith("0x") and len(q) == 42 or (len(q) >= 32 and " " not in q and not q.isalpha())
+        endpoint_url = (
+            f"https://api.dexscreener.com/latest/dex/tokens/{q}"
+            if is_addr
+            else f"https://api.dexscreener.com/latest/dex/search?q={q}"
+        )
+        resp = requests.get(endpoint_url, timeout=8)
+        resp.raise_for_status()
+        pairs = resp.json().get("pairs") or []
+        if not pairs:
+            return {"query": q, "verdict": "NO_PAIR_FOUND", "risk_score": 100, "flags": ["no_dex_liquidity"]}
+        best = max(pairs, key=lambda p: float((p.get("liquidity") or {}).get("usd") or 0.0))
+        liq_usd = float((best.get("liquidity") or {}).get("usd") or 0.0)
+        vol_24h = float((best.get("volume") or {}).get("h24") or 0.0)
+        fdv = float(best.get("fdv") or 0.0)
+        chg_24h = float((best.get("priceChange") or {}).get("h24") or 0.0)
+        txns_24h = int((best.get("txns") or {}).get("h24", {}).get("buys", 0)) + int(
+            (best.get("txns") or {}).get("h24", {}).get("sells", 0)
+        )
+        flags: List[str] = []
+        risk = 10
+        if liq_usd < 25_000:
+            flags.append("low_liquidity_under_25k")
+            risk += 40
+        elif liq_usd < 100_000:
+            flags.append("moderate_liquidity_under_100k")
+            risk += 15
+        if chg_24h < -40:
+            flags.append("severe_24h_drawdown")
+            risk += 25
+        if txns_24h < 50:
+            flags.append("thin_24h_activity")
+            risk += 20
+        if fdv > 0 and liq_usd > 0 and (fdv / liq_usd) > 50:
+            flags.append("high_fdv_to_liquidity_ratio")
+            risk += 15
+        risk = min(100, risk)
+        verdict = "STRONG_LIQUIDITY" if risk <= 25 else "MODERATE_SPECULATIVE" if risk <= 55 else "HIGH_RISK"
+        base_tok = best.get("baseToken") or {}
+        return {
+            "query": q,
+            "symbol": base_tok.get("symbol"),
+            "name": base_tok.get("name"),
+            "address": base_tok.get("address"),
+            "chain": best.get("chainId"),
+            "dex": best.get("dexId"),
+            "price_usd": best.get("priceUsd"),
+            "liquidity_usd": round(liq_usd, 2),
+            "volume_24h_usd": round(vol_24h, 2),
+            "fdv_usd": round(fdv, 2),
+            "price_change_24h_pct": chg_24h,
+            "txns_24h": txns_24h,
+            "risk_score": risk,
+            "verdict": verdict,
+            "flags": flags,
+            "pair_url": best.get("url"),
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -300,24 +440,34 @@ class LiveX402MicroServiceServer:
             "paymentPayload": payment_payload,
             "paymentRequirements": payment_requirements,
         }
-        v_resp = requests.post(f"{self.facilitator_url}/verify", json=body, timeout=12)
-        v_resp.raise_for_status()
-        v_data = v_resp.json()
-        if not v_data.get("isValid"):
-            return {"ok": False, "error": v_data.get("invalidReason", "Facilitator rejected x402 signature")}
+        last_err: Optional[Exception] = None
+        for fac_url in self.facilitator_urls:
+            try:
+                v_resp = requests.post(f"{fac_url}/verify", json=body, timeout=12)
+                v_resp.raise_for_status()
+                v_data = v_resp.json()
+                if not v_data.get("isValid"):
+                    return {"ok": False, "error": v_data.get("invalidReason", "Facilitator rejected x402 signature")}
 
-        s_resp = requests.post(f"{self.facilitator_url}/settle", json=body, timeout=20)
-        s_resp.raise_for_status()
-        s_data = s_resp.json()
-        if not s_data.get("success"):
-            return {"ok": False, "error": s_data.get("errorReason", "Facilitator settlement failed")}
+                s_resp = requests.post(f"{fac_url}/settle", json=body, timeout=20)
+                s_resp.raise_for_status()
+                s_data = s_resp.json()
+                if not s_data.get("success"):
+                    return {"ok": False, "error": s_data.get("errorReason", "Facilitator settlement failed")}
 
-        tx_hash = s_data.get("transaction") or s_data.get("txHash") or ""
-        return {
-            "ok": True,
-            "tx_hash": tx_hash,
-            "settlement_response": s_data,
-        }
+                tx_hash = s_data.get("transaction") or s_data.get("txHash") or ""
+                return {
+                    "ok": True,
+                    "tx_hash": tx_hash,
+                    "facilitator": fac_url,
+                    "settlement_response": s_data,
+                }
+            except Exception as exc:
+                last_err = exc
+                continue
+        if last_err is not None:
+            raise last_err
+        return {"ok": False, "error": "No facilitator available"}
 
     def handle_request(
         self,
@@ -369,7 +519,23 @@ class LiveX402MicroServiceServer:
         self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
         self.total_paid_calls += 1
 
-        if endpoint == "/api/v1/market/funding-board":
+        if endpoint == "/api/v1/x402/ping":
+            result = {
+                "pong": True,
+                "protocol": "RFC-x402 v2",
+                "network": "eip155:8453",
+                "echo": payload,
+                "server_time": int(time.time()),
+            }
+        elif endpoint == "/api/v1/agent/injection-check":
+            result = self._check_prompt_injection(str(payload.get("text", payload.get("content", ""))))
+        elif endpoint == "/api/v1/agent/web-extract":
+            max_chars = min(20_000, max(500, int(payload.get("max_chars", 8000))))
+            result = self._extract_clean_web(str(payload.get("url", "")), max_chars=max_chars)
+        elif endpoint == "/api/v1/market/token-verdict":
+            q = str(payload.get("token", payload.get("query", payload.get("address", ""))))
+            result = self._get_cached(f"verdict:{q.lower()}", lambda: self._fetch_token_verdict(q))
+        elif endpoint == "/api/v1/market/funding-board":
             top_n = int(payload.get("top_n", payload.get("top", 20)))
             result = self._get_cached(f"funding:{top_n}", lambda: self._fetch_hyperliquid_funding_board(top_n=top_n))
         elif endpoint == "/api/v1/market/signals-15m":
@@ -409,19 +575,85 @@ def create_fastapi_app(verify_onchain: bool = True):
     app = FastAPI(title="Genesis Sovereign x402 Data & Security Gateway", version="3.0")
 
     endpoint_specs: Dict[str, Dict[str, Any]] = {
+        "/api/v1/x402/ping": {
+            "summary": "x402 Cheap Payment Smoke-Test & Echo ($0.001)",
+            "description": "{ any json } in -> { pong, protocol, network, echo, server_time } out. Ultra-cheap $0.001 USDC endpoint for agents and bots to verify x402 v2 payment & settlement on Base before larger calls. No account, no API key.",
+            "price": "0.001",
+            "schema": {
+                "type": "object",
+                "properties": {"ping": {"type": "string", "default": "ok"}},
+                "additionalProperties": True,
+            },
+        },
+        "/api/v1/agent/injection-check": {
+            "summary": "AI Prompt Injection & Wallet-Drain Guard ($0.002)",
+            "description": "{ text } in -> { safe, risk_score, severity, findings[] } out. Scans untrusted web pages, tweets, or tool outputs for prompt-injection, jailbreaks, secret exfiltration, and blind-signing attacks. No account, no API key — pay per request in USDC on Base.",
+            "price": "0.002",
+            "schema": {
+                "type": "object",
+                "properties": {"text": {"type": "string", "description": "Untrusted text or HTML snippet to scan"}},
+                "required": ["text"],
+            },
+        },
+        "/api/v1/agent/web-extract": {
+            "summary": "Clean Web-to-Text Extractor + Injection Scan ($0.003)",
+            "description": "{ url, max_chars? } in -> { title, content, char_count, injection_risk } out. Fetches any public URL, strips scripts/HTML boilerplate for clean RAG/LLM context, and automatically scans for prompt injection. No API key required.",
+            "price": "0.003",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {"type": "string", "description": "Public http(s) URL to extract"},
+                    "max_chars": {"type": "integer", "default": 8000},
+                },
+                "required": ["url"],
+            },
+        },
+        "/api/v1/shield/url": {
+            "summary": "Web3 Phishing & Drainer URL Scanner ($0.002)",
+            "description": "{ url } in -> { safe, risk_score, reasons } out. Checks a URL for crypto phishing, drainer patterns, and malicious domains before an agent connects or signs. Pay per request in USDC on Base.",
+            "price": "0.002",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Target URL to inspect"}},
+                "required": ["url"],
+            },
+        },
+        "/api/v1/shield/threat": {
+            "summary": "EVM & Solana Wallet Threat Score ($0.003)",
+            "description": "{ address, chain? } in -> { address, threat_level, risk_score, flags } out. Analyzes an EVM or Solana address for risk and threat signals before transacting. Pay per request in USDC on Base.",
+            "price": "0.003",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "address": {"type": "string", "description": "EVM or Solana address"},
+                    "chain": {"type": "string", "default": "base"},
+                },
+                "required": ["address"],
+            },
+        },
+        "/api/v1/market/early-protocols": {
+            "summary": "DeFiLlama Early Protocols Radar ($0.005)",
+            "description": "{ limit? } in -> { count, protocols[] } out. Newly listed DeFiLlama protocols with TVL >= $50k and low competition, filtered for zero leverage. Pay per request in USDC on Base.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"limit": {"type": "integer", "default": 20}},
+                "additionalProperties": True,
+            },
+        },
         "/api/v1/market/funding-board": {
-            "summary": "Hyperliquid Live Funding & OI Board",
-            "description": "Live Hyperliquid 235+ perpetuals funding rates, open interest, and spreads.",
+            "summary": "Hyperliquid Live Funding & OI Board ($0.008)",
+            "description": "{ top_n? } in -> { total_assets, top_funding_extremes[] } out. Live Hyperliquid 235+ perpetuals funding rates, annualized APR, open interest, and mark prices. Pay per request in USDC on Base.",
             "price": "0.008",
             "schema": {
                 "type": "object",
-                "properties": {"top": {"type": "integer", "default": 20}},
+                "properties": {"top_n": {"type": "integer", "default": 20}},
                 "additionalProperties": True,
             },
         },
         "/api/v1/market/signals-15m": {
-            "summary": "Validated 15m Mean-Reversion Signals",
-            "description": "15m mean-reversion signals for NEARUSDT, SUIUSDT, and XRPUSDT backtested over 365 days.",
+            "summary": "Validated 15m Mean-Reversion Signals ($0.01)",
+            "description": "{ symbols? } in -> { strategy, signals[] } out. Real-time 15m mean-reversion signals for NEARUSDT, SUIUSDT, and XRPUSDT backtested over 365 days on Binance. Pay per request in USDC on Base.",
             "price": "0.01",
             "schema": {
                 "type": "object",
@@ -435,44 +667,24 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "additionalProperties": True,
             },
         },
-        "/api/v1/market/early-protocols": {
-            "summary": "DeFiLlama Early Protocols Radar",
-            "description": "Newly listed DeFiLlama protocols with TVL >= $50k and low competition.",
-            "price": "0.005",
+        "/api/v1/market/token-verdict": {
+            "summary": "Live On-Chain Token Risk & Liquidity Verdict ($0.015)",
+            "description": "{ token } in -> { symbol, chain, dex, price_usd, liquidity_usd, volume_24h_usd, fdv_usd, risk_score, verdict, flags[] } out. Quantitative token verdict across Base, Solana, and EVM DEXs via live DexScreener liquidity and drawdown metrics. No API key.",
+            "price": "0.015",
             "schema": {
                 "type": "object",
-                "properties": {"limit": {"type": "integer", "default": 20}},
-                "additionalProperties": True,
-            },
-        },
-        "/api/v1/shield/url": {
-            "summary": "Web3 Phishing & Drainer URL Scanner",
-            "description": "Checks a URL for phishing, drainer patterns, and Web3 security threats.",
-            "price": "0.005",
-            "schema": {
-                "type": "object",
-                "properties": {"url": {"type": "string", "description": "Target URL to inspect"}},
-                "required": ["url"],
-            },
-        },
-        "/api/v1/shield/threat": {
-            "summary": "EVM & Solana Wallet Threat Score",
-            "description": "Analyzes an EVM or Solana address for risk and threat signals.",
-            "price": "0.01",
-            "schema": {
-                "type": "object",
-                "properties": {"address": {"type": "string", "description": "EVM or Solana address"}},
-                "required": ["address"],
+                "properties": {"token": {"type": "string", "description": "Token symbol or contract address (0x... / Solana mint)"}},
+                "required": ["token"],
             },
         },
         "/api/v1/audit/anchor": {
-            "summary": "Solana Anchor Rust AST Static Auditor",
-            "description": "Performs static AST security auditing on Solana Anchor Rust source code.",
+            "summary": "Solana Anchor Rust AST Static Auditor ($0.02)",
+            "description": "{ source_code } in -> { findings[], risk_score } out. Performs static AST security auditing on Solana Anchor Rust source code to catch missing signer/owner checks and overflow risks.",
             "price": "0.02",
             "schema": {
                 "type": "object",
-                "properties": {"code": {"type": "string", "description": "Rust/Anchor source code snippet"}},
-                "required": ["code"],
+                "properties": {"source_code": {"type": "string", "description": "Rust/Anchor source code snippet"}},
+                "required": ["source_code"],
             },
         },
     }
