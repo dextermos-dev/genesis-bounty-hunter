@@ -145,7 +145,9 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
-        self.assertEqual(len(mcp_list.json()["result"]["tools"]), 10)
+        tools = mcp_list.json()["result"]["tools"]
+        self.assertEqual(len(tools), 10)
+        self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
             "/mcp",

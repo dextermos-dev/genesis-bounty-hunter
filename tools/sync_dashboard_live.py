@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""
+Sincroniza saldos reales on-chain, transferencias USDC entrantes en Base L2
+y métricas en vivo del gateway x402 hacia dashboard/data.json.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.append(PROJECT_ROOT)
+
+from constants.wallets import BASE_SETTLEMENT_WALLET
+from tools.onchain_balance_reader import OnChainBalanceReader
+
+DATA_JSON_PATH = os.path.join(PROJECT_ROOT, "dashboard", "data.json")
+GATEWAY_HEALTH_URL = os.getenv("X402_GATEWAY_HEALTH_URL", "https://genesis-x402-gateway.onrender.com/health")
+
+
+def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
+    with open(data_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    reader = OnChainBalanceReader()
+    balances = reader.fetch_all_balances()
+    base_settlement = balances.get("wallet_details", {}).get("evm_settlement", {}).get("base", {})
+    eth_settlement = balances.get("wallet_details", {}).get("evm_settlement", {}).get("ethereum", {})
+    usdc_base = float(base_settlement.get("usdc", data.get("summary", {}).get("base_l2_usdc", 0.0)))
+    usdc_eth = float(eth_settlement.get("usdc", 0.0))
+
+    try:
+        incoming_txs = reader.get_recent_base_usdc_incoming(BASE_SETTLEMENT_WALLET, lookback_blocks=20000, limit=15)
+    except Exception:
+        incoming_txs = []
+
+    gateway_metrics: Dict[str, Any] = {
+        "status": "UNKNOWN",
+        "url": "https://genesis-x402-gateway.onrender.com",
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "x402scan_url": "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c",
+        "glama_url": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
+    }
+    try:
+        resp = requests.get(GATEWAY_HEALTH_URL, timeout=10)
+        if resp.status_code == 200:
+            h = resp.json()
+            gateway_metrics.update(
+                {
+                    "status": h.get("status", "ONLINE"),
+                    "total_paid_calls": int(h.get("total_paid_calls", 0)),
+                    "revenue_collected_usd": float(h.get("revenue_collected_usd", 0.0)),
+                    "verify_onchain": bool(h.get("verify_onchain", True)),
+                }
+            )
+    except Exception:
+        pass
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    data["updated_at"] = now_iso
+    summary = data.setdefault("summary", {})
+    summary["base_l2_usdc"] = round(usdc_base, 6)
+    summary["last_audit"] = now_iso
+
+    wallet_audit = data.setdefault("wallet_audit", {})
+    s_wallet = wallet_audit.setdefault("settlement_wallet_0x8366", {})
+    s_wallet["usdc_base"] = round(usdc_base, 6)
+    s_wallet["usdc_eth"] = round(usdc_eth, 6)
+    s_wallet["total_usd"] = round(usdc_base + usdc_eth, 2)
+
+    bnb_usd = float(wallet_audit.get("secondary_wallet_0x8e25", {}).get("total_usd", 0.0))
+    summary["total_liquid_usd"] = round(s_wallet["total_usd"] + bnb_usd, 2)
+    wallet_audit["total_liquid_usd"] = summary["total_liquid_usd"]
+
+    existing_payouts = data.get("recent_onchain_payouts") or []
+    seen_hashes = {str(p.get("tx_hash", "")).lower(): p for p in existing_payouts if p.get("tx_hash")}
+    merged = list(incoming_txs)
+    incoming_hashes = {str(t.get("tx_hash", "")).lower() for t in incoming_txs}
+    for p in existing_payouts:
+        h = str(p.get("tx_hash", "")).lower()
+        if h not in incoming_hashes:
+            merged.append(p)
+    data["recent_onchain_payouts"] = merged[:25]
+    data["x402_gateway"] = gateway_metrics
+
+    with open(data_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    return data
+
+
+if __name__ == "__main__":
+    updated = sync_dashboard_live()
+    print(
+        json.dumps(
+            {
+                "updated_at": updated["updated_at"],
+                "base_l2_usdc": updated["summary"]["base_l2_usdc"],
+                "recent_onchain_payouts_count": len(updated["recent_onchain_payouts"]),
+                "x402_gateway": updated["x402_gateway"],
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )

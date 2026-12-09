@@ -855,6 +855,13 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                     "name": ep.strip("/").replace("/", "_").replace("-", "_"),
                     "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
                     "inputSchema": meta["schema"],
+                    "annotations": {
+                        "title": meta["summary"],
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": True,
+                    },
                 }
                 for ep, meta in endpoint_specs.items()
             ]

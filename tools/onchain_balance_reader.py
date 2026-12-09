@@ -115,3 +115,61 @@ class OnChainBalanceReader:
             balances["networks"]["solana"] = {}
 
         return balances
+
+    def get_recent_base_usdc_incoming(
+        self,
+        address: Optional[str] = None,
+        lookback_blocks: int = 20000,
+        limit: int = 15,
+    ) -> list[Dict[str, Any]]:
+        """Consulta transferencias USDC entrantes recientes en Base L2 vía eth_getLogs (solo lectura)."""
+        target = assert_official_wallet(address or BASE_SETTLEMENT_WALLET, "base")
+        url = self.rpc_urls["base"]
+        latest_hex = self._post_rpc(url, "eth_blockNumber", [])["result"]
+        latest_block = int(latest_hex, 16)
+        transfer_topic0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+        to_topic = "0x" + target.lower().replace("0x", "").zfill(64)
+
+        logs: list[Dict[str, Any]] = []
+        for span in (lookback_blocks, 5000, 1500):
+            from_block = max(0, latest_block - span)
+            try:
+                res = self._post_rpc(
+                    url,
+                    "eth_getLogs",
+                    [
+                        {
+                            "fromBlock": hex(from_block),
+                            "toBlock": "latest",
+                            "address": USDC_CONTRACTS["base"],
+                            "topics": [transfer_topic0, None, to_topic],
+                        }
+                    ],
+                )
+                logs = res.get("result") or []
+                break
+            except Exception:
+                continue
+
+        out: list[Dict[str, Any]] = []
+        for log in reversed(logs[-limit:]):
+            tx_hash = str(log.get("transactionHash") or "")
+            raw_val = str(log.get("data") or "0x0")
+            amount_usdc = round(int(raw_val, 16) / 1e6, 6)
+            block_num = int(log.get("blockNumber", "0x0"), 16) if log.get("blockNumber") else 0
+            topics = log.get("topics") or []
+            from_addr = ("0x" + topics[1][-40:]) if len(topics) >= 2 and len(topics[1]) >= 42 else "unknown"
+            out.append(
+                {
+                    "amount_usdc": amount_usdc,
+                    "token": "USDC",
+                    "source": f"Base L2 USDC (de {from_addr[:6]}...{from_addr[-4:]})",
+                    "method": "x402 / Direct Base L2",
+                    "age": f"Bloque #{block_num}",
+                    "block_number": block_num,
+                    "from_address": from_addr,
+                    "tx_hash": tx_hash,
+                    "basescan_url": f"https://basescan.org/tx/{tx_hash}",
+                }
+            )
+        return out

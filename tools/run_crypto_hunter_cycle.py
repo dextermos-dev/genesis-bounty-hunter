@@ -14,11 +14,16 @@ if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
 from agents import CryptoOpportunityHunterAgent
+from tools.sync_dashboard_live import sync_dashboard_live
 
 
 def main() -> None:
     agent = CryptoOpportunityHunterAgent()
     result = agent.run_continuous_cycle(limit_per_source=5, min_alert_score=70.0, notify_telegram=True)
+    try:
+        sync_dashboard_live()
+    except Exception:
+        pass
     summary = {
         "balances": result["balances"],
         "capital_used_eur": result["capital_used_eur"],
