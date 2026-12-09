@@ -23,6 +23,15 @@ from .constructor import ConstructorAgent, BuildDeliverable
 from .red_team import RedTeamAgent, RedTeamAuditReport
 from .revisor import RevisorAgent, SubmissionPackage
 from .auditor import AuditorAgent, FinalAuditReport
+from .crypto_opportunity_hunter import (
+    AuthorizationLevel,
+    ClassificationStatus,
+    CryptoOpportunity,
+    CryptoOpportunityHunterAgent,
+    OpportunityCategory,
+    OpportunityEvaluation,
+    OpportunityScoreBreakdown,
+)
 
 __all__ = [
     "RadarAgent",
@@ -45,5 +54,12 @@ __all__ = [
     "RevisorAgent",
     "SubmissionPackage",
     "AuditorAgent",
-    "FinalAuditReport"
+    "FinalAuditReport",
+    "CryptoOpportunityHunterAgent",
+    "CryptoOpportunity",
+    "OpportunityScoreBreakdown",
+    "OpportunityEvaluation",
+    "OpportunityCategory",
+    "ClassificationStatus",
+    "AuthorizationLevel"
 ]

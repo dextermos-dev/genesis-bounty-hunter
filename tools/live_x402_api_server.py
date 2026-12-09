@@ -1,19 +1,27 @@
 """
-Live RFC-x402 M2M Monetization Micro-Service API Server
-Genesis Bounty Hunter AI - Route 3: Pay-Per-Request Micro-Settlements on Base L2
+Live RFC-x402 M2M Monetization Micro-Service API Server (v3.0 — Market-Calibrated)
+Genesis Bounty Hunter AI - Pay-Per-Request Micro-Settlements on Base L2
 Settlement Wallet: 0x8366bCe3a2D379De7656D7A67015789FaF999f20
 """
 
-import os
-import sys
-import json
+from __future__ import annotations
+
+import base64
 import hashlib
+import json
+import os
+import sqlite3
+import sys
 import time
-from typing import Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+    sys.path.append(PROJECT_ROOT)
 
 from products.base_agent_gateway.base_agent_settler import BaseAgentGateway
 from products.solana_anchor_guard.anchor_guard import AnchorGuardAuditor
@@ -22,63 +30,270 @@ from products.webacy_integration.webacy_agent_shield import WebacyAgentShield
 
 class LiveX402MicroServiceServer:
     """
-    Exposes Genesis AI Agent capabilities as paid RFC-x402 HTTP endpoints:
-    1. /api/v1/audit/anchor -> $5.00 USDC per static AST audit
-    2. /api/v1/shield/url   -> $0.50 USDC per malicious URL/drainer scan
-    3. /api/v1/shield/threat-> $1.00 USDC per counterparty wallet threat check
+    Gateway M2M RFC-x402 v2 calibrado a precios reales de mercado ($0.005 - $0.02 USDC en Base L2):
+    - /api/v1/market/funding-board   -> $0.008 USDC (Hyperliquid 235+ perps funding/OI/spreads)
+    - /api/v1/market/signals-15m     -> $0.010 USDC (Señales 15m validadas 365d en NEAR/SUI/XRP)
+    - /api/v1/market/early-protocols -> $0.005 USDC (Protocolos recién listados en DeFiLlama sin leverage)
+    - /api/v1/shield/url             -> $0.005 USDC (Escáner phishing / drainer)
+    - /api/v1/shield/threat          -> $0.010 USDC (Threat score de wallets EVM/Solana)
+    - /api/v1/audit/anchor           -> $0.020 USDC (Auditoría estática AST Rust/Anchor)
     """
 
     OFFICIAL_SETTLEMENT_WALLET = "0x8366bCe3a2D379De7656D7A67015789FaF999f20"
+    BASE_USDC_CONTRACT = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
     ENDPOINT_PRICING = {
-        "/api/v1/audit/anchor": 5.00,
-        "/api/v1/shield/url": 0.50,
-        "/api/v1/shield/threat": 1.00
+        "/api/v1/market/funding-board": 0.008,
+        "/api/v1/market/signals-15m": 0.010,
+        "/api/v1/market/early-protocols": 0.005,
+        "/api/v1/shield/url": 0.005,
+        "/api/v1/shield/threat": 0.010,
+        "/api/v1/audit/anchor": 0.020,
     }
 
-    def __init__(self):
+    CACHE_TTL_SECONDS = 30
+
+    def __init__(
+        self,
+        verify_onchain: Optional[bool] = None,
+        db_path: Optional[str] = None,
+        rpc_url: Optional[str] = None,
+    ):
         self.gateway = BaseAgentGateway()
         self.anchor_auditor = AnchorGuardAuditor()
         self.webacy_shield = WebacyAgentShield()
         self.total_revenue_collected = 0.0
+        self.total_paid_calls = 0
+        self._cache: Dict[str, tuple[float, Any]] = {}
+        env_verify = os.getenv("X402_VERIFY_ONCHAIN", "0").strip().lower() in ("1", "true", "yes")
+        self.verify_onchain = env_verify if verify_onchain is None else verify_onchain
+        self.rpc_url = rpc_url or os.getenv("BASE_RPC_URL", "https://mainnet.base.org")
+        self.db_path = db_path or os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
+        if self.verify_onchain:
+            self._init_replay_db()
 
-    def handle_request(self, endpoint: str, payload: Dict[str, Any], auth_payment_header: Optional[str] = None) -> Dict[str, Any]:
-        """
-        Handles incoming HTTP/M2M request, enforcing RFC-x402 payment challenge if not prepaid.
-        """
+    def _init_replay_db(self) -> None:
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS x402_consumed_txs (
+                    tx_hash TEXT PRIMARY KEY,
+                    endpoint TEXT NOT NULL,
+                    amount_usdc REAL NOT NULL,
+                    consumed_at INTEGER NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _is_tx_consumed(self, tx_hash: str) -> bool:
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT 1 FROM x402_consumed_txs WHERE tx_hash = ?",
+                (tx_hash.lower(),),
+            ).fetchone()
+        return row is not None
+
+    def _mark_tx_consumed(self, tx_hash: str, endpoint: str, amount_usdc: float) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "INSERT INTO x402_consumed_txs (tx_hash, endpoint, amount_usdc, consumed_at) VALUES (?, ?, ?, ?)",
+                (tx_hash.lower(), endpoint, amount_usdc, int(time.time())),
+            )
+            conn.commit()
+
+    def _extract_tx_hash(self, auth_header: str) -> str:
+        raw = auth_header.strip()
+        for prefix in ("Base-x402 ", "Bearer ", "x402 "):
+            if raw.startswith(prefix):
+                raw = raw[len(prefix):].strip()
+                break
+        return raw
+
+    def verify_base_usdc_payment(self, tx_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
+        """Verifica on-chain en Base L2 el recibo de transferencia USDC hacia OFFICIAL_SETTLEMENT_WALLET."""
+        if self._is_tx_consumed(tx_hash):
+            return {"ok": False, "error": "Transaction proof already consumed (replay rejected)"}
+
+        payload = {"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": [tx_hash]}
+        resp = requests.post(self.rpc_url, json=payload, timeout=8)
+        resp.raise_for_status()
+        receipt = resp.json().get("result")
+        if not receipt:
+            return {"ok": False, "error": "Transaction receipt not found on Base L2"}
+        if receipt.get("status") != "0x1":
+            return {"ok": False, "error": "Base L2 transaction failed on-chain"}
+
+        expected_to_topic = "0x" + self.OFFICIAL_SETTLEMENT_WALLET.lower().replace("0x", "").zfill(64)
+        min_units = int(round(min_usdc_amount * 1_000_000))
+
+        for log in receipt.get("logs", []):
+            if str(log.get("address", "")).lower() != self.BASE_USDC_CONTRACT:
+                continue
+            topics = [str(t).lower() for t in (log.get("topics") or [])]
+            if len(topics) >= 3 and topics[0] == self.TRANSFER_TOPIC0 and topics[2] == expected_to_topic:
+                paid_units = int(log.get("data", "0x0"), 16)
+                if paid_units >= min_units:
+                    return {"ok": True, "paid_usdc": paid_units / 1_000_000}
+
+        return {"ok": False, "error": "No valid Base USDC transfer to settlement wallet found in receipt"}
+
+    def _get_cached(self, key: str, loader) -> Any:
+        now = time.time()
+        cached = self._cache.get(key)
+        if cached and (now - cached[0]) < self.CACHE_TTL_SECONDS:
+            return cached[1]
+        val = loader()
+        self._cache[key] = (now, val)
+        return val
+
+    def _fetch_hyperliquid_funding_board(self, top_n: int = 20) -> Dict[str, Any]:
+        resp = requests.post(
+            "https://api.hyperliquid.xyz/info",
+            json={"type": "metaAndAssetCtxs"},
+            timeout=8,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        universe, ctxs = data[0]["universe"], data[1]
+
+        rows: List[Dict[str, Any]] = []
+        for u, c in zip(universe, ctxs):
+            funding_1h = float(c.get("funding") or 0.0)
+            apr_pct = round(funding_1h * 24 * 365 * 100, 2)
+            rows.append(
+                {
+                    "asset": u["name"],
+                    "funding_1h": funding_1h,
+                    "annualized_apr_pct": apr_pct,
+                    "mark_px": float(c.get("markPx") or 0.0),
+                    "open_interest": float(c.get("openInterest") or 0.0),
+                    "day_ntl_vlm": float(c.get("dayNtlVlm") or 0.0),
+                }
+            )
+
+        rows.sort(key=lambda r: abs(r["funding_1h"]), reverse=True)
+        return {
+            "source": "hyperliquid_live",
+            "total_assets": len(rows),
+            "top_funding_extremes": rows[:top_n],
+            "generated_at": int(time.time()),
+        }
+
+    def _fetch_validated_15m_signals(self) -> Dict[str, Any]:
+        targets = [("NEARUSDT", 0.015), ("SUIUSDT", 0.020), ("XRPUSDT", 0.020)]
+        signals: List[Dict[str, Any]] = []
+        for sym, thr in targets:
+            r = requests.get(
+                f"https://api.binance.com/api/v3/klines?symbol={sym}&interval=15m&limit=2",
+                timeout=8,
+            )
+            r.raise_for_status()
+            closed = r.json()[0]
+            open_px, close_px = float(closed[1]), float(closed[4])
+            ret = (close_px - open_px) / open_px
+            signals.append(
+                {
+                    "symbol": sym,
+                    "last_closed_15m_ret_pct": round(ret * 100, 4),
+                    "threshold_pct": -round(thr * 100, 2),
+                    "signal_triggered": ret <= -thr,
+                    "action": "LONG_30M_MEAN_REVERSION" if ret <= -thr else "WAIT",
+                    "close_price": close_px,
+                }
+            )
+        return {
+            "strategy": "15m_mean_reversion_365d_validated",
+            "signals": signals,
+            "generated_at": int(time.time()),
+        }
+
+    def _fetch_early_protocols(self) -> Dict[str, Any]:
+        from agents.crypto_opportunity_hunter import CryptoOpportunityHunterAgent
+
+        agent = CryptoOpportunityHunterAgent()
+        opps = agent.scan_defillama_early_protocols(limit=10)
+        clean = [o.model_dump() for o in opps if not o.uses_leverage]
+        return {"count": len(clean), "protocols": clean, "generated_at": int(time.time())}
+
+    def build_402_challenge(self, endpoint: str, cost: float) -> Dict[str, Any]:
+        amount_units = str(int(round(cost * 1_000_000)))
+        return {
+            "x402Version": "2.0",
+            "accepts": [
+                {
+                    "scheme": "exact",
+                    "network": "eip155:8453",
+                    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                    "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
+                    "amount": amount_units,
+                    "maxTimeoutSeconds": 300,
+                }
+            ],
+            "paymentOptions": {
+                "scheme": "exact",
+                "network": "base",
+                "chain_id": 8453,
+                "currency": "USDC",
+                "token_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "recipient": self.OFFICIAL_SETTLEMENT_WALLET,
+                "amount": amount_units,
+                "unit": "per-call",
+                "endpoint": endpoint,
+            },
+        }
+
+    def handle_request(
+        self,
+        endpoint: str,
+        payload: Dict[str, Any],
+        auth_payment_header: Optional[str] = None,
+    ) -> Dict[str, Any]:
         if endpoint not in self.ENDPOINT_PRICING:
             return {"status": 404, "error": "Endpoint not found"}
 
         cost = self.ENDPOINT_PRICING[endpoint]
 
-        # If no payment proof header provided, return HTTP 402 challenge
-        if not auth_payment_header or not auth_payment_header.startswith("Base-x402 "):
+        if not auth_payment_header:
             task_id = hashlib.sha256(f"{endpoint}:{time.time()}".encode()).hexdigest()[:12]
             quote = self.gateway.generate_x402_quote(task_id=task_id, cost_usdc=cost)
-            return {
-                "status": 402,
-                "message": "Payment Required",
-                "x402_quote": quote
-            }
+            res = {"status": 402, "message": "Payment Required", "x402_quote": quote}
+            res.update(self.build_402_challenge(endpoint, cost))
+            return res
 
-        # Payment proof provided -> Execute endpoint logic
-        tx_hash = auth_payment_header.replace("Base-x402 ", "").strip()
-        if len(tx_hash) != 66:
+        tx_hash = self._extract_tx_hash(auth_payment_header)
+        if len(tx_hash) != 66 or not tx_hash.startswith("0x"):
             return {"status": 400, "error": "Invalid Base L2 transaction proof hash"}
 
-        self.total_revenue_collected += cost
+        if self.verify_onchain:
+            try:
+                verif = self.verify_base_usdc_payment(tx_hash, cost)
+            except Exception as exc:
+                return {"status": 502, "error": f"Base L2 RPC verification failed: {exc}"}
+            if not verif.get("ok"):
+                return {"status": 402, "error": verif.get("error", "Payment verification failed")}
+            self._mark_tx_consumed(tx_hash, endpoint, cost)
 
-        # Execute endpoint payload
-        if endpoint == "/api/v1/audit/anchor":
-            source_code = payload.get("source_code", "")
-            result = self.anchor_auditor.audit_source_code(source_code)
+        self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
+        self.total_paid_calls += 1
+
+        if endpoint == "/api/v1/market/funding-board":
+            top_n = int(payload.get("top_n", 20))
+            result = self._get_cached(f"funding:{top_n}", lambda: self._fetch_hyperliquid_funding_board(top_n=top_n))
+        elif endpoint == "/api/v1/market/signals-15m":
+            result = self._get_cached("signals15m", self._fetch_validated_15m_signals)
+        elif endpoint == "/api/v1/market/early-protocols":
+            result = self._get_cached("early_protos", self._fetch_early_protocols)
+        elif endpoint == "/api/v1/audit/anchor":
+            result = self.anchor_auditor.audit_source_code(payload.get("source_code", ""))
         elif endpoint == "/api/v1/shield/url":
-            url = payload.get("url", "")
-            result = self.webacy_shield.evaluate_url_safety(url)
+            result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
-            address = payload.get("address", "")
-            chain = payload.get("chain", "base")
-            result = self.webacy_shield.evaluate_address_threat(address, chain=chain)
+            result = self.webacy_shield.evaluate_address_threat(
+                payload.get("address", ""), chain=payload.get("chain", "base")
+            )
         else:
             result = {"status": "SUCCESS"}
 
@@ -90,107 +305,101 @@ class LiveX402MicroServiceServer:
                 "network": "Base L2 (8453)",
                 "beneficiary": self.OFFICIAL_SETTLEMENT_WALLET,
                 "tx_proof": tx_hash,
-                "timestamp": int(time.time())
-            }
+                "timestamp": int(time.time()),
+            },
         }
 
 
+def create_fastapi_app(verify_onchain: bool = True):
+    """App FastAPI auto-descubrible para x402scan, autonomo.fun y agentes MCP."""
+    server_instance = LiveX402MicroServiceServer(verify_onchain=verify_onchain)
+    app = FastAPI(title="Genesis Sovereign x402 Data & Security Gateway", version="3.0")
+
+    @app.get("/")
+    def root():
+        return {
+            "server": "Genesis Sovereign x402 Data & Security Gateway",
+            "standard": "RFC-x402 v2",
+            "network": "eip155:8453",
+            "verify_onchain": server_instance.verify_onchain,
+            "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "endpoints": [
+                {"path": k, "method": "POST", "cost_usdc": v}
+                for k, v in server_instance.ENDPOINT_PRICING.items()
+            ],
+        }
+
+    @app.get("/.well-known/x402")
+    def well_known_x402():
+        return {
+            "x402Version": "2.0",
+            "network": "eip155:8453",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "resources": [
+                {
+                    "path": path,
+                    "method": "POST",
+                    "priceUsdc": cost,
+                    "amountUnits": str(int(round(cost * 1_000_000))),
+                }
+                for path, cost in server_instance.ENDPOINT_PRICING.items()
+            ],
+        }
+
+    @app.get("/health")
+    def health():
+        return {
+            "status": "ONLINE",
+            "protocol": "RFC-x402 M2M Pay-Per-Request",
+            "network": "Base L2 (Chain ID 8453)",
+            "verify_onchain": server_instance.verify_onchain,
+            "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "pricing": server_instance.ENDPOINT_PRICING,
+            "total_paid_calls": server_instance.total_paid_calls,
+            "revenue_collected_usd": server_instance.total_revenue_collected,
+        }
+
+    @app.post("/api/v1/{subpath:path}")
+    async def handle_paid_endpoint(subpath: str, request: Request):
+        endpoint = f"/api/v1/{subpath}"
+        auth_header = (
+            request.headers.get("X-Payment")
+            or request.headers.get("X-Payment-Proof")
+            or request.headers.get("Authorization")
+        )
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+
+        response_data = server_instance.handle_request(
+            endpoint=endpoint,
+            payload=payload if isinstance(payload, dict) else {},
+            auth_payment_header=auth_header,
+        )
+        status_code = int(response_data.get("status", 200))
+        headers: Dict[str, str] = {}
+        if status_code == 402 and endpoint in server_instance.ENDPOINT_PRICING:
+            cost = server_instance.ENDPOINT_PRICING[endpoint]
+            challenge_spec = server_instance.build_402_challenge(endpoint, cost)
+            headers["PAYMENT-REQUIRED"] = base64.b64encode(json.dumps(challenge_spec).encode()).decode()
+            headers["X-Payment-Required"] = "true"
+            headers["X-Payment-Beneficiary"] = server_instance.OFFICIAL_SETTLEMENT_WALLET
+            headers["X-Payment-Network"] = "Base L2"
+
+        return JSONResponse(content=response_data, status_code=status_code, headers=headers)
+
+    return app
+
+
 def run_http_server(port: int = 8402):
-    from http.server import HTTPServer, BaseHTTPRequestHandler
+    import uvicorn
 
-    server_instance = LiveX402MicroServiceServer()
-
-    class X402RequestHandler(BaseHTTPRequestHandler):
-        def _send_cors(self):
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Payment-Proof")
-
-        def do_OPTIONS(self):
-            self.send_response(204)
-            self._send_cors()
-            self.end_headers()
-
-        def do_GET(self):
-            if self.path == "/health":
-                self.send_response(200)
-                self._send_cors()
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                res = {
-                    "status": "ONLINE",
-                    "protocol": "RFC-x402 M2M Pay-Per-Request",
-                    "network": "Base L2 (Chain ID 8453)",
-                    "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
-                    "pricing": server_instance.ENDPOINT_PRICING,
-                    "revenue_collected_usd": server_instance.total_revenue_collected
-                }
-                self.wfile.write(json.dumps(res, indent=2).encode())
-            else:
-                self.send_response(200)
-                self._send_cors()
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                res = {
-                    "server": "Genesis AI Sovereign M2M Gateway",
-                    "standard": "RFC-x402",
-                    "endpoints": [
-                        {"path": "/api/v1/audit/anchor", "method": "POST", "cost": "$5.00 USDC", "desc": "Rust/Anchor smart contract AST audit"},
-                        {"path": "/api/v1/shield/url", "method": "POST", "cost": "$0.50 USDC", "desc": "Phishing & drainer URL scanner"},
-                        {"path": "/api/v1/shield/threat", "method": "POST", "cost": "$1.00 USDC", "desc": "Counterparty wallet threat detection"}
-                    ],
-                    "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET
-                }
-                self.wfile.write(json.dumps(res, indent=2).encode())
-
-        def do_POST(self):
-            auth_header = self.headers.get("Authorization") or self.headers.get("X-Payment-Proof")
-            content_length = int(self.headers.get("Content-Length", 0))
-            body_bytes = self.rfile.read(content_length) if content_length > 0 else b"{}"
-            try:
-                payload = json.loads(body_bytes.decode())
-            except Exception:
-                payload = {}
-
-            response_data = server_instance.handle_request(
-                endpoint=self.path,
-                payload=payload,
-                auth_payment_header=auth_header
-            )
-
-            status_code = response_data.get("status", 200)
-            self.send_response(status_code)
-            self._send_cors()
-            if status_code == 402:
-                import base64
-                cost = server_instance.ENDPOINT_PRICING.get(self.path, 1.00)
-                challenge_spec = {
-                    "x402Version": "2.0",
-                    "accepts": [{
-                        "scheme": "exact",
-                        "network": "eip155:8453",
-                        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-                        "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
-                        "amount": str(int(cost * 1_000_000)),
-                        "maxTimeoutSeconds": 300
-                    }]
-                }
-                b64_spec = base64.b64encode(json.dumps(challenge_spec).encode()).decode()
-                self.send_header("PAYMENT-REQUIRED", b64_spec)
-                self.send_header("X-Payment-Required", "true")
-                self.send_header("X-Payment-Beneficiary", server_instance.OFFICIAL_SETTLEMENT_WALLET)
-                self.send_header("X-Payment-Network", "Base L2")
-                response_data.update(challenge_spec)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps(response_data, indent=2).encode())
-
-    server = HTTPServer(("0.0.0.0", port), X402RequestHandler)
-    print(f"RFC-x402 Live M2M Server listening on http://0.0.0.0:{port} (Base L2 Settler: {server_instance.OFFICIAL_SETTLEMENT_WALLET})")
-    server.serve_forever()
+    app = create_fastapi_app(verify_onchain=True)
+    uvicorn.run(app, host="0.0.0.0", port=port)
 
 
 if __name__ == "__main__":
-    import sys
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8402
     run_http_server(port)

@@ -36,7 +36,8 @@ from agents import (
     ConstructorAgent,
     RedTeamAgent,
     RevisorAgent,
-    AuditorAgent
+    AuditorAgent,
+    CryptoOpportunityHunterAgent
 )
 from agents.auto_refinement import AutoRefinementAgent
 from constants.wallets import BASE_SETTLEMENT_WALLET
@@ -73,6 +74,7 @@ class BountyHunterOrchestrator:
         self.red_team = RedTeamAgent(config=self.config)
         self.revisor = RevisorAgent(config=self.config)
         self.auditor = AuditorAgent(output_dir="outputs")
+        self.crypto_hunter = CryptoOpportunityHunterAgent()
         self.submission_mgr = SubmissionManagerTool(log_dir="outputs/submissions")
 
         print(f"[*] Nivel de Autonomía Configurado: {self.config.get('nivel_autonomia', 'B')}")
@@ -104,7 +106,19 @@ class BountyHunterOrchestrator:
         max_to_process = min(10, len(candidates))
         print(f"\n[*] Procesando los mejores {max_to_process} candidatos reales...")
 
+        # Inteligencia Web3 (Nivel 0-1, solo lectura): evaluar candidatos y consultar saldo USDC líquido
+        live_balances = self.crypto_hunter.get_live_wallet_balances()
+        liquid_usdc = float(live_balances.get("total_usdc_liquid", 0.0))
+        print(f"[*] CryptoOpportunityHunter: USDC líquido on-chain verificado = ${liquid_usdc:.4f} (errores RPC: {len(live_balances.get('errors', {}))})")
+
         for idx, candidate in enumerate(candidates[:max_to_process], 1):
+            hunter_eval = self.crypto_hunter.evaluate_radar_candidate(candidate, total_capital_eur=liquid_usdc)
+            print(f"[*] CryptoHunter Score: {hunter_eval.score}/100 ({hunter_eval.priority_band}) | Nivel Auth: {hunter_eval.authorization_level}")
+            if hunter_eval.approved and hunter_eval.priority_band in ("PRIORIDAD_ALTA", "PRIORIDAD_MAXIMA"):
+                self.crypto_hunter.send_alert(
+                    title=f"Oportunidad {hunter_eval.priority_band}: {hunter_eval.title}",
+                    body=f"Score: {hunter_eval.score}/100 | EV: {hunter_eval.expected_value} | Red: {hunter_eval.network}"
+                )
             b_id = candidate.get("bounty_id", f"bounty_{idx}")
             print(f"\n=======================================================")
             print(f"PROCESANDO BOUNTY REAL [{idx}/{max_to_process}]: {b_id}")

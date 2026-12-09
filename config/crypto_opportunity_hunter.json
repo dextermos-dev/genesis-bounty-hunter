@@ -1,0 +1,68 @@
+{
+  "agent_id": "crypto_opportunity_hunter",
+  "version": "1.0",
+  "role": "Autonomous Web3 Opportunity Intelligence & Execution Agent",
+  "enabled": true,
+  "mode": "research_and_evaluation_only",
+  "eligibility": {
+    "require_no_kyc": true,
+    "allow_leverage": false,
+    "allow_borrowing": false,
+    "allow_lotteries": false,
+    "min_confidence_gate": 0.9
+  },
+  "networks": {
+    "priority": ["ethereum", "base"],
+    "additional": ["arbitrum", "optimism", "polygon", "solana", "bsc", "avalanche"]
+  },
+  "capital_policy": {
+    "initial_capital_cap_eur": 100.0,
+    "protected_ratio": 0.70,
+    "low_risk_budget_ratio": 0.20,
+    "experimental_budget_ratio": 0.10,
+    "max_single_operation_ratio": 0.05,
+    "max_aggregate_speculative_ratio": 0.10,
+    "auto_increase_risk_on_profit": false
+  },
+  "scoring_weights": {
+    "expected_profitability": 25,
+    "security": 25,
+    "project_reliability": 15,
+    "reward_probability": 15,
+    "cost_efficiency": 10,
+    "execution_ease": 10
+  },
+  "scoring_thresholds": {
+    "max_priority": 90,
+    "high_priority": 80,
+    "interesting": 70,
+    "watch": 60
+  },
+  "authorization_levels": {
+    "0": "RESEARCH_AUTO",
+    "1": "FREE_PUBLIC_OPS_AUTO",
+    "2": "LOW_RISK_ECONOMIC_GATED",
+    "3": "HIGH_RISK_HUMAN_APPROVAL_REQUIRED",
+    "4": "PROHIBITED"
+  },
+  "tool_bindings": {
+    "GITHUB_SCANNER": "available (GitHub REST API via GITHUB_TOKEN)",
+    "WEB3_OPPORTUNITY_SCANNER": "available (DeFiLlama Yields/Protocols + HN Algolia + Devpost API + WebSearchTool)",
+    "SEARCH_SOCIAL": "available (tools/social_tracker.py: X Syndication + Reddit PullPush + filtro anti-hype viral + queries limpias)",
+    "X_CLEAN_SEARCH_QUERIES": [
+      "polymarket bot -grok -pump.fun -fomo",
+      "x402 earn USDC -grok",
+      "base builder rewards -airdrop -giveaway",
+      "complete-set arbitrage polymarket -grok"
+    ],
+    "CONTRACT_ANALYZER": "unavailable (requires block explorer / RPC ABI analyzer)",
+    "WALLET_MANAGER": "read_only_live_rpc (tools/onchain_balance_reader.py + constants/wallets.py)",
+    "RISK_ENGINE": "available (CumplimientoAgent + capital policy)",
+    "TRANSACTION_SIMULATOR": "unavailable (requires Tenderly / RPC eth_call)",
+    "SECURE_TRANSACTION_EXECUTOR": "unavailable (requires external KMS/MPC signer)",
+    "REWARD_TRACKER": "unavailable (requires on-chain indexer)",
+    "PORTFOLIO_MANAGER": "partial (SQLite local ledger)",
+    "DATABASE_MANAGER": "available (database/bounty_hunter_master.sqlite)",
+    "ALERT_MANAGER": "available (tools/telegram_notifier.py)"
+  }
+}

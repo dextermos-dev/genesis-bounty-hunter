@@ -1,4 +1,20 @@
 services:
+  - type: web
+    name: genesis-x402-gateway
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn tools.live_x402_api_server:create_fastapi_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: X402_VERIFY_ONCHAIN
+        value: "1"
+      - key: BASE_RPC_URL
+        value: https://mainnet.base.org
+      - key: WEB3_WALLET_ADDRESS
+        sync: false
+
   - type: worker
     name: bounty-hunter-daemon
     env: python

@@ -1,5 +1,221 @@
 [
   {
+    "timestamp": "21:00:26",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "21:00:26",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "21:00:26",
+    "date": "2026-11-29",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "21:00:26",
+    "date": "2026-11-29",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "20:57:49",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "20:57:49",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "20:57:49",
+    "date": "2026-11-29",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "20:57:49",
+    "date": "2026-11-29",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "11:06:41",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "11:06:41",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "11:06:41",
+    "date": "2026-11-29",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "11:06:41",
+    "date": "2026-11-29",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:35:55",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:35:55",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:35:55",
+    "date": "2026-11-29",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "09:35:55",
+    "date": "2026-11-29",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:07:53",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:07:53",
+    "date": "2026-11-29",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:07:53",
+    "date": "2026-11-29",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "09:07:53",
+    "date": "2026-11-29",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:53:40",
+    "date": "2026-11-28",
+    "type": "PR_SUBMITTED",
+    "title": "PR #382 Presentada en DevNiola/Prism",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:53:40",
+    "date": "2026-11-28",
+    "type": "PR_SUBMITTED",
+    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
+    "severity": "success"
+  },
+  {
+    "timestamp": "09:53:40",
+    "date": "2026-11-28",
+    "type": "MINER_TELEMETRY",
+    "title": "Clúster Minero Doomsday L1 Online",
+    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
+    "severity": "info"
+  },
+  {
+    "timestamp": "09:53:40",
+    "date": "2026-11-28",
+    "type": "SETTLEMENT_WALLET",
+    "title": "Settlement Wallet Verificada",
+    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "22:51:19",
+    "date": "2026-11-26",
+    "type": "SANDBOX_STATUS",
+    "title": "Integridad del Sandbox",
+    "details": "22/22 Bounties con compilación y suite de pruebas 100% en verde.",
+    "severity": "success"
+  },
+  {
+    "timestamp": "22:51:19",
+    "date": "2026-11-26",
+    "type": "GITHUB_CI",
+    "title": "Integración Continua Vercel / Gitcoin",
+    "details": "PR #474 en gitcoinco/gitcoin_co_30 recibida correctamente por Allo Capital CI.",
+    "severity": "info"
+  },
+  {
+    "timestamp": "22:51:17",
+    "date": "2026-11-26",
+    "type": "SYSTEM_SYNC",
+    "title": "Sincronización Autónoma Nivel B",
+    "details": "Monitoreando 18 Pull Requests publicadas en GitHub y Wallet 0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+    "severity": "success"
+  },
+  {
     "timestamp": "2026-11-24T20:56:30.187859Z",
     "type": "SOLANA_BOUNTY_SUBMITTED",
     "issue": "incidere/solana-agent-bounties#1",
@@ -39,8 +255,8 @@
     "timestamp": "16:21:56",
     "date": "2026-11-24",
     "type": "COMPETICION_ALTO_VALOR",
-    "title": "Dossier de Auditor\u00eda Presentado: Morpho Midnight Adapter (,000 USDC)",
-    "details": "Informe t\u00e9cnico de seguridad publicado en GitHub (SHA 8953d8c): 2 hallazgos cr\u00edticos de truncamiento de shortfall y guards decimales. Bolsa de ,000 USDC en Cantina.",
+    "title": "Dossier de Auditoría Presentado: Morpho Midnight Adapter (,000 USDC)",
+    "details": "Informe técnico de seguridad publicado en GitHub (SHA 8953d8c): 2 hallazgos críticos de truncamiento de shortfall y guards decimales. Bolsa de ,000 USDC en Cantina.",
     "severity": "success"
   },
   {
@@ -48,7 +264,7 @@
     "date": "2026-11-24",
     "type": "ENTREGA_BOUNTY_ESCROW",
     "title": "Entregable Publicado: POIDH Bounty #1520 (Base L2)",
-    "details": "Informe t\u00e9cnico de auditor\u00eda sobre BOAR/LabRat v1.1.2 publicado en GitHub (SHA aafef6d). Escrow confirmado: 0.016 ETH (~ USD) en Base L2.",
+    "details": "Informe técnico de auditoría sobre BOAR/LabRat v1.1.2 publicado en GitHub (SHA aafef6d). Escrow confirmado: 0.016 ETH (~ USD) en Base L2.",
     "severity": "success"
   },
   {
@@ -56,7 +272,7 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
     "severity": "success"
   },
   {
@@ -64,14 +280,14 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
     "severity": "success"
   },
   {
     "timestamp": "15:51:47",
     "date": "2026-11-24",
     "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
+    "title": "Clúster Minero Doomsday L1 Online",
     "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
     "severity": "info"
   },
@@ -87,8 +303,8 @@
     "timestamp": "15:49:05",
     "date": "2026-11-24",
     "type": "CENTINELA_HORARIO",
-    "title": "Ciclo Horario #1 Ejecutado con \u00c9xito",
-    "details": "Auditor\u00eda completada: 0 notificaciones cr\u00edticas de bloqueo, Shingle Frantic activo (Dexter-Hunter), saldo Base L2 verificado: 47.8106 USDC.",
+    "title": "Ciclo Horario #1 Ejecutado con Éxito",
+    "details": "Auditoría completada: 0 notificaciones críticas de bloqueo, Shingle Frantic activo (Dexter-Hunter), saldo Base L2 verificado: 47.8106 USDC.",
     "severity": "success"
   },
   {
@@ -96,7 +312,7 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
     "severity": "success"
   },
   {
@@ -104,14 +320,14 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
     "severity": "success"
   },
   {
     "timestamp": "15:01:28",
     "date": "2026-11-24",
     "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
+    "title": "Clúster Minero Doomsday L1 Online",
     "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
     "severity": "info"
   },
@@ -128,7 +344,7 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
     "severity": "success"
   },
   {
@@ -136,14 +352,14 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
     "severity": "success"
   },
   {
     "timestamp": "14:51:47",
     "date": "2026-11-24",
     "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
+    "title": "Clúster Minero Doomsday L1 Online",
     "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
     "severity": "info"
   },
@@ -160,7 +376,7 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
     "severity": "success"
   },
   {
@@ -168,14 +384,14 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
     "severity": "success"
   },
   {
     "timestamp": "14:41:33",
     "date": "2026-11-24",
     "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
+    "title": "Clúster Minero Doomsday L1 Online",
     "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
     "severity": "info"
   },
@@ -192,7 +408,7 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
+    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integración en verde ($200 USDC).",
     "severity": "success"
   },
   {
@@ -200,14 +416,14 @@
     "date": "2026-11-24",
     "type": "PR_SUBMITTED",
     "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
+    "details": "Issue #2320: Fail-closed y resolución fn-value en const return roots ($75 USDC).",
     "severity": "success"
   },
   {
     "timestamp": "13:52:34",
     "date": "2026-11-24",
     "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
+    "title": "Clúster Minero Doomsday L1 Online",
     "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
     "severity": "info"
   },
@@ -218,61 +434,5 @@
     "title": "Settlement Wallet Verificada",
     "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
     "severity": "success"
-  },
-  {
-    "timestamp": "12:51:46",
-    "date": "2026-11-24",
-    "type": "PR_SUBMITTED",
-    "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
-    "severity": "success"
-  },
-  {
-    "timestamp": "12:51:46",
-    "date": "2026-11-24",
-    "type": "PR_SUBMITTED",
-    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
-    "severity": "success"
-  },
-  {
-    "timestamp": "12:51:46",
-    "date": "2026-11-24",
-    "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
-    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
-    "severity": "info"
-  },
-  {
-    "timestamp": "12:51:46",
-    "date": "2026-11-24",
-    "type": "SETTLEMENT_WALLET",
-    "title": "Settlement Wallet Verificada",
-    "details": "0x8366bCe3a2D379De7656D7A67015789FaF999f20 registrada en todas las 9 PRs del sprint.",
-    "severity": "success"
-  },
-  {
-    "timestamp": "11:51:59",
-    "date": "2026-11-24",
-    "type": "PR_SUBMITTED",
-    "title": "PR #382 Presentada en DevNiola/Prism",
-    "details": "Issue #15: 10 Fixtures Soroban + 37 tests de integraci\u00f3n en verde ($200 USDC).",
-    "severity": "success"
-  },
-  {
-    "timestamp": "11:51:59",
-    "date": "2026-11-24",
-    "type": "PR_SUBMITTED",
-    "title": "PR #2352 Presentada en limitlessprojects/Go-Hybrid",
-    "details": "Issue #2320: Fail-closed y resoluci\u00f3n fn-value en const return roots ($75 USDC).",
-    "severity": "success"
-  },
-  {
-    "timestamp": "11:51:59",
-    "date": "2026-11-24",
-    "type": "MINER_TELEMETRY",
-    "title": "Cl\u00faster Minero Doomsday L1 Online",
-    "details": "4 Rigs activos 24/7 (49.74 MH/s). Puesto #9 Mundial con 8,382.81 DOOM acumulados (98.45% al #8).",
-    "severity": "info"
   }
 ]
