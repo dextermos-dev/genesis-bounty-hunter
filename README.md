@@ -37,6 +37,7 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 | :--- | :--- | :--- |
 | `POST /api/v1/x402/ping` | `$0.001` | Ultra-cheap x402 v2 payment smoke-test & echo |
 | `POST /api/v1/agent/injection-check` | `$0.002` | Prompt-injection, jailbreak & wallet-drain detector |
+| `POST /api/v1/agent/web-search` | `$0.002` | Zero-key agent web & developer intelligence search |
 | `POST /api/v1/shield/url` | `$0.002` | Web3 phishing & drainer URL scanner |
 | `POST /api/v1/agent/web-extract` | `$0.003` | Clean RAG/LLM HTML-to-text extractor + injection scan |
 | `POST /api/v1/shield/threat` | `$0.003` | EVM & Solana wallet threat score |
@@ -55,6 +56,18 @@ curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping \
 curl -s -X POST https://genesis-x402-gateway.onrender.com/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+### Claude Desktop / Cursor MCP Config (`mcp-remote`)
+```json
+{
+  "mcpServers": {
+    "genesis-x402": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://genesis-x402-gateway.onrender.com/mcp"]
+    }
+  }
+}
 ```
 
 ---

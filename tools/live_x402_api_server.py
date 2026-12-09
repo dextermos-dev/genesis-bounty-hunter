@@ -52,6 +52,7 @@ class LiveX402MicroServiceServer:
     ENDPOINT_PRICING = {
         "/api/v1/x402/ping": 0.001,
         "/api/v1/agent/injection-check": 0.002,
+        "/api/v1/agent/web-search": 0.002,
         "/api/v1/agent/web-extract": 0.003,
         "/api/v1/shield/url": 0.002,
         "/api/v1/shield/threat": 0.003,
@@ -257,6 +258,64 @@ class LiveX402MicroServiceServer:
             "findings": findings,
             "scanned_chars": len(text),
         }
+
+    def _search_web_lite(self, query: str, limit: int = 8) -> Dict[str, Any]:
+        q = (query or "").strip()
+        if not q:
+            return {"query": q, "count": 0, "results": []}
+        results: List[Dict[str, Any]] = []
+        try:
+            resp = requests.get(
+                "https://api.duckduckgo.com/",
+                params={"q": q, "format": "json", "no_html": 1, "skip_disambig": 1},
+                timeout=8,
+            )
+            resp.raise_for_status()
+            ddg = resp.json()
+            if ddg.get("AbstractText") and ddg.get("AbstractURL"):
+                results.append(
+                    {
+                        "title": ddg.get("Heading") or q,
+                        "url": ddg["AbstractURL"],
+                        "snippet": ddg["AbstractText"],
+                        "source": "duckduckgo_instant",
+                    }
+                )
+            for topic in ddg.get("RelatedTopics") or []:
+                if isinstance(topic, dict) and topic.get("FirstURL") and topic.get("Text"):
+                    results.append(
+                        {
+                            "title": topic["Text"].split(" - ")[0][:120],
+                            "url": topic["FirstURL"],
+                            "snippet": topic["Text"],
+                            "source": "duckduckgo_related",
+                        }
+                    )
+        except Exception:
+            pass
+
+        if len(results) < limit:
+            try:
+                hn = requests.get(
+                    "https://hn.algolia.com/api/v1/search",
+                    params={"query": q, "hitsPerPage": limit},
+                    timeout=8,
+                )
+                hn.raise_for_status()
+                for hit in hn.json().get("hits") or []:
+                    u = hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID')}"
+                    results.append(
+                        {
+                            "title": hit.get("title") or hit.get("story_title") or q,
+                            "url": u,
+                            "snippet": f"HN points={hit.get('points', 0)} author={hit.get('author', '')}",
+                            "source": "hackernews_algolia",
+                        }
+                    )
+            except Exception:
+                pass
+
+        return {"query": q, "count": len(results[:limit]), "results": results[:limit]}
 
     def _is_public_http_url(self, url: str) -> bool:
         try:
@@ -529,6 +588,9 @@ class LiveX402MicroServiceServer:
             }
         elif endpoint == "/api/v1/agent/injection-check":
             result = self._check_prompt_injection(str(payload.get("text", payload.get("content", ""))))
+        elif endpoint == "/api/v1/agent/web-search":
+            lim = min(15, max(1, int(payload.get("limit", 8))))
+            result = self._search_web_lite(str(payload.get("query", payload.get("q", ""))), limit=lim)
         elif endpoint == "/api/v1/agent/web-extract":
             max_chars = min(20_000, max(500, int(payload.get("max_chars", 8000))))
             result = self._extract_clean_web(str(payload.get("url", "")), max_chars=max_chars)
@@ -593,6 +655,19 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"text": {"type": "string", "description": "Untrusted text or HTML snippet to scan"}},
                 "required": ["text"],
+            },
+        },
+        "/api/v1/agent/web-search": {
+            "summary": "Zero-Key Agent Web & Tech Search ($0.002)",
+            "description": "{ query, limit? } in -> { query, count, results[] } out. Fast, structured web & developer intelligence search for AI agents without API keys or subscriptions. Pay per request in USDC on Base.",
+            "price": "0.002",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Search query string"},
+                    "limit": {"type": "integer", "default": 8},
+                },
+                "required": ["query"],
             },
         },
         "/api/v1/agent/web-extract": {
@@ -721,8 +796,11 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 </p>
 <h2>Paid Endpoints (USDC on Base L2)</h2>
 <table><thead><tr><th>Endpoint</th><th>Price</th><th>Capability</th></tr></thead><tbody>{rows_html}</tbody></table>
-<h2>Quickstart (x402-fetch / cURL / MCP)</h2>
+<h2>Quickstart (x402-fetch / cURL / Claude &amp; Cursor MCP)</h2>
 <pre>curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
+<pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","mcp-remote","https://genesis-x402-gateway.onrender.com/mcp"]}}}}}}</pre>
+<p><button onclick="fetch('/health').then(r=>r.json()).then(d=>document.getElementById('probe').textContent=JSON.stringify(d,null,2))" style="background:#38bdf8;color:#0b1120;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Test Free Discovery (/health)</button></p>
+<pre id="probe" style="min-height:24px"></pre>
 <p>Settlement Wallet: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code></p>
 </body></html>"""
             return HTMLResponse(content=page, status_code=200)
@@ -739,6 +817,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         }
 
     @app.get("/.well-known/x402")
+    @app.get("/.well-known/x402.json")
     def well_known_x402():
         return {
             "x402Version": 2,
@@ -968,7 +1047,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():

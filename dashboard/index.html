@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=2.0">
+  <link rel="stylesheet" href="./styles.css?v=2.6">
 </head>
 <body>
 
@@ -63,6 +63,27 @@
       </div>
     </header>
 
+    <!-- LIVE ON-CHAIN PAYOUT NOTIFICATION BANNER -->
+    <section class="onchain-payout-banner" id="payoutAlertBanner">
+      <div class="onchain-banner-header">
+        <div class="onchain-status-left">
+          <div class="pulse-badge"><span class="pulse-dot"></span> PAGO ON-CHAIN CONFIRMADO</div>
+          <div class="onchain-banner-title" id="onchainBannerTitle">
+            Última entrada en Base L2: <strong>+1.00 USDC</strong> recibida (Bloque 62777703) · Saldo Actual: <strong>48.81 USDC</strong>
+          </div>
+        </div>
+        <div class="onchain-banner-actions">
+          <a href="https://basescan.org/address/0x8366bCe3a2D379De7656D7A67015789FaF999f20#tokentxns" target="_blank" rel="noopener noreferrer" class="onchain-btn-receipt">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            Auditoría en BaseScan ↗
+          </a>
+        </div>
+      </div>
+      <div class="onchain-payouts-table" id="payoutsListContainer">
+        <!-- Rendered dynamically via app.js -->
+      </div>
+    </section>
+
     <!-- 2. Los 4 Pilares Financieros (Claridad Total: Lo que hay vs Lo pendiente vs Ganado vs Cobrado) -->
     <section class="kpi-grid">
       <!-- KPI 1: Saldo Líquido en Mano -->
@@ -71,9 +92,9 @@
           <div class="kpi-badge liquid">🟢 EN WALLET (DISPONIBLE)</div>
           <span class="kpi-hint">100% Custodiado</span>
         </div>
-        <div class="kpi-value" id="kpiLiquidTotal">$64.93 <span class="kpi-unit">USD</span></div>
+        <div class="kpi-value" id="kpiLiquidTotal">$72.33 <span class="kpi-unit">USD</span></div>
         <div class="kpi-desc" id="kpiLiquidSub">
-          <strong>47.81 USDC</strong> en Base L2 + <strong>$16.50</strong> BNB/Trust + 0.22 USDC Eth + Gas.
+          <strong>48.81 USDC</strong> en Base L2 + <strong>$23.05</strong> BNB (0.0334 BNB) + ETH Base Gas.
         </div>
         <div class="kpi-progress-bar"><div class="bar-fill liquid" style="width: 100%;"></div></div>
       </div>
@@ -81,85 +102,98 @@
       <!-- KPI 2: Bounties Autónomos Recientes en Evaluación (Hoy) -->
       <div class="kpi-card review">
         <div class="kpi-top">
-          <div class="kpi-badge review">⚡ COBRO INMEDIATO (HOY)</div>
-          <span class="kpi-hint">7 Bounties Entregados</span>
+          <div class="kpi-badge review">⏳ EN EVALUACIÓN / REVISIÓN</div>
+          <span class="kpi-hint" id="kpiFastBountiesHint">13 PRs en Evaluación</span>
         </div>
-        <div class="kpi-value" id="kpiFastBountiesTotal">$238.40 <span class="kpi-unit">USD</span></div>
-        <div class="kpi-desc">
-          <strong>$176.70</strong> POIDH Base (0.057 ETH) + <strong>$60.70</strong> Solana (0.26 SOL) + $1 Frantic.
+        <div class="kpi-value" id="kpiFastBountiesTotal">$1,225.00 <span class="kpi-unit">USD</span></div>
+        <div class="kpi-desc" id="kpiFastDesc">
+          <!-- Dynamically populated via app.js -->
         </div>
         <div class="kpi-progress-bar"><div class="bar-fill review" style="width: 100%;"></div></div>
       </div>
 
-      <!-- KPI 3: Ganado Pendiente de Dispersión (PRs en Main) -->
+      <!-- KPI 3: Ganado Pendiente de Dispersión (PRs en Main / Aprobadas) -->
       <div class="kpi-card pending">
         <div class="kpi-top">
           <div class="kpi-badge pending">🟡 GANADO PENDIENTE DISPERSIÓN</div>
-          <span class="kpi-hint">44 PRs en Main</span>
+          <span class="kpi-hint" id="kpiWonPendingHint">3 Registros en Main</span>
         </div>
-        <div class="kpi-value" id="kpiWonPendingTotal">$6,715.00 <span class="kpi-unit">USDC</span></div>
-        <div class="kpi-desc">
-          Mergeadas en GitHub (Go-Hybrid, Parabola, MallonePay, Chain-Love, SlipPay).
+        <div class="kpi-value" id="kpiWonPendingTotal">$500.00 <span class="kpi-unit">USDC</span></div>
+        <div class="kpi-desc" id="kpiWonDesc">
+          <!-- Dynamically populated via app.js -->
         </div>
-        <div class="kpi-progress-bar"><div class="bar-fill pending" style="width: 75%;"></div></div>
+        <div class="kpi-progress-bar"><div class="bar-fill pending" style="width: 100%;"></div></div>
       </div>
 
       <!-- KPI 4: Total Cobrado Histórico Efectivo -->
       <div class="kpi-card won">
         <div class="kpi-top">
           <div class="kpi-badge won">🏆 COBRADO HISTÓRICO EFECTIVO</div>
-          <span class="kpi-hint">Transacciones Confirmadas</span>
+          <span class="kpi-hint" id="kpiSettledHint">3 Transacciones Confirmadas</span>
         </div>
-        <div class="kpi-value" id="kpiSettledTotal">$46.03 <span class="kpi-unit">USDC</span></div>
-        <div class="kpi-desc">
-          $45.81 USDC (Swap Nanswap/Pursekeeper #132) + $0.22 USDC (Chain-Love #4767).
+        <div class="kpi-value" id="kpiSettledTotal">$47.03 <span class="kpi-unit">USDC</span></div>
+        <div class="kpi-desc" id="kpiSettledDesc">
+          <!-- Dynamically populated via app.js -->
         </div>
         <div class="kpi-progress-bar"><div class="bar-fill won" style="width: 100%;"></div></div>
+      </div>
+
+      <!-- KPI 5: Ingresos Gateway x402 & MCP (M2M Base L2) -->
+      <div class="kpi-card x402">
+        <div class="kpi-top">
+          <div class="kpi-badge x402">⚡ INGRESOS x402 / MCP</div>
+          <span class="kpi-hint" id="kpiX402Status">ONLINE · 27 Recursos</span>
+        </div>
+        <div class="kpi-value" id="kpiX402Total">$0.0000 <span class="kpi-unit">USDC</span></div>
+        <div class="kpi-desc" id="kpiX402Desc">
+          <!-- Dynamically populated via app.js -->
+        </div>
+        <div class="kpi-progress-bar"><div class="bar-fill x402" style="width: 100%;"></div></div>
       </div>
     </section>
 
     <!-- 3. Navegación por Pestañas Intuitiva -->
     <nav class="executive-nav">
       <button class="nav-tab active" data-tab="active-bounties">
-        <span class="tab-icon">⚡</span>
-        <span class="tab-text">Bounties Activos (Cobro Inmediato)</span>
-        <span class="tab-counter" id="tabActiveCount">9 Activos ($286.80)</span>
+        <span class="tab-icon">⏳</span>
+        <span class="tab-text">PRs en Evaluación (Abiertas)</span>
+        <span class="tab-counter" id="tabActiveCount">13 Activos ($1,225.00)</span>
       </button>
 
       <button class="nav-tab" data-tab="wallets">
         <span class="tab-icon">💼</span>
         <span class="tab-text">Wallets & Saldos Reales</span>
-        <span class="tab-counter" id="tabWalletsCount">$66.13 USD</span>
+        <span class="tab-counter" id="tabWalletsCount">$72.33 USD</span>
       </button>
 
       <button class="nav-tab" data-tab="won-prs">
         <span class="tab-icon">🏆</span>
         <span class="tab-text">PRs Ganadas en Main</span>
-        <span class="tab-counter" id="tabWonCount">58 PRs Merged ($6,715)</span>
+        <span class="tab-counter" id="tabWonCount">3 Registros ($500 Pool)</span>
       </button>
 
       <button class="nav-tab" data-tab="history">
         <span class="tab-icon">📜</span>
         <span class="tab-text">Movimientos & Cobros</span>
-        <span class="tab-counter" id="tabHistoryCount">8 Tx</span>
+        <span class="tab-counter" id="tabHistoryCount">3 Tx</span>
       </button>
 
       <button class="nav-tab" data-tab="pipeline">
         <span class="tab-icon">🌐</span>
         <span class="tab-text">Explorador Global de Bounties</span>
-        <span class="tab-counter" id="tabPipelineCount">265 PRs Abiertas</span>
+        <span class="tab-counter" id="tabPipelineCount">13 PRs Activas</span>
       </button>
     </nav>
 
-    <!-- 4. PESTAÑA 1: BOUNTIES ACTIVOS DE COBRO INMEDIATO (Prioridad #1) -->
+    <!-- 4. PESTAÑA 1: BOUNTIES EN EVALUACIÓN -->
     <section class="tab-pane active" id="pane-active-bounties">
       <div class="pane-header">
         <div>
-          <h2 class="pane-title">Entregas Recientes en Evaluación Inmediata (Zero-KYC)</h2>
-          <p class="pane-subtitle">Bounties entregados hoy con smart contracts financiados, claims minados en Base L2 y verificación on-chain en Solana.</p>
+          <h2 class="pane-title">Entregas Abiertas en Evaluación por Mantenedores (Zero-KYC)</h2>
+          <p class="pane-subtitle">Pull Requests y soluciones entregadas con tests en verde y wallet vinculada, en proceso de revisión antes de merge y liquidación.</p>
         </div>
-        <div class="pane-summary-badge">
-          Total en Espera de Pago: <strong>$238.40 USD</strong>
+        <div class="pane-summary-badge" id="activeBountiesSummaryBadge">
+          Total en Evaluación: <strong>$1,225.00 USD</strong>
         </div>
       </div>
 
@@ -175,8 +209,8 @@
           <h2 class="pane-title">Auditoría On-Chain de Wallets & Cuentas Físicas</h2>
           <p class="pane-subtitle">Fondos bajo custodia directa sin estimaciones ni promesas externas.</p>
         </div>
-        <div class="pane-summary-badge emerald">
-          Total Real en Mano: <strong>$66.13 USD</strong> (~61.00 €)
+        <div class="pane-summary-badge emerald" id="walletsRealTotalBadge">
+          Total Real en Mano: <strong>$72.33 USD</strong> (~67.00 €)
         </div>
       </div>
 
@@ -185,12 +219,12 @@
       </div>
     </section>
 
-    <!-- 6. PESTAÑA 3: PRS GANADAS (44 MERGEADAS) -->
+    <!-- 6. PESTAÑA 3: PRS GANADAS -->
     <section class="tab-pane" id="pane-won-prs">
       <div class="table-card-container">
         <div class="table-card-header">
           <div>
-            <h2 class="pane-title" id="wonPrsTitle">44 Pull Requests Aprobadas y Fusionadas ($6,715.00 USDC)</h2>
+            <h2 class="pane-title" id="wonPrsTitle">3 Registros Aprobados y Fusionados ($500.00 USDC)</h2>
             <p class="pane-subtitle">Soluciones mergeadas en main por mantenedores oficiales, en espera de calendario de dispersión por lote.</p>
           </div>
           <div class="table-search-box">
@@ -303,6 +337,6 @@
 
   </div>
 
-  <script src="./app.js?v=2.0"></script>
+  <script src="./app.js?v=2.6"></script>
 </body>
 </html>

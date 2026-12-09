@@ -198,8 +198,26 @@ function renderKpiCards(data) {
 
   const elSettledDesc = document.getElementById("kpiSettledDesc");
   if (elSettledDesc) {
-    const payoutSummaries = payouts.map(p => `<strong>+$${p.amount_usdc.toFixed(2)} ${p.token}</strong> (${p.source.split('#')[0].replace('Settlement', '').trim()})`);
+    const payoutSummaries = payouts.map(p => `<strong>+$${formatUsdc(p.amount_usdc)} ${p.token}</strong> (${p.source.split('#')[0].replace('Settlement', '').trim()})`);
     elSettledDesc.innerHTML = payoutSummaries.join(" + ");
+  }
+
+  // KPI 5: Ingresos Gateway x402 & MCP (M2M Base L2)
+  const gw = data.x402_gateway || {};
+  const gwStatus = gw.status || "ONLINE";
+  const gwCalls = Number(gw.total_paid_calls || 0);
+  const gwRev = Number(gw.revenue_collected_usd || 0);
+  const elX402Status = document.getElementById("kpiX402Status");
+  if (elX402Status) elX402Status.textContent = `${gwStatus} · ${gwCalls} llamadas`;
+
+  const elX402Total = document.getElementById("kpiX402Total");
+  if (elX402Total) elX402Total.innerHTML = `$${gwRev.toFixed(4)} <span class="kpi-unit">USDC</span>`;
+
+  const elX402Desc = document.getElementById("kpiX402Desc");
+  if (elX402Desc) {
+    const x402Url = gw.x402scan_url || "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c";
+    const glamaUrl = gw.glama_url || "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway";
+    elX402Desc.innerHTML = `<strong>${gwCalls} llamadas</strong> pagadas en Base L2 · <a href="${x402Url}" target="_blank" style="color:var(--brand-accent);text-decoration:none;">x402scan ↗</a> · <a href="${glamaUrl}" target="_blank" style="color:var(--brand-accent);text-decoration:none;">Glama ↗</a> · <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com" target="_blank" style="color:var(--brand-accent);text-decoration:none;">Checkout ↗</a>`;
   }
 
   // Badges y Contadores de Pestañas

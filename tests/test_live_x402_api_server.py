@@ -91,7 +91,9 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 10)
+        self.assertEqual(len(wk.json()["resources"]), 11)
+        wk_json = client.get("/.well-known/x402.json")
+        self.assertEqual(wk_json.status_code, 200)
 
         fav = client.get("/favicon.ico")
         self.assertEqual(fav.status_code, 200)
@@ -102,7 +104,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 10)
+        self.assertEqual(len(ag.json()["skills"]), 11)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -115,13 +117,14 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         spec = oa.json()
         self.assertIn("email", spec["info"].get("contact", {}))
         self.assertIn("x-guidance", spec["info"])
-        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"]:
+        for free_p in ["/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"]:
             ops = spec["paths"][free_p]
             op = ops.get("get") or ops.get("post")
             self.assertEqual(op.get("security"), [])
         paid_paths = [
             "/api/v1/x402/ping",
             "/api/v1/agent/injection-check",
+            "/api/v1/agent/web-search",
             "/api/v1/agent/web-extract",
             "/api/v1/shield/url",
             "/api/v1/shield/threat",
@@ -146,7 +149,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 11)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -311,6 +314,24 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(tv["data"]["verdict"], "STRONG_LIQUIDITY")
         self.assertEqual(tv["data"]["symbol"], "AERO")
         self.assertEqual(tv["receipt"]["cost_usdc"], 0.015)
+
+        ddg_mock = MagicMock()
+        ddg_mock.raise_for_status.return_value = None
+        ddg_mock.json.return_value = {
+            "Heading": "x402 Protocol",
+            "AbstractText": "HTTP 402 payment standard",
+            "AbstractURL": "https://x402.org",
+            "RelatedTopics": [],
+        }
+        with patch("tools.live_x402_api_server.requests.get", return_value=ddg_mock):
+            ws = self.server.handle_request(
+                "/api/v1/agent/web-search",
+                {"query": "x402 protocol", "limit": 5},
+                auth_payment_header=valid_tx,
+            )
+        self.assertEqual(ws["status"], 200)
+        self.assertGreaterEqual(ws["data"]["count"], 1)
+        self.assertEqual(ws["receipt"]["cost_usdc"], 0.002)
 
 
 if __name__ == "__main__":

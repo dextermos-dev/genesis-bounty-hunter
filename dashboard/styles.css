@@ -244,10 +244,14 @@ body {
 /* 2. KPI Cards Grid (Los 4 Pilares) */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
   gap: 16px;
   margin-bottom: 28px;
 }
+
+.kpi-card.x402 { border-color: rgba(56, 189, 248, 0.35); }
+.kpi-badge.x402 { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+.bar-fill.x402 { background: linear-gradient(90deg, #38bdf8, #00f5a0); }
 
 .kpi-card {
   background: var(--bg-surface);
@@ -832,4 +836,134 @@ body {
   .kpi-grid { grid-template-columns: 1fr; }
   .executive-header { flex-direction: column; align-items: flex-start; }
   .header-tools { width: 100%; justify-content: space-between; }
+}
+
+/* 10. Live On-Chain Payout Inflow Banner & Notification Card */
+.onchain-payout-banner {
+  background: linear-gradient(135deg, rgba(0, 245, 160, 0.08) 0%, rgba(0, 210, 255, 0.05) 100%);
+  border: 1px solid rgba(0, 245, 160, 0.35);
+  border-radius: var(--radius-md, 8px);
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0, 245, 160, 0.07);
+}
+
+.onchain-banner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.onchain-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 245, 160, 0.15);
+  color: #00F5A0;
+  border: 1px solid rgba(0, 245, 160, 0.4);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  background: #00F5A0;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00F5A0;
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 245, 160, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(0, 245, 160, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 245, 160, 0); }
+}
+
+.onchain-banner-title {
+  font-size: 0.88rem;
+  color: var(--text-main, #F8FAFC);
+  font-weight: 600;
+}
+
+.onchain-banner-title strong {
+  color: #00F5A0;
+  font-weight: 700;
+}
+
+.onchain-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onchain-btn-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0, 210, 255, 0.12);
+  color: #00D2FF;
+  border: 1px solid rgba(0, 210, 255, 0.35);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.onchain-btn-receipt:hover {
+  background: rgba(0, 210, 255, 0.22);
+  border-color: #00D2FF;
+  color: #FFFFFF;
+}
+
+.onchain-payouts-table {
+  width: 100%;
+  margin-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payout-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: rgba(14, 21, 36, 0.6);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #94A3B8);
+}
+
+.payout-item-row .payout-amount {
+  font-weight: 700;
+  color: #00F5A0;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.82rem;
+}
+
+.payout-item-row .payout-source {
+  color: var(--text-main, #F8FAFC);
+}
+
+.payout-item-row .payout-hash a {
+  color: #00D2FF;
+  text-decoration: none;
+  font-family: var(--font-mono, monospace);
 }
