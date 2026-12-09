@@ -5,7 +5,7 @@ Unit Tests for LiveX402MicroServiceServer (RFC-x402 M2M Monetization)
 import os
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from tools.live_x402_api_server import LiveX402MicroServiceServer, create_fastapi_app
 
@@ -96,6 +96,14 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         fav = client.get("/favicon.ico")
         self.assertEqual(fav.status_code, 200)
 
+        llms = client.get("/llms.txt")
+        self.assertEqual(llms.status_code, 200)
+        self.assertIn("PAYMENT-SIGNATURE", llms.text)
+
+        ag = client.get("/.well-known/agent.json")
+        self.assertEqual(ag.status_code, 200)
+        self.assertEqual(len(ag.json()["skills"]), 6)
+
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
         self.assertIn("PAYMENT-REQUIRED", g402.headers)
@@ -107,7 +115,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         spec = oa.json()
         self.assertIn("email", spec["info"].get("contact", {}))
         self.assertIn("x-guidance", spec["info"])
-        for free_p in ["/", "/.well-known/x402", "/health", "/favicon.ico"]:
+        for free_p in ["/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/health", "/favicon.ico"]:
             self.assertEqual(spec["paths"][free_p]["get"].get("security"), [])
         paid_paths = [
             "/api/v1/market/funding-board",
@@ -121,6 +129,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             post_op = spec["paths"][p]["post"]
             self.assertIn("x-payment-info", post_op)
             self.assertIn("402", post_op["responses"])
+            self.assertIn("200", post_op["responses"])
             self.assertIn("requestBody", post_op)
 
     def test_05_market_endpoints_live_data_mocked(self):
@@ -141,6 +150,60 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(r1["receipt"]["cost_usdc"], 0.008)
         self.assertEqual(r2["status"], 200)
         self.assertEqual(r2["receipt"]["cost_usdc"], 0.010)
+
+    def test_06_payment_signature_facilitator_verify_and_settle(self):
+        import base64
+        import json
+        import tempfile
+        from fastapi.testclient import TestClient
+
+        sig_payload = {
+            "x402Version": 2,
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "payload": {"signature": "0x" + "1" * 130, "authorization": {"from": "0x" + "2" * 40}},
+        }
+        b64_sig = base64.b64encode(json.dumps(sig_payload).encode()).decode()
+        settled_tx = "0x" + "d" * 64
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = f"{tmpdir}/fac.sqlite"
+
+            def fake_post(url, json=None, timeout=12):
+                m = MagicMock()
+                m.raise_for_status.return_value = None
+                if url.endswith("/verify"):
+                    m.json.return_value = {"isValid": True}
+                elif url.endswith("/settle"):
+                    m.json.return_value = {"success": True, "transaction": settled_tx, "network": "eip155:8453"}
+                return m
+
+            srv = LiveX402MicroServiceServer(verify_onchain=True, db_path=db_path)
+            with patch("tools.live_x402_api_server.requests.post", side_effect=fake_post):
+                res = srv.handle_request("/api/v1/shield/url", {"url": "https://example.org"}, auth_payment_header=b64_sig)
+                self.assertEqual(res["status"], 200)
+                self.assertEqual(res["receipt"]["tx_proof"], settled_tx)
+                self.assertTrue(res["settlement_response"]["success"])
+
+            def fake_reject(url, json=None, timeout=12):
+                m = MagicMock()
+                m.raise_for_status.return_value = None
+                m.json.return_value = {"isValid": False, "invalidReason": "insufficient_funds"}
+                return m
+
+            with patch("tools.live_x402_api_server.requests.post", side_effect=fake_reject):
+                res_bad = srv.handle_request("/api/v1/shield/url", {"url": "https://example.org"}, auth_payment_header=b64_sig)
+                self.assertEqual(res_bad["status"], 402)
+                self.assertIn("insufficient_funds", res_bad["error"])
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        resp = client.post(
+            "/api/v1/shield/url",
+            json={"url": "https://example.org"},
+            headers={"PAYMENT-SIGNATURE": b64_sig},
+        )
+        self.assertEqual(resp.status_code, 200)
 
 
 if __name__ == "__main__":

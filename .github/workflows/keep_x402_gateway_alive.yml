@@ -1,0 +1,14 @@
+name: Keep x402 Gateway Warm
+
+on:
+  schedule:
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render x402 health endpoint
+        run: |
+          curl -fsS -m 30 https://genesis-x402-gateway.onrender.com/health

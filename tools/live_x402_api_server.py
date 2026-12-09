@@ -70,6 +70,7 @@ class LiveX402MicroServiceServer:
         env_verify = os.getenv("X402_VERIFY_ONCHAIN", "0").strip().lower() in ("1", "true", "yes")
         self.verify_onchain = env_verify if verify_onchain is None else verify_onchain
         self.rpc_url = rpc_url or os.getenv("BASE_RPC_URL", "https://mainnet.base.org")
+        self.facilitator_url = os.getenv("X402_FACILITATOR_URL", "https://facilitator.payai.network").rstrip("/")
         self.db_path = db_path or os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
         if self.verify_onchain:
             self._init_replay_db()
@@ -257,6 +258,67 @@ class LiveX402MicroServiceServer:
             },
         }
 
+    def _decode_x402_payment_payload(self, auth_header: str) -> Optional[Dict[str, Any]]:
+        """Decodifica una cabecera PAYMENT-SIGNATURE / X-Payment (base64 JSON o JSON directo)."""
+        raw = auth_header.strip()
+        if raw.startswith("{"):
+            try:
+                data = json.loads(raw)
+                return data if isinstance(data, dict) else None
+            except Exception:
+                return None
+        try:
+            padded = raw + "=" * (-len(raw) % 4)
+            decoded = base64.b64decode(padded).decode("utf-8")
+            data = json.loads(decoded)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
+    def verify_and_settle_x402_payload(
+        self, payment_payload: Dict[str, Any], endpoint: str, cost: float
+    ) -> Dict[str, Any]:
+        """Verifica y liquida un payload EIP-3009 (PAYMENT-SIGNATURE) mediante el facilitator x402."""
+        amount_units = str(int(round(cost * 1_000_000)))
+        version = int(payment_payload.get("x402Version", 2) or 2)
+        payment_requirements = {
+            "scheme": "exact",
+            "network": "eip155:8453" if version >= 2 else "base",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
+            "maxTimeoutSeconds": 300,
+            "extra": {"name": "USD Coin", "version": "2"},
+        }
+        if version >= 2:
+            payment_requirements["amount"] = amount_units
+        else:
+            payment_requirements["maxAmountRequired"] = amount_units
+            payment_requirements["resource"] = f"https://genesis-x402-gateway.onrender.com{endpoint}"
+
+        body = {
+            "x402Version": version,
+            "paymentPayload": payment_payload,
+            "paymentRequirements": payment_requirements,
+        }
+        v_resp = requests.post(f"{self.facilitator_url}/verify", json=body, timeout=12)
+        v_resp.raise_for_status()
+        v_data = v_resp.json()
+        if not v_data.get("isValid"):
+            return {"ok": False, "error": v_data.get("invalidReason", "Facilitator rejected x402 signature")}
+
+        s_resp = requests.post(f"{self.facilitator_url}/settle", json=body, timeout=20)
+        s_resp.raise_for_status()
+        s_data = s_resp.json()
+        if not s_data.get("success"):
+            return {"ok": False, "error": s_data.get("errorReason", "Facilitator settlement failed")}
+
+        tx_hash = s_data.get("transaction") or s_data.get("txHash") or ""
+        return {
+            "ok": True,
+            "tx_hash": tx_hash,
+            "settlement_response": s_data,
+        }
+
     def handle_request(
         self,
         endpoint: str,
@@ -275,31 +337,47 @@ class LiveX402MicroServiceServer:
             res.update(self.build_402_challenge(endpoint, cost))
             return res
 
+        settlement_response: Optional[Dict[str, Any]] = None
         tx_hash = self._extract_tx_hash(auth_payment_header)
-        if len(tx_hash) != 66 or not tx_hash.startswith("0x"):
-            return {"status": 400, "error": "Invalid Base L2 transaction proof hash"}
-
-        if self.verify_onchain:
-            try:
-                verif = self.verify_base_usdc_payment(tx_hash, cost)
-            except Exception as exc:
-                return {"status": 502, "error": f"Base L2 RPC verification failed: {exc}"}
-            if not verif.get("ok"):
-                return {"status": 402, "error": verif.get("error", "Payment verification failed")}
-            self._mark_tx_consumed(tx_hash, endpoint, cost)
+        if len(tx_hash) == 66 and tx_hash.startswith("0x"):
+            if self.verify_onchain:
+                try:
+                    verif = self.verify_base_usdc_payment(tx_hash, cost)
+                except Exception as exc:
+                    return {"status": 502, "error": f"Base L2 RPC verification failed: {exc}"}
+                if not verif.get("ok"):
+                    return {"status": 402, "error": verif.get("error", "Payment verification failed")}
+                self._mark_tx_consumed(tx_hash, endpoint, cost)
+        else:
+            payment_payload = self._decode_x402_payment_payload(auth_payment_header)
+            if not payment_payload:
+                return {"status": 400, "error": "Invalid Base L2 transaction proof hash or PAYMENT-SIGNATURE"}
+            if self.verify_onchain:
+                try:
+                    verif = self.verify_and_settle_x402_payload(payment_payload, endpoint, cost)
+                except Exception as exc:
+                    return {"status": 502, "error": f"x402 facilitator verification failed: {exc}"}
+                if not verif.get("ok"):
+                    return {"status": 402, "error": verif.get("error", "x402 signature verification failed")}
+                tx_hash = verif.get("tx_hash") or f"facilitator:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
+                settlement_response = verif.get("settlement_response")
+                if tx_hash.startswith("0x") and not self._is_tx_consumed(tx_hash):
+                    self._mark_tx_consumed(tx_hash, endpoint, cost)
+            else:
+                tx_hash = f"facilitator-dry:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
 
         self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
         self.total_paid_calls += 1
 
         if endpoint == "/api/v1/market/funding-board":
-            top_n = int(payload.get("top_n", 20))
+            top_n = int(payload.get("top_n", payload.get("top", 20)))
             result = self._get_cached(f"funding:{top_n}", lambda: self._fetch_hyperliquid_funding_board(top_n=top_n))
         elif endpoint == "/api/v1/market/signals-15m":
             result = self._get_cached("signals15m", self._fetch_validated_15m_signals)
         elif endpoint == "/api/v1/market/early-protocols":
             result = self._get_cached("early_protos", self._fetch_early_protocols)
         elif endpoint == "/api/v1/audit/anchor":
-            result = self.anchor_auditor.audit_source_code(payload.get("source_code", ""))
+            result = self.anchor_auditor.audit_source_code(payload.get("source_code", payload.get("code", "")))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -309,7 +387,7 @@ class LiveX402MicroServiceServer:
         else:
             result = {"status": "SUCCESS"}
 
-        return {
+        out: Dict[str, Any] = {
             "status": 200,
             "data": result,
             "receipt": {
@@ -320,6 +398,9 @@ class LiveX402MicroServiceServer:
                 "timestamp": int(time.time()),
             },
         }
+        if settlement_response is not None:
+            out["settlement_response"] = settlement_response
+        return out
 
 
 def create_fastapi_app(verify_onchain: bool = True):
@@ -446,10 +527,50 @@ def create_fastapi_app(verify_onchain: bool = True):
         svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f172a"/><text x="16" y="21" font-size="14" text-anchor="middle" fill="#38bdf8" font-family="monospace">x4</text></svg>'
         return Response(content=svg, media_type="image/svg+xml")
 
+    @app.get("/llms.txt")
+    def llms_txt():
+        lines = [
+            "# Genesis Sovereign x402 Data & Security Gateway",
+            "",
+            "> Pay-per-request M2M crypto market intelligence and Web3 security API settled in USDC on Base L2 (eip155:8453) via RFC-x402 v2.",
+            "",
+            "## Authentication / Payment",
+            f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
+            "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator) and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
+            "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json",
+            "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402",
+            "",
+            "## Paid Endpoints",
+        ]
+        for ep, meta in endpoint_specs.items():
+            lines.append(f"- `{ep}` (${meta['price']} USDC): {meta['summary']} — {meta['description']}")
+        return Response(content="\n".join(lines) + "\n", media_type="text/plain; charset=utf-8")
+
+    @app.get("/.well-known/agent.json")
+    def well_known_agent():
+        return {
+            "name": "Genesis Sovereign x402 Data & Security Gateway",
+            "description": "Live Hyperliquid funding rates, 365d-backtested 15m mean-reversion signals, DeFiLlama early protocol radar, phishing URL scanner, wallet threat score, and Solana Anchor AST auditor.",
+            "url": "https://genesis-x402-gateway.onrender.com",
+            "version": "3.0",
+            "capabilities": {"x402": True, "network": "eip155:8453", "asset": "USDC"},
+            "skills": [
+                {
+                    "id": ep.strip("/").replace("/", "_"),
+                    "name": meta["summary"],
+                    "description": meta["description"],
+                    "endpoint": ep,
+                    "price_usd": meta["price"],
+                }
+                for ep, meta in endpoint_specs.items()
+            ],
+        }
+
     def _make_paid_handler(endpoint: str):
         async def _handler(request: Request):
             auth_header = (
-                request.headers.get("X-Payment")
+                request.headers.get("PAYMENT-SIGNATURE")
+                or request.headers.get("X-Payment")
                 or request.headers.get("X-Payment-Proof")
                 or request.headers.get("Authorization")
             )
@@ -475,6 +596,9 @@ def create_fastapi_app(verify_onchain: bool = True):
                 headers["X-Payment-Required"] = "true"
                 headers["X-Payment-Beneficiary"] = server_instance.OFFICIAL_SETTLEMENT_WALLET
                 headers["X-Payment-Network"] = "Base L2"
+            elif status_code == 200 and "settlement_response" in response_data:
+                s_resp = response_data.pop("settlement_response")
+                headers["PAYMENT-RESPONSE"] = base64.b64encode(json.dumps(s_resp).encode()).decode()
 
             return JSONResponse(content=response_data, status_code=status_code, headers=headers)
 
@@ -518,10 +642,10 @@ def create_fastapi_app(verify_onchain: bool = True):
             "email": "ops@genesishunter.ai",
         }
         schema["info"]["x-guidance"] = (
-            "Free discovery endpoints (/, /health, /.well-known/x402, /favicon.ico) require no payment. "
-            "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402."
+            "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /favicon.ico) require no payment. "
+            "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/agent.json", "/llms.txt", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -541,6 +665,22 @@ def create_fastapi_app(verify_onchain: bool = True):
                         "protocols": [{"x402": {}}],
                     }
                     op.setdefault("responses", {})
+                    op["responses"]["200"] = {
+                        "description": f"Successful {meta['summary']} response with Base L2 settlement receipt",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "status": 200,
+                                    "data": {"summary": meta["summary"]},
+                                    "receipt": {
+                                        "cost_usdc": float(meta["price"]),
+                                        "network": "Base L2 (8453)",
+                                        "beneficiary": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                                    },
+                                }
+                            }
+                        },
+                    }
                     op["responses"]["402"] = {
                         "description": "Payment Required (RFC-x402 Base L2 USDC)"
                     }
