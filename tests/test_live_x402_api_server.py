@@ -99,6 +99,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
         self.assertIn("PAYMENT-REQUIRED", g402.headers)
+        self.assertEqual(g402.json()["x402Version"], 2)
+        self.assertEqual(g402.json()["accepts"][0]["extra"]["name"], "USD Coin")
 
         oa = client.get("/openapi.json")
         self.assertEqual(oa.status_code, 200)

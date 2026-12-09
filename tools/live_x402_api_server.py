@@ -219,10 +219,17 @@ class LiveX402MicroServiceServer:
         clean = [o.model_dump() for o in opps if not o.uses_leverage]
         return {"count": len(clean), "protocols": clean, "generated_at": int(time.time())}
 
-    def build_402_challenge(self, endpoint: str, cost: float) -> Dict[str, Any]:
+    def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
+        resource_url = f"{base_url.rstrip('/')}{endpoint}"
         return {
-            "x402Version": "2.0",
+            "x402Version": 2,
+            "error": "Payment Required",
+            "resource": {
+                "url": resource_url,
+                "description": f"Genesis Sovereign x402 endpoint {endpoint}",
+                "mimeType": "application/json",
+            },
             "accepts": [
                 {
                     "scheme": "exact",
@@ -231,6 +238,10 @@ class LiveX402MicroServiceServer:
                     "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
                     "amount": amount_units,
                     "maxTimeoutSeconds": 300,
+                    "extra": {
+                        "name": "USD Coin",
+                        "version": "2",
+                    },
                 }
             ],
             "paymentOptions": {
@@ -402,7 +413,7 @@ def create_fastapi_app(verify_onchain: bool = True):
     @app.get("/.well-known/x402")
     def well_known_x402():
         return {
-            "x402Version": "2.0",
+            "x402Version": 2,
             "network": "eip155:8453",
             "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
             "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
