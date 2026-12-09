@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.dextermos-dev/genesis-x402-gateway",
   "title": "Genesis Sovereign x402 Data & Security Gateway",
-  "description": "Pay-per-request RFC-x402 v2 crypto market intelligence, DexScreener token risk verdicts, prompt-injection defense, RAG web search & extraction, and Solana Anchor AST security auditor settled in USDC on Base L2.",
+  "description": "Pay-per-call x402 v2 crypto market intelligence, token risk & Web3 security API (Base L2 USDC).",
   "repository": {
     "url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
     "source": "github"
