@@ -58,13 +58,13 @@ curl -s -X POST https://genesis-x402-gateway.onrender.com/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-### Claude Desktop / Cursor MCP Config (`mcp-remote`)
+### Claude Desktop / Cursor MCP Config (`npx`)
 ```json
 {
   "mcpServers": {
     "genesis-x402": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://genesis-x402-gateway.onrender.com/mcp"]
+      "args": ["-y", "genesis-x402-mcp"]
     }
   }
 }

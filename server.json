@@ -7,7 +7,17 @@
     "url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
     "source": "github"
   },
-  "version": "3.0.0",
+  "version": "3.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "genesis-x402-mcp",
+      "version": "3.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
