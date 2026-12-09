@@ -76,6 +76,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 self.assertEqual(res2["status"], 402)
                 self.assertIn("replay", res2["error"].lower())
 
+                # Reinicio de instancia debe restaurar métricas desde SQLite
+                srv_restarted = LiveX402MicroServiceServer(verify_onchain=True, db_path=db_path)
+                self.assertEqual(srv_restarted.total_paid_calls, 1)
+                self.assertEqual(srv_restarted.total_revenue_collected, 0.002)
+
     def test_04_fastapi_app_routes(self):
         from fastapi.testclient import TestClient
 

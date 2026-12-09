@@ -101,6 +101,12 @@ class LiveX402MicroServiceServer:
                 """
             )
             conn.commit()
+            row = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(amount_usdc), 0.0) FROM x402_consumed_txs"
+            ).fetchone()
+            if row:
+                self.total_paid_calls = int(row[0] or 0)
+                self.total_revenue_collected = round(float(row[1] or 0.0), 6)
 
     def _is_tx_consumed(self, tx_hash: str) -> bool:
         with sqlite3.connect(self.db_path) as conn:
