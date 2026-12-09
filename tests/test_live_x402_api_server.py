@@ -93,6 +93,34 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(wk.status_code, 200)
         self.assertEqual(len(wk.json()["resources"]), 6)
 
+        fav = client.get("/favicon.ico")
+        self.assertEqual(fav.status_code, 200)
+
+        g402 = client.get("/api/v1/market/funding-board")
+        self.assertEqual(g402.status_code, 402)
+        self.assertIn("PAYMENT-REQUIRED", g402.headers)
+
+        oa = client.get("/openapi.json")
+        self.assertEqual(oa.status_code, 200)
+        spec = oa.json()
+        self.assertIn("email", spec["info"].get("contact", {}))
+        self.assertIn("x-guidance", spec["info"])
+        for free_p in ["/", "/.well-known/x402", "/health", "/favicon.ico"]:
+            self.assertEqual(spec["paths"][free_p]["get"].get("security"), [])
+        paid_paths = [
+            "/api/v1/market/funding-board",
+            "/api/v1/market/signals-15m",
+            "/api/v1/market/early-protocols",
+            "/api/v1/shield/url",
+            "/api/v1/shield/threat",
+            "/api/v1/audit/anchor",
+        ]
+        for p in paid_paths:
+            post_op = spec["paths"][p]["post"]
+            self.assertIn("x-payment-info", post_op)
+            self.assertIn("402", post_op["responses"])
+            self.assertIn("requestBody", post_op)
+
     def test_05_market_endpoints_live_data_mocked(self):
         valid_tx = "0x" + "c" * 64
         with patch.object(

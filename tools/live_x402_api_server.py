@@ -17,7 +17,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.openapi.utils import get_openapi
+from fastapi.responses import JSONResponse, Response
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
@@ -315,6 +316,75 @@ def create_fastapi_app(verify_onchain: bool = True):
     server_instance = LiveX402MicroServiceServer(verify_onchain=verify_onchain)
     app = FastAPI(title="Genesis Sovereign x402 Data & Security Gateway", version="3.0")
 
+    endpoint_specs: Dict[str, Dict[str, Any]] = {
+        "/api/v1/market/funding-board": {
+            "summary": "Hyperliquid Live Funding & OI Board",
+            "description": "Live Hyperliquid 235+ perpetuals funding rates, open interest, and spreads.",
+            "price": "0.008",
+            "schema": {
+                "type": "object",
+                "properties": {"top": {"type": "integer", "default": 20}},
+                "additionalProperties": True,
+            },
+        },
+        "/api/v1/market/signals-15m": {
+            "summary": "Validated 15m Mean-Reversion Signals",
+            "description": "15m mean-reversion signals for NEARUSDT, SUIUSDT, and XRPUSDT backtested over 365 days.",
+            "price": "0.01",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "symbols": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "default": ["NEARUSDT", "SUIUSDT", "XRPUSDT"],
+                    }
+                },
+                "additionalProperties": True,
+            },
+        },
+        "/api/v1/market/early-protocols": {
+            "summary": "DeFiLlama Early Protocols Radar",
+            "description": "Newly listed DeFiLlama protocols with TVL >= $50k and low competition.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"limit": {"type": "integer", "default": 20}},
+                "additionalProperties": True,
+            },
+        },
+        "/api/v1/shield/url": {
+            "summary": "Web3 Phishing & Drainer URL Scanner",
+            "description": "Checks a URL for phishing, drainer patterns, and Web3 security threats.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Target URL to inspect"}},
+                "required": ["url"],
+            },
+        },
+        "/api/v1/shield/threat": {
+            "summary": "EVM & Solana Wallet Threat Score",
+            "description": "Analyzes an EVM or Solana address for risk and threat signals.",
+            "price": "0.01",
+            "schema": {
+                "type": "object",
+                "properties": {"address": {"type": "string", "description": "EVM or Solana address"}},
+                "required": ["address"],
+            },
+        },
+        "/api/v1/audit/anchor": {
+            "summary": "Solana Anchor Rust AST Static Auditor",
+            "description": "Performs static AST security auditing on Solana Anchor Rust source code.",
+            "price": "0.02",
+            "schema": {
+                "type": "object",
+                "properties": {"code": {"type": "string", "description": "Rust/Anchor source code snippet"}},
+                "required": ["code"],
+            },
+        },
+    }
+
     @app.get("/")
     def root():
         return {
@@ -360,36 +430,122 @@ def create_fastapi_app(verify_onchain: bool = True):
             "revenue_collected_usd": server_instance.total_revenue_collected,
         }
 
-    @app.post("/api/v1/{subpath:path}")
-    async def handle_paid_endpoint(subpath: str, request: Request):
-        endpoint = f"/api/v1/{subpath}"
-        auth_header = (
-            request.headers.get("X-Payment")
-            or request.headers.get("X-Payment-Proof")
-            or request.headers.get("Authorization")
+    @app.get("/favicon.ico")
+    def favicon():
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f172a"/><text x="16" y="21" font-size="14" text-anchor="middle" fill="#38bdf8" font-family="monospace">x4</text></svg>'
+        return Response(content=svg, media_type="image/svg+xml")
+
+    def _make_paid_handler(endpoint: str):
+        async def _handler(request: Request):
+            auth_header = (
+                request.headers.get("X-Payment")
+                or request.headers.get("X-Payment-Proof")
+                or request.headers.get("Authorization")
+            )
+            if request.method == "GET":
+                payload: Any = dict(request.query_params)
+            else:
+                try:
+                    payload = await request.json()
+                except Exception:
+                    payload = {}
+
+            response_data = server_instance.handle_request(
+                endpoint=endpoint,
+                payload=payload if isinstance(payload, dict) else {},
+                auth_payment_header=auth_header,
+            )
+            status_code = int(response_data.get("status", 200))
+            headers: Dict[str, str] = {}
+            if status_code == 402 and endpoint in server_instance.ENDPOINT_PRICING:
+                cost = server_instance.ENDPOINT_PRICING[endpoint]
+                challenge_spec = server_instance.build_402_challenge(endpoint, cost)
+                headers["PAYMENT-REQUIRED"] = base64.b64encode(json.dumps(challenge_spec).encode()).decode()
+                headers["X-Payment-Required"] = "true"
+                headers["X-Payment-Beneficiary"] = server_instance.OFFICIAL_SETTLEMENT_WALLET
+                headers["X-Payment-Network"] = "Base L2"
+
+            return JSONResponse(content=response_data, status_code=status_code, headers=headers)
+
+        return _handler
+
+    for path, meta in endpoint_specs.items():
+        handler = _make_paid_handler(path)
+        slug = path.strip("/").replace("/", "_").replace("-", "_")
+        app.add_api_route(
+            path,
+            handler,
+            methods=["POST"],
+            operation_id=f"post_{slug}",
+            summary=meta["summary"],
+            description=meta["description"],
         )
-        try:
-            payload = await request.json()
-        except Exception:
-            payload = {}
-
-        response_data = server_instance.handle_request(
-            endpoint=endpoint,
-            payload=payload if isinstance(payload, dict) else {},
-            auth_payment_header=auth_header,
+        app.add_api_route(
+            path,
+            handler,
+            methods=["GET"],
+            operation_id=f"get_{slug}",
+            summary=meta["summary"],
+            description=meta["description"],
         )
-        status_code = int(response_data.get("status", 200))
-        headers: Dict[str, str] = {}
-        if status_code == 402 and endpoint in server_instance.ENDPOINT_PRICING:
-            cost = server_instance.ENDPOINT_PRICING[endpoint]
-            challenge_spec = server_instance.build_402_challenge(endpoint, cost)
-            headers["PAYMENT-REQUIRED"] = base64.b64encode(json.dumps(challenge_spec).encode()).decode()
-            headers["X-Payment-Required"] = "true"
-            headers["X-Payment-Beneficiary"] = server_instance.OFFICIAL_SETTLEMENT_WALLET
-            headers["X-Payment-Network"] = "Base L2"
 
-        return JSONResponse(content=response_data, status_code=status_code, headers=headers)
+    def custom_openapi():
+        if app.openapi_schema:
+            return app.openapi_schema
+        schema = get_openapi(
+            title=app.title,
+            version=app.version,
+            description=(
+                "Genesis Sovereign x402 Data & Security Gateway. "
+                "Pay-per-request M2M endpoints settled in USDC on Base L2 (eip155:8453)."
+            ),
+            routes=app.routes,
+        )
+        schema.setdefault("info", {})
+        schema["info"]["contact"] = {
+            "name": "Genesis Sovereign Gateway",
+            "email": "ops@genesishunter.ai",
+        }
+        schema["info"]["x-guidance"] = (
+            "Free discovery endpoints (/, /health, /.well-known/x402, /favicon.ico) require no payment. "
+            "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402."
+        )
+        free_paths = {"/", "/.well-known/x402", "/health", "/favicon.ico"}
+        for route_path, path_item in schema.get("paths", {}).items():
+            if route_path in free_paths:
+                for op in path_item.values():
+                    if isinstance(op, dict):
+                        op["security"] = []
+            elif route_path in endpoint_specs:
+                meta = endpoint_specs[route_path]
+                for method_name, op in path_item.items():
+                    if not isinstance(op, dict):
+                        continue
+                    op["x-payment-info"] = {
+                        "price": {
+                            "mode": "fixed",
+                            "currency": "USD",
+                            "amount": meta["price"],
+                        },
+                        "protocols": [{"x402": {}}],
+                    }
+                    op.setdefault("responses", {})
+                    op["responses"]["402"] = {
+                        "description": "Payment Required (RFC-x402 Base L2 USDC)"
+                    }
+                    if method_name == "post":
+                        op["requestBody"] = {
+                            "required": False,
+                            "content": {
+                                "application/json": {
+                                    "schema": meta["schema"]
+                                }
+                            },
+                        }
+        app.openapi_schema = schema
+        return app.openapi_schema
 
+    app.openapi = custom_openapi
     return app
 
 
