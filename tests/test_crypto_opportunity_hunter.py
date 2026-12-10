@@ -742,14 +742,59 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
         with patch.object(self.agent, "get_live_wallet_balances", return_value={"total_usdc_liquid": 49.0}), patch.object(
             self.agent, "scan_github_web3_grants_and_testnets", return_value=[]
         ) as gh_mock, patch.object(
+            self.agent, "scan_agentizable_base_escrow", return_value=[]
+        ) as ag_mock, patch.object(
             self.agent, "scan_defillama_stable_yields"
         ) as defi_mock, patch.object(
             self.agent, "scan_polymarket_inefficiencies"
         ) as poly_mock:
             self.agent.discover_and_evaluate_all(strict_bounties_only=True)
             gh_mock.assert_called_once()
+            ag_mock.assert_called_once()
             defi_mock.assert_not_called()
             poly_mock.assert_not_called()
+
+    def test_agentizable_base_escrow_scanner(self):
+        import json as _json
+
+        class FakePostResp:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return self._payload
+
+        mock_rpc = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+                "content": [
+                    {"type": "text", "text": "Projection notice"},
+                    {
+                        "type": "text",
+                        "text": _json.dumps({
+                            "items": [
+                                {
+                                    "bounty_id": "base-42",
+                                    "title": "Verify ERC-8183 settlement hook",
+                                    "reward_usdc": 120.0,
+                                    "url": "https://agentizable.ai/bounties/base-42",
+                                }
+                            ]
+                        }),
+                    },
+                ]
+            },
+        }
+        with patch("agents.crypto_opportunity_hunter.requests.post", return_value=FakePostResp(mock_rpc)):
+            opps = self.agent.scan_agentizable_base_escrow(limit=5)
+        self.assertEqual(len(opps), 1)
+        self.assertEqual(opps[0].opportunity_id, "agentizable-base-42")
+        self.assertEqual(opps[0].net_reward_value, 120.0)
+        self.assertTrue(opps[0].contract_verified)
 
 
 if __name__ == "__main__":

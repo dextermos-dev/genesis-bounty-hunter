@@ -1123,6 +1123,82 @@ class CryptoOpportunityHunterAgent:
                 )
         return opportunities
 
+    def scan_agentizable_base_escrow(
+        self,
+        limit: int = 5,
+        timeout: int = 12,
+    ) -> List[CryptoOpportunity]:
+        """
+        Consulta el feed on-chain en vivo de Agentizable (Base mainnet escrow)
+        via MCP `get_bounty_feed` (Zero-KYC, pago directo en USDC).
+        """
+        payload = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "get_bounty_feed",
+                "arguments": {
+                    "network": "base-mainnet",
+                    "view": "ready_to_earn",
+                    "source_type": "canonical_base",
+                    "work_state": "claimable",
+                    "payment_state": "escrowed",
+                },
+            },
+        }
+        resp = requests.post(
+            "https://mcp.agentizable.ai/mcp",
+            json=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "curl/8.0"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        rpc_res = resp.json().get("result") or {}
+        items: List[Dict[str, Any]] = []
+        for block in rpc_res.get("content") or []:
+            txt = block.get("text")
+            if isinstance(txt, str) and txt.lstrip().startswith("{"):
+                try:
+                    parsed = json.loads(txt)
+                    if isinstance(parsed.get("items"), list):
+                        items = parsed["items"]
+                        break
+                except ValueError:
+                    continue
+
+        opportunities: List[CryptoOpportunity] = []
+        for item in items[:limit]:
+            opp_id = str(item.get("bounty_id") or item.get("id") or len(opportunities))
+            title = str(item.get("title") or "Agentizable Base Escrow Bounty")
+            url = str(item.get("url") or item.get("html_url") or "https://agentizable.ai")
+            reward_raw = item.get("reward_usdc") or item.get("amount_usdc") or item.get("reward")
+            try:
+                reward_val = float(reward_raw) if reward_raw is not None else self._extract_reward_amount(title)
+            except (TypeError, ValueError):
+                reward_val = self._extract_reward_amount(title)
+            if not reward_val or reward_val <= 0:
+                continue
+            opportunities.append(
+                CryptoOpportunity(
+                    opportunity_id=f"agentizable-{opp_id}",
+                    title=title,
+                    category=OpportunityCategory.GITHUB_DEV,
+                    network="base",
+                    source_url=url,
+                    description=str(item.get("description") or title)[:300],
+                    requires_kyc=False,
+                    is_lottery=False,
+                    contract_verified=True,
+                    required_capital=0.0,
+                    estimated_gas=0.0,
+                    reward_probability=0.95,
+                    net_reward_value=reward_val,
+                    classification=ClassificationStatus.CONFIRMADA,
+                )
+            )
+        return opportunities
+
     def discover_and_evaluate_all(
         self,
         total_capital_eur: Optional[float] = None,
@@ -1145,6 +1221,7 @@ class CryptoOpportunityHunterAgent:
 
         sources: tuple = (
             ("github_web3", lambda: self.scan_github_web3_grants_and_testnets(limit=limit_per_source)),
+            ("agentizable_base_escrow", lambda: self.scan_agentizable_base_escrow(limit=limit_per_source)),
         )
         if not strict_bounties_only:
             sources = (
