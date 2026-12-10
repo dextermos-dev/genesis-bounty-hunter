@@ -29,10 +29,21 @@ The repository houses production-grade smart contracts, MEV mitigation systems, 
 No account, no API key — AI agents and scripts pay per request in **USDC on Base (`eip155:8453`)** via `PAYMENT-SIGNATURE` (EIP-3009) or direct Base `tx_hash`.
 
 - **Live Endpoint:** `https://genesis-x402-gateway.onrender.com`
-- **x402scan Catalog (26 resources):** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
+- **Glama MCP Listing:** [Genesis Sovereign x402 Gateway on Glama](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway) (browse all 17 tools, check quality score `3.6/5 A`, and test live via [MCP Inspector](https://glama.ai/mcp/inspector))
+- **x402scan Catalog (32 resources):** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
+- **npm Package:** [`genesis-x402-mcp`](https://www.npmjs.com/package/genesis-x402-mcp) (`v3.0.2`)
+- **Official MCP Registry:** `io.github.dextermos-dev/genesis-x402-gateway`
 - **Merchant Checkout:** [tryponcho.com](https://tryponcho.com/m/genesis-x402-gateway.onrender.com)
-- **Agent Discovery:** [`/openapi.json`](https://genesis-x402-gateway.onrender.com/openapi.json) · [`/llms.txt`](https://genesis-x402-gateway.onrender.com/llms.txt) · [`/.well-known/agent.json`](https://genesis-x402-gateway.onrender.com/.well-known/agent.json) · `POST /mcp`
+- **Agent Discovery:** [`/openapi.json`](https://genesis-x402-gateway.onrender.com/openapi.json) · [`/llms.txt`](https://genesis-x402-gateway.onrender.com/llms.txt) · [`/.well-known/agent.json`](https://genesis-x402-gateway.onrender.com/.well-known/agent.json) · [`/api/v1/discover`](https://genesis-x402-gateway.onrender.com/api/v1/discover) · `POST /mcp`
 
+[![Genesis Sovereign x402 Gateway MCP connector](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway/badges/score.svg)](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway)
+
+### Free MCP Tools & Trial (`$0`, no wallet required)
+- `free_gateway_catalog` — Full endpoint catalog & USDC pricing
+- `free_base_gas_pulse` — Live Base L2 gas price in gwei & health pulse
+- `free_try_endpoint` / `?trial=1` — **3 free calls/day per IP** on any paid endpoint
+
+### Paid Endpoints (USDC on Base L2)
 | Endpoint | Price (USDC) | Capability |
 | :--- | :--- | :--- |
 | `POST /api/v1/x402/ping` | `$0.001` | Ultra-cheap x402 v2 payment smoke-test & echo |
@@ -41,21 +52,25 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 | `POST /api/v1/shield/url` | `$0.002` | Web3 phishing & drainer URL scanner |
 | `POST /api/v1/agent/web-extract` | `$0.003` | Clean RAG/LLM HTML-to-text extractor + injection scan |
 | `POST /api/v1/shield/threat` | `$0.003` | EVM & Solana wallet threat score |
+| `POST /api/v1/base/wallet-intel` | `$0.004` | Base L2 ETH/USDC balance, nonce & contract check |
+| `POST /api/v1/agent/domain-enrich` | `$0.004` | DNS, tech-stack & security header enrichment |
+| `POST /api/v1/github/repo-audit` | `$0.005` | GitHub repository stars, license & maintainer activity audit |
 | `POST /api/v1/market/early-protocols` | `$0.005` | DeFiLlama newly listed protocols radar (zero leverage) |
 | `POST /api/v1/market/funding-board` | `$0.008` | Hyperliquid 235+ perps live funding APR & OI |
 | `POST /api/v1/market/signals-15m` | `$0.010` | 365d-backtested 15m mean-reversion signals (NEAR/SUI/XRP) |
-| `POST /api/v1/market/token-verdict` | `$0.015` | Live DexScreener liquidity, drawdown & token risk verdict |
+| `POST /api/v1/market/token-verdict` | `$0.015` | Live DexScreener liquidity + GoPlus honeypot/tax token verdict |
 | `POST /api/v1/audit/anchor` | `$0.020` | Solana Anchor Rust AST static security auditor |
 
 ```bash
-# 1. Inspect 402 payment challenge
-curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping \
+# 1. One-line install in Claude Code / Cursor
+claude mcp add genesis-x402 -- npx -y genesis-x402-mcp
+
+# 2. Try any endpoint for free (3/day per IP, no key)
+curl -s -X POST "https://genesis-x402-gateway.onrender.com/api/v1/x402/ping?trial=1" \
   -H "Content-Type: application/json" -d '{"ping":"ok"}'
 
-# 2. Discover tools via remote MCP (JSON-RPC 2.0)
-curl -s -X POST https://genesis-x402-gateway.onrender.com/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+# 3. Call via AgentCash (x402 Base L2 USDC)
+npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402
 ```
 
 ### Claude Desktop / Cursor MCP Config (`npx`)
