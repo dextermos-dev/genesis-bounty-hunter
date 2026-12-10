@@ -482,6 +482,14 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("Next.js", dom_res["data"]["http"]["tech_signals"])
         self.assertIn("Cloudflare", dom_res["data"]["http"]["tech_signals"])
 
+        # 7. Telemetría en /stats registra visitas, MCP hits y retos 402
+        st_resp = client.get("/stats")
+        self.assertEqual(st_resp.status_code, 200)
+        st_data = st_resp.json()
+        self.assertGreaterEqual(st_data["total_requests"], 4)
+        self.assertGreaterEqual(st_data["mcp_hits"], 4)
+        self.assertGreaterEqual(st_data["x402_challenges_issued"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

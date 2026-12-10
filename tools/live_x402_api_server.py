@@ -1481,6 +1481,53 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         return app.openapi_schema
 
     app.openapi = custom_openapi
+
+    traffic_stats: Dict[str, Any] = {
+        "started_at": int(time.time()),
+        "total_requests": 0,
+        "page_and_discovery_hits": 0,
+        "mcp_hits": 0,
+        "x402_challenges_issued": 0,
+        "path_counts": {},
+        "recent_user_agents": [],
+    }
+
+    @app.middleware("http")
+    async def track_traffic_middleware(request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path != "/stats":
+            traffic_stats["total_requests"] += 1
+            if path in ("/", "/llms.txt", "/openapi.json") or path.startswith("/.well-known/"):
+                traffic_stats["page_and_discovery_hits"] += 1
+            if path == "/mcp":
+                traffic_stats["mcp_hits"] += 1
+            if response.status_code == 402:
+                traffic_stats["x402_challenges_issued"] += 1
+            pc = traffic_stats["path_counts"]
+            if len(pc) < 50 or path in pc:
+                pc[path] = pc.get(path, 0) + 1
+            ua = (request.headers.get("user-agent") or "unknown").strip()[:80]
+            if ua and ua not in traffic_stats["recent_user_agents"]:
+                traffic_stats["recent_user_agents"] = ([ua] + traffic_stats["recent_user_agents"])[:15]
+        return response
+
+    @app.get("/stats", include_in_schema=False)
+    def get_stats():
+        top_paths = dict(sorted(traffic_stats["path_counts"].items(), key=lambda kv: kv[1], reverse=True)[:15])
+        return {
+            "status": "ONLINE",
+            "started_at": traffic_stats["started_at"],
+            "total_requests": traffic_stats["total_requests"],
+            "page_and_discovery_hits": traffic_stats["page_and_discovery_hits"],
+            "mcp_hits": traffic_stats["mcp_hits"],
+            "x402_challenges_issued": traffic_stats["x402_challenges_issued"],
+            "total_paid_calls": server_instance.total_paid_calls,
+            "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),
+            "top_paths": top_paths,
+            "recent_user_agents": traffic_stats["recent_user_agents"],
+        }
+
     return app
 
 
