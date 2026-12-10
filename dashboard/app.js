@@ -57,13 +57,43 @@ async function loadDashboardData() {
     }
     if (statsResp && statsResp.ok) {
       const st = await statsResp.json();
-      globalData.x402_gateway = Object.assign({}, globalData.x402_gateway || {}, {
-        total_requests: st.total_requests || 0,
-        page_and_discovery_hits: st.page_and_discovery_hits || 0,
-        mcp_hits: st.mcp_hits || 0,
-        x402_challenges_issued: st.x402_challenges_issued || 0,
+      const baseGw = globalData.x402_gateway || {};
+      const sessions = Object.assign({}, baseGw.sessions || {});
+      const sid = String(st.started_at || "current");
+      sessions[sid] = {
+        total_requests: Number(st.total_requests || 0),
+        page_and_discovery_hits: Number(st.page_and_discovery_hits || 0),
+        mcp_hits: Number(st.mcp_hits || 0),
+        x402_challenges_issued: Number(st.x402_challenges_issued || 0),
+        total_paid_calls: Number(st.total_paid_calls || 0),
+        revenue_collected_usd: Number(st.revenue_collected_usd || 0),
         top_paths: st.top_paths || {},
         recent_user_agents: st.recent_user_agents || [],
+      };
+      const aggPaths = {};
+      const aggUas = [];
+      let sumReq = 0, sumDisc = 0, sumMcp = 0, sumChal = 0, sumPaid = 0, sumRev = 0;
+      Object.values(sessions).forEach((s) => {
+        sumReq += Number(s.total_requests || 0);
+        sumDisc += Number(s.page_and_discovery_hits || 0);
+        sumMcp += Number(s.mcp_hits || 0);
+        sumChal += Number(s.x402_challenges_issued || 0);
+        sumPaid += Number(s.total_paid_calls || 0);
+        sumRev += Number(s.revenue_collected_usd || 0);
+        Object.entries(s.top_paths || {}).forEach(([p, c]) => { aggPaths[p] = (aggPaths[p] || 0) + Number(c || 0); });
+        (s.recent_user_agents || []).forEach((ua) => { if (!aggUas.includes(ua)) aggUas.push(ua); });
+      });
+      const sortedPaths = Object.fromEntries(Object.entries(aggPaths).sort((a, b) => b[1] - a[1]).slice(0, 15));
+      globalData.x402_gateway = Object.assign({}, baseGw, {
+        sessions,
+        total_requests: sumReq,
+        page_and_discovery_hits: sumDisc,
+        mcp_hits: sumMcp,
+        x402_challenges_issued: sumChal,
+        total_paid_calls: Math.max(Number(baseGw.total_paid_calls || 0), sumPaid),
+        revenue_collected_usd: Math.max(Number(baseGw.revenue_collected_usd || 0), sumRev),
+        top_paths: sortedPaths,
+        recent_user_agents: aggUas.slice(0, 20),
       });
     }
     renderAllViews(globalData);
@@ -636,7 +666,7 @@ function renderX402GatewayTab(data) {
   container.innerHTML = `
     <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px;">
       <div class="kpi-card kpi-x402"><div class="kpi-label">Ingresos USDC</div><div class="kpi-value">$${formatUsdc(rev)}</div><div class="kpi-desc">${paidCalls} llamadas pagadas</div></div>
-      <div class="kpi-card kpi-eval"><div class="kpi-label">Visitas Totales</div><div class="kpi-value">${totalReq}</div><div class="kpi-desc">Desde último arranque</div></div>
+      <div class="kpi-card kpi-eval"><div class="kpi-label">Visitas Totales</div><div class="kpi-value">${totalReq}</div><div class="kpi-desc">Acumulado histórico</div></div>
       <div class="kpi-card kpi-wallet"><div class="kpi-label">Retos HTTP 402</div><div class="kpi-value">${challenges}</div><div class="kpi-desc">Intentos a rutas de pago</div></div>
       <div class="kpi-card kpi-won"><div class="kpi-label">Hits /mcp</div><div class="kpi-value">${mcpHits}</div><div class="kpi-desc">16 tools (2 gratis + 14 pago)</div></div>
       <div class="kpi-card kpi-settled"><div class="kpi-label">Discovery Hits</div><div class="kpi-value">${discHits}</div><div class="kpi-desc">/llms.txt, .well-known, OpenAPI</div></div>
@@ -645,7 +675,7 @@ function renderX402GatewayTab(data) {
     <div class="bounty-card" style="margin-bottom:20px;">
       <div style="font-weight:700;margin-bottom:10px;">🔗 Canales de Distribución y Descubrimiento Indexados</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" class="filter-chip" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join("")}
+        ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" class="filter-chip" style="text-decoration:none;color:#e2e8f0;border-color:rgba(56,189,248,0.35);background:rgba(15,23,42,0.8);">${esc(l.label)} ↗</a>`).join("")}
       </div>
       <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
         Endpoint MCP: <code>${esc(baseUrl)}/mcp</code> · CLI: <code>npx -y genesis-x402-mcp</code> · Wallet Base L2: <code>0x8366bCe3a2D379De7656D7A67015789FaF999f20</code>

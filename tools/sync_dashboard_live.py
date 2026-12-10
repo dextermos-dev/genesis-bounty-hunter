@@ -81,22 +81,65 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             )
     except Exception:
         pass
+    prev_gw = data.get("x402_gateway") or {}
+    sessions: Dict[str, Any] = dict(prev_gw.get("sessions") or {})
+    if not sessions and int(prev_gw.get("total_requests", 0) or 0) > 0:
+        sessions["legacy"] = {
+            "total_requests": int(prev_gw.get("total_requests", 0)),
+            "page_and_discovery_hits": int(prev_gw.get("page_and_discovery_hits", 0)),
+            "mcp_hits": int(prev_gw.get("mcp_hits", 0)),
+            "x402_challenges_issued": int(prev_gw.get("x402_challenges_issued", 0)),
+            "total_paid_calls": int(prev_gw.get("total_paid_calls", 0)),
+            "revenue_collected_usd": float(prev_gw.get("revenue_collected_usd", 0.0)),
+            "top_paths": dict(prev_gw.get("top_paths") or {}),
+            "recent_user_agents": list(prev_gw.get("recent_user_agents") or []),
+        }
     try:
         s_resp = requests.get(GATEWAY_STATS_URL, timeout=10)
         if s_resp.status_code == 200:
             st = s_resp.json()
-            gateway_metrics.update(
-                {
-                    "total_requests": int(st.get("total_requests", 0)),
-                    "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
-                    "mcp_hits": int(st.get("mcp_hits", 0)),
-                    "x402_challenges_issued": int(st.get("x402_challenges_issued", 0)),
-                    "top_paths": st.get("top_paths") or {},
-                    "recent_user_agents": st.get("recent_user_agents") or [],
-                }
-            )
+            sid = str(st.get("started_at") or "current")
+            sessions[sid] = {
+                "total_requests": int(st.get("total_requests", 0)),
+                "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
+                "mcp_hits": int(st.get("mcp_hits", 0)),
+                "x402_challenges_issued": int(st.get("x402_challenges_issued", 0)),
+                "total_paid_calls": int(st.get("total_paid_calls", 0)),
+                "revenue_collected_usd": float(st.get("revenue_collected_usd", 0.0)),
+                "top_paths": st.get("top_paths") or {},
+                "recent_user_agents": st.get("recent_user_agents") or [],
+            }
+            gateway_metrics["current_started_at"] = sid
     except Exception:
         pass
+
+    agg_paths: Dict[str, int] = {}
+    agg_uas: list[str] = []
+    for sdata in sessions.values():
+        for p, cnt in (sdata.get("top_paths") or {}).items():
+            agg_paths[p] = agg_paths.get(p, 0) + int(cnt)
+        for ua in sdata.get("recent_user_agents") or []:
+            if ua not in agg_uas:
+                agg_uas.append(ua)
+
+    gateway_metrics["sessions"] = sessions
+    gateway_metrics["total_requests"] = sum(int(s.get("total_requests", 0)) for s in sessions.values())
+    gateway_metrics["page_and_discovery_hits"] = sum(int(s.get("page_and_discovery_hits", 0)) for s in sessions.values())
+    gateway_metrics["mcp_hits"] = sum(int(s.get("mcp_hits", 0)) for s in sessions.values())
+    gateway_metrics["x402_challenges_issued"] = sum(int(s.get("x402_challenges_issued", 0)) for s in sessions.values())
+    gateway_metrics["total_paid_calls"] = max(
+        gateway_metrics["total_paid_calls"],
+        sum(int(s.get("total_paid_calls", 0)) for s in sessions.values()),
+    )
+    gateway_metrics["revenue_collected_usd"] = round(
+        max(
+            gateway_metrics["revenue_collected_usd"],
+            sum(float(s.get("revenue_collected_usd", 0.0)) for s in sessions.values()),
+        ),
+        6,
+    )
+    gateway_metrics["top_paths"] = dict(sorted(agg_paths.items(), key=lambda kv: kv[1], reverse=True)[:15])
+    gateway_metrics["recent_user_agents"] = agg_uas[:20]
 
     now_iso = datetime.now(timezone.utc).isoformat()
     data["updated_at"] = now_iso

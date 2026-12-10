@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T08:49:30.695581+00:00",
+  "updated_at": "2026-12-10T09:52:40.785995+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T08:49:30.695581+00:00",
+    "last_audit": "2026-12-10T09:52:40.785995+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,10 +118,10 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 0,
-    "page_and_discovery_hits": 0,
-    "mcp_hits": 0,
-    "x402_challenges_issued": 0,
+    "total_requests": 91,
+    "page_and_discovery_hits": 25,
+    "mcp_hits": 30,
+    "x402_challenges_issued": 18,
     "endpoints_count": 14,
     "pricing": {
       "/api/v1/x402/ping": 0.001,
@@ -139,8 +139,45 @@
       "/api/v1/github/repo-audit": 0.005,
       "/api/v1/agent/domain-enrich": 0.004
     },
-    "top_paths": {},
-    "recent_user_agents": [],
+    "top_paths": {
+      "/mcp": 30,
+      "/": 12,
+      "/health": 12,
+      "/.well-known/glama.json": 4,
+      "/robots.txt": 3,
+      "/api/v1/market/token-verdict": 2,
+      "/api/v1/market/signals-15m": 2,
+      "/api/v1/agent/injection-check": 2,
+      "/api/v1/agent/web-extract": 2,
+      "/api/v1/shield/url": 2,
+      "/api/v1/shield/threat": 2,
+      "/api/v1/agent/web-search": 2,
+      "/llms.txt": 2,
+      "/.well-known/x402": 1,
+      "/sitemap.xml": 1
+    },
+    "recent_user_agents": [
+      "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+      "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+      "hearth-mcp-hub/1",
+      "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+      "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +c",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +http",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.",
+      "402registry-check/1.0 (+https://402registry.com/bot)",
+      "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+      "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+      "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+      "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)",
+      "python-requests/2.34.2",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+      "AgentRecord/1.0 (+https://agentrecord.llpro.ai/llms.txt; daily liveness census; ",
+      "FoundryMcpCustodyAtlas/1.0 (+https://github.com/sapphire-japan; RFC9309-Complian",
+      "Glama/1.0 (+https://glama.ai/bot)",
+      "fmf-internal/directory-test"
+    ],
     "x402scan_url": "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c",
     "glama_url": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
     "npm_url": "https://www.npmjs.com/package/genesis-x402-mcp",
@@ -148,6 +185,83 @@
     "tryponcho_url": "https://tryponcho.com/m/genesis-x402-gateway.onrender.com",
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
-    "verify_onchain": true
+    "verify_onchain": true,
+    "current_started_at": "1796896129",
+    "sessions": {
+      "1796894326": {
+        "total_requests": 69,
+        "page_and_discovery_hits": 17,
+        "mcp_hits": 21,
+        "x402_challenges_issued": 18,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 21,
+          "/": 10,
+          "/health": 9,
+          "/.well-known/glama.json": 3,
+          "/api/v1/market/token-verdict": 2,
+          "/api/v1/market/signals-15m": 2,
+          "/api/v1/agent/injection-check": 2,
+          "/api/v1/agent/web-extract": 2,
+          "/api/v1/shield/url": 2,
+          "/api/v1/shield/threat": 2,
+          "/api/v1/agent/web-search": 2,
+          "/.well-known/x402": 1,
+          "/robots.txt": 1,
+          "/sitemap.xml": 1,
+          "/llms.txt": 1
+        },
+        "recent_user_agents": [
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "hearth-mcp-hub/1",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +c",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +http",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.",
+          "402registry-check/1.0 (+https://402registry.com/bot)",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)"
+        ]
+      },
+      "1796896129": {
+        "total_requests": 22,
+        "page_and_discovery_hits": 8,
+        "mcp_hits": 9,
+        "x402_challenges_issued": 0,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 9,
+          "/health": 3,
+          "/": 2,
+          "/robots.txt": 2,
+          "/.well-known/glama.json": 1,
+          "/.well-known/oauth-protected-resource/mcp": 1,
+          "/.well-known/oauth-protected-resource": 1,
+          "/.well-known/agent-card.json": 1,
+          "/.well-known/agent.json": 1,
+          "/llms.txt": 1
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "AgentRecord/1.0 (+https://agentrecord.llpro.ai/llms.txt; daily liveness census; ",
+          "FoundryMcpCustodyAtlas/1.0 (+https://github.com/sapphire-japan; RFC9309-Complian",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "fmf-internal/directory-test",
+          "curl/8.7.1",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      }
+    }
   }
 }
