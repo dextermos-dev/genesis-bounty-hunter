@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-09T12:32:31.640594+00:00",
+  "updated_at": "2026-12-10T08:49:30.695581+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
-    "active_eval_usd": 325.0,
+    "active_eval_usd": 150.0,
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-09T12:32:31.640594+00:00",
-    "active_pipeline_count": 5,
-    "active_pipeline_usd": 325.0
+    "last_audit": "2026-12-10T08:49:30.695581+00:00",
+    "active_pipeline_count": 1,
+    "active_pipeline_usd": 150.0
   },
   "wallet_audit": {
     "total_liquid_usd": 73.03,
@@ -58,20 +58,6 @@
   ],
   "active_pipeline": [
     {
-      "id": "auren-517",
-      "platform": "Base L2 (AUREN)",
-      "platformClass": "base",
-      "title": "[Maths Bounty] max_drawdown & drawdown_series omit initial unit wealth 1.0 (#517)",
-      "rewardUsd": "$50.00",
-      "rewardCrypto": "50 USDC",
-      "statusText": "Issue #517 + PR #518 Abiertos (33/33 Tests Pasando)",
-      "highlightText": "🎯 Reporte original @dextermos-dev: corrige subestimación de drawdown y regla -30% en score",
-      "blockInfo": "Base L2: 0x8366...9f20",
-      "rail": "Base L2 (USDC)",
-      "url": "https://github.com/Ayush441-python/AUREN/issues/517",
-      "linkText": "Ver Issue #517 ↗"
-    },
-    {
       "id": "gohybrid-4965",
       "platform": "Go-Hybrid",
       "platformClass": "gohybrid",
@@ -84,48 +70,6 @@
       "rail": "Base L2 (USDC)",
       "url": "https://github.com/limitlessprojects/Go-Hybrid/pull/4965",
       "linkText": "Ver PR en GitHub ↗"
-    },
-    {
-      "id": "auren-494",
-      "platform": "Base L2 (AUREN)",
-      "platformClass": "base",
-      "title": "[X Promotion Bounty] Institutional Risk API Showcase ($50 USDC)",
-      "rewardUsd": "$50.00",
-      "rewardCrypto": "50.00 USDC",
-      "statusText": "Issue #494 Registrado (Tweet Verificado)",
-      "highlightText": "🐦 Post en X publicado por @dextermostard (Status 210635...)",
-      "blockInfo": "Settlement: 0x8366...9f20",
-      "rail": "Base L2 (Direct Wallet)",
-      "url": "https://github.com/Ayush441-python/AUREN/issues/494",
-      "linkText": "Ver Issue #494 en GitHub ↗"
-    },
-    {
-      "id": "auren-484",
-      "platform": "Base L2 (AUREN)",
-      "platformClass": "base",
-      "title": "[Maths Bounty] Untradable / Zero-ADV holdings mask illiquidity and falsely report max_days_to_exit = 0.0",
-      "rewardUsd": "$50.00",
-      "rewardCrypto": "50.00 USDC",
-      "statusText": "PR #493 Abierto y Vinculado (34 Tests Pasando)",
-      "highlightText": "📐 PR #493: max_days_to_exit=null + untradable flag (34/34 tests)",
-      "blockInfo": "Settlement: 0x8366...9f20",
-      "rail": "Base L2 (Direct Wallet)",
-      "url": "https://github.com/Ayush441-python/AUREN/pull/493",
-      "linkText": "Ver PR #493 en GitHub ↗"
-    },
-    {
-      "id": "auren-483",
-      "platform": "Base L2 (AUREN)",
-      "platformClass": "base",
-      "title": "[API Integration Bounty] Autonomous Institutional Risk & Multi-Factor Stress Sentinel",
-      "rewardUsd": "$25.00",
-      "rewardCrypto": "25.00 USDC",
-      "statusText": "Issue #483 Entregado con Demo en Vivo (HTTP 200)",
-      "highlightText": "⚡ Python 3 cliente autónomo (Risk, Liquidity, ERC-8021 Attest)",
-      "blockInfo": "Settlement: 0x8366...9f20",
-      "rail": "Base L2 (Direct Wallet)",
-      "url": "https://github.com/Ayush441-python/AUREN/issues/483",
-      "linkText": "Ver Issue en GitHub ↗"
     }
   ],
   "won_prs": [
@@ -171,10 +115,39 @@
   "x402_gateway": {
     "status": "ONLINE",
     "url": "https://genesis-x402-gateway.onrender.com",
+    "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
+    "total_requests": 0,
+    "page_and_discovery_hits": 0,
+    "mcp_hits": 0,
+    "x402_challenges_issued": 0,
+    "endpoints_count": 14,
+    "pricing": {
+      "/api/v1/x402/ping": 0.001,
+      "/api/v1/agent/injection-check": 0.002,
+      "/api/v1/agent/web-search": 0.002,
+      "/api/v1/agent/web-extract": 0.003,
+      "/api/v1/shield/url": 0.002,
+      "/api/v1/shield/threat": 0.003,
+      "/api/v1/market/early-protocols": 0.005,
+      "/api/v1/market/funding-board": 0.008,
+      "/api/v1/market/signals-15m": 0.01,
+      "/api/v1/market/token-verdict": 0.015,
+      "/api/v1/audit/anchor": 0.02,
+      "/api/v1/base/wallet-intel": 0.004,
+      "/api/v1/github/repo-audit": 0.005,
+      "/api/v1/agent/domain-enrich": 0.004
+    },
+    "top_paths": {},
+    "recent_user_agents": [],
     "x402scan_url": "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c",
     "glama_url": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
+    "npm_url": "https://www.npmjs.com/package/genesis-x402-mcp",
+    "registry_url": "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402",
+    "tryponcho_url": "https://tryponcho.com/m/genesis-x402-gateway.onrender.com",
+    "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
+    "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true
   }
 }

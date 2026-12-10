@@ -1,8 +1,8 @@
 {
   "name": "genesis-x402-mcp",
   "mcpName": "io.github.dextermos-dev/genesis-x402-gateway",
-  "version": "3.0.1",
-  "description": "Zero-config MCP stdio bridge for Genesis Sovereign x402 Data & Security Gateway (Base L2 USDC)",
+  "version": "3.0.2",
+  "description": "Zero-config MCP stdio bridge for Genesis Sovereign x402 Data & Security Gateway (Base L2 USDC + free discovery tools)",
   "bin": {
     "genesis-x402-mcp": "bin/genesis-x402-mcp.js"
   },

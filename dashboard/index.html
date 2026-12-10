@@ -183,6 +183,12 @@
         <span class="tab-text">Explorador Global de Bounties</span>
         <span class="tab-counter" id="tabPipelineCount">13 PRs Activas</span>
       </button>
+
+      <button class="nav-tab" data-tab="x402-gateway">
+        <span class="tab-icon">⚡</span>
+        <span class="tab-text">Genesis x402 Gateway</span>
+        <span class="tab-counter" id="tabX402Count">0 visitas · $0.00</span>
+      </button>
     </nav>
 
     <!-- 4. PESTAÑA 1: BOUNTIES EN EVALUACIÓN -->
@@ -329,6 +335,21 @@
       </div>
     </section>
 
+    <!-- 9. PESTAÑA 6: GENESIS x402 GATEWAY DEDICADO -->
+    <section class="tab-pane" id="pane-x402-gateway">
+      <div class="pane-header">
+        <div>
+          <h2 class="pane-title">⚡ Genesis Sovereign x402 Data &amp; Security Gateway</h2>
+          <p class="pane-subtitle">Monitoreo en tiempo real de tráfico, bots descubridores, retos HTTP 402, llamadas MCP y pagos directos en USDC sobre Base L2.</p>
+        </div>
+        <div class="pane-summary-badge" id="x402GatewayStatusBadge">ONLINE · Base L2</div>
+      </div>
+
+      <div id="x402DedicatedContainer">
+        <!-- Renderizado dinámico desde app.js -->
+      </div>
+    </section>
+
     <!-- Footer Discreto -->
     <footer class="app-footer">
       <div>Bounty Hunter AI v2.5 · Ejecutor Autónomo de Bounties · Settlement Oficial: <code>0x8366bCe3a2D379De7656D7A67015789FaF999f20</code></div>
@@ -337,6 +358,6 @@
 
   </div>
 
-  <script src="./app.js?v=2.6"></script>
+  <script src="./app.js?v=2.7"></script>
 </body>
 </html>

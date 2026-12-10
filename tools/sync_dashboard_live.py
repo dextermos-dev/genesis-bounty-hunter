@@ -41,24 +41,58 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     except Exception:
         incoming_txs = []
 
+    GATEWAY_STATS_URL = "https://genesis-x402-gateway.onrender.com/stats"
     gateway_metrics: Dict[str, Any] = {
         "status": "UNKNOWN",
         "url": "https://genesis-x402-gateway.onrender.com",
+        "stats_url": GATEWAY_STATS_URL,
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
+        "total_requests": 0,
+        "page_and_discovery_hits": 0,
+        "mcp_hits": 0,
+        "x402_challenges_issued": 0,
+        "endpoints_count": 14,
+        "pricing": {},
+        "top_paths": {},
+        "recent_user_agents": [],
         "x402scan_url": "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c",
         "glama_url": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
+        "npm_url": "https://www.npmjs.com/package/genesis-x402-mcp",
+        "registry_url": "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402",
+        "tryponcho_url": "https://tryponcho.com/m/genesis-x402-gateway.onrender.com",
+        "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
+        "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     }
     try:
         resp = requests.get(GATEWAY_HEALTH_URL, timeout=10)
         if resp.status_code == 200:
             h = resp.json()
+            pricing = h.get("pricing") or {}
             gateway_metrics.update(
                 {
                     "status": h.get("status", "ONLINE"),
                     "total_paid_calls": int(h.get("total_paid_calls", 0)),
                     "revenue_collected_usd": float(h.get("revenue_collected_usd", 0.0)),
                     "verify_onchain": bool(h.get("verify_onchain", True)),
+                    "pricing": pricing,
+                    "endpoints_count": len(pricing) or 14,
+                }
+            )
+    except Exception:
+        pass
+    try:
+        s_resp = requests.get(GATEWAY_STATS_URL, timeout=10)
+        if s_resp.status_code == 200:
+            st = s_resp.json()
+            gateway_metrics.update(
+                {
+                    "total_requests": int(st.get("total_requests", 0)),
+                    "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
+                    "mcp_hits": int(st.get("mcp_hits", 0)),
+                    "x402_challenges_issued": int(st.get("x402_challenges_issued", 0)),
+                    "top_paths": st.get("top_paths") or {},
+                    "recent_user_agents": st.get("recent_user_agents") or [],
                 }
             )
     except Exception:

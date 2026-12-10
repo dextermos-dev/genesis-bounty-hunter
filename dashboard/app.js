@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 const X402_GATEWAY_HEALTH = "https://genesis-x402-gateway.onrender.com/health";
+const X402_GATEWAY_STATS = "https://genesis-x402-gateway.onrender.com/stats";
 
 function formatUsdc(val) {
   const n = Number(val || 0);
@@ -32,9 +33,10 @@ function formatUsdc(val) {
 // 1. Carga Dinámica desde data.json + estado en vivo del gateway x402
 async function loadDashboardData() {
   try {
-    const [dataResp, gwResp] = await Promise.all([
+    const [dataResp, gwResp, statsResp] = await Promise.all([
       fetch("./data.json?t=" + Date.now()).catch(() => null),
       fetch(X402_GATEWAY_HEALTH + "?t=" + Date.now()).catch(() => null),
+      fetch(X402_GATEWAY_STATS + "?t=" + Date.now()).catch(() => null),
     ]);
     if (!dataResp || !dataResp.ok) {
       console.warn("No se pudo cargar data.json, reintentando...");
@@ -43,10 +45,25 @@ async function loadDashboardData() {
     globalData = await dataResp.json();
     if (gwResp && gwResp.ok) {
       const gw = await gwResp.json();
+      const pricing = gw.pricing || {};
       globalData.x402_gateway = Object.assign({}, globalData.x402_gateway || {}, {
         status: gw.status || "ONLINE",
         total_paid_calls: gw.total_paid_calls || 0,
         revenue_collected_usd: gw.revenue_collected_usd || 0,
+        verify_onchain: Boolean(gw.verify_onchain),
+        pricing,
+        endpoints_count: Object.keys(pricing).length || 14,
+      });
+    }
+    if (statsResp && statsResp.ok) {
+      const st = await statsResp.json();
+      globalData.x402_gateway = Object.assign({}, globalData.x402_gateway || {}, {
+        total_requests: st.total_requests || 0,
+        page_and_discovery_hits: st.page_and_discovery_hits || 0,
+        mcp_hits: st.mcp_hits || 0,
+        x402_challenges_issued: st.x402_challenges_issued || 0,
+        top_paths: st.top_paths || {},
+        recent_user_agents: st.recent_user_agents || [],
       });
     }
     renderAllViews(globalData);
@@ -64,6 +81,7 @@ function renderAllViews(data) {
   renderWonPrsTable(data);
   renderTransactionHistory(data);
   renderGlobalPipeline(data);
+  renderX402GatewayTab(data);
 }
 
 // 2.1 Renderizado de Aviso de Pagos Recientes On-Chain
@@ -558,4 +576,98 @@ function setupSearch() {
       });
     });
   }
+}
+
+// 14. Apartado Dedicado: Genesis x402 Gateway
+function renderX402GatewayTab(data) {
+  const gw = data.x402_gateway || {};
+  const rev = Number(gw.revenue_collected_usd || 0);
+  const paidCalls = Number(gw.total_paid_calls || 0);
+  const totalReq = Number(gw.total_requests || 0);
+  const discHits = Number(gw.page_and_discovery_hits || 0);
+  const mcpHits = Number(gw.mcp_hits || 0);
+  const challenges = Number(gw.x402_challenges_issued || 0);
+  const pricing = gw.pricing || {};
+  const endpointsCount = gw.endpoints_count || Object.keys(pricing).length || 14;
+
+  const elTabCount = document.getElementById("tabX402Count");
+  if (elTabCount) elTabCount.textContent = `${totalReq} visitas · $${formatUsdc(rev)}`;
+
+  const elBadge = document.getElementById("x402GatewayStatusBadge");
+  if (elBadge) elBadge.textContent = `${gw.status || "ONLINE"} · ${endpointsCount} Endpoints · Base L2`;
+
+  const container = document.getElementById("x402DedicatedContainer");
+  if (!container) return;
+
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const pricingRows = Object.entries(pricing)
+    .sort((a, b) => Number(a[1]) - Number(b[1]))
+    .map(([ep, price]) => `
+      <tr>
+        <td><code>${esc(ep)}</code></td>
+        <td><strong>$${Number(price).toFixed(3)} USDC</strong></td>
+        <td>POST / GET / MCP</td>
+        <td>Base L2 (eip155:8453)</td>
+      </tr>`)
+    .join("") || `<tr><td colspan="4" style="color:var(--text-muted);">Pulsa Sincronizar para cargar el catálogo en vivo desde Render.</td></tr>`;
+
+  const topPaths = Object.entries(gw.top_paths || {})
+    .map(([p, cnt]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><code>${esc(p)}</code><strong>${cnt}</strong></div>`)
+    .join("") || `<div style="color:var(--text-muted);">Sin hits registrados desde el último arranque.</div>`;
+
+  const agentsList = (gw.recent_user_agents || [])
+    .map((ua) => `<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-family:monospace;font-size:12px;word-break:break-all;">${esc(ua)}</div>`)
+    .join("") || `<div style="color:var(--text-muted);">Esperando crawlers o clientes MCP...</div>`;
+
+  const baseUrl = gw.url || "https://genesis-x402-gateway.onrender.com";
+  const links = [
+    { label: "Gateway Live", url: baseUrl },
+    { label: "Telemetría /stats", url: gw.stats_url || `${baseUrl}/stats` },
+    { label: "x402scan", url: gw.x402scan_url || "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c" },
+    { label: "Glama MCP", url: gw.glama_url || "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway" },
+    { label: "npm (genesis-x402-mcp)", url: gw.npm_url || "https://www.npmjs.com/package/genesis-x402-mcp" },
+    { label: "Official MCP Registry", url: gw.registry_url || "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402" },
+    { label: "tryponcho Checkout", url: gw.tryponcho_url || "https://tryponcho.com/m/genesis-x402-gateway.onrender.com" },
+    { label: "PR awesome-remote-mcp #7837", url: gw.awesome_remote_mcp_pr || "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837" },
+    { label: "PR awesome-x402 #2578", url: gw.awesome_x402_pr || "https://github.com/xpaysh/awesome-x402/pull/2578" },
+  ];
+
+  container.innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px;">
+      <div class="kpi-card kpi-x402"><div class="kpi-label">Ingresos USDC</div><div class="kpi-value">$${formatUsdc(rev)}</div><div class="kpi-desc">${paidCalls} llamadas pagadas</div></div>
+      <div class="kpi-card kpi-eval"><div class="kpi-label">Visitas Totales</div><div class="kpi-value">${totalReq}</div><div class="kpi-desc">Desde último arranque</div></div>
+      <div class="kpi-card kpi-wallet"><div class="kpi-label">Retos HTTP 402</div><div class="kpi-value">${challenges}</div><div class="kpi-desc">Intentos a rutas de pago</div></div>
+      <div class="kpi-card kpi-won"><div class="kpi-label">Hits /mcp</div><div class="kpi-value">${mcpHits}</div><div class="kpi-desc">16 tools (2 gratis + 14 pago)</div></div>
+      <div class="kpi-card kpi-settled"><div class="kpi-label">Discovery Hits</div><div class="kpi-value">${discHits}</div><div class="kpi-desc">/llms.txt, .well-known, OpenAPI</div></div>
+    </div>
+
+    <div class="bounty-card" style="margin-bottom:20px;">
+      <div style="font-weight:700;margin-bottom:10px;">🔗 Canales de Distribución y Descubrimiento Indexados</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" class="filter-chip" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join("")}
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
+        Endpoint MCP: <code>${esc(baseUrl)}/mcp</code> · CLI: <code>npx -y genesis-x402-mcp</code> · Wallet Base L2: <code>0x8366bCe3a2D379De7656D7A67015789FaF999f20</code>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;">
+      <div class="bounty-card">
+        <div style="font-weight:700;margin-bottom:10px;">📊 Top Rutas Visitadas</div>
+        ${topPaths}
+      </div>
+      <div class="bounty-card">
+        <div style="font-weight:700;margin-bottom:10px;">🤖 Últimos User-Agents / Bots</div>
+        ${agentsList}
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead><tr><th>Endpoint de Pago</th><th>Precio</th><th>Transporte</th><th>Red</th></tr></thead>
+        <tbody>${pricingRows}</tbody>
+      </table>
+    </div>
+  `;
 }
