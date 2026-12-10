@@ -15,7 +15,8 @@ import os
 import re
 import sqlite3
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from enum import Enum, IntEnum
 from typing import Any, Dict, List, Optional
 
@@ -837,6 +838,7 @@ class CryptoOpportunityHunterAgent:
         search_query: str = "solana OR web3 OR crypto OR agent",
         limit: int = 5,
         timeout: int = 10,
+        max_registrations: int = 150,
     ) -> List[CryptoOpportunity]:
         """
         Consulta la API pública de Devpost para detectar hackathons online abiertos
@@ -855,7 +857,11 @@ class CryptoOpportunityHunterAgent:
         hackathons = resp.json().get("hackathons", [])
 
         opportunities: List[CryptoOpportunity] = []
-        for h in hackathons[:limit]:
+        for h in hackathons:
+            if len(opportunities) >= limit:
+                break
+            if int(h.get("registrations_count") or 0) > max_registrations:
+                continue
             hid = h.get("id")
             title = str(h.get("title") or "Devpost Hackathon")
             hurl = str(h.get("url") or "https://devpost.com/hackathons")
@@ -890,6 +896,7 @@ class CryptoOpportunityHunterAgent:
         subreddits: Optional[List[str]] = None,
         limit: int = 5,
         tracker: Optional[SocialTrackerTool] = None,
+        max_age_days: int = 14,
     ) -> List[CryptoOpportunity]:
         """
         Rastrea señales de oportunidades en X (Syndication) y Reddit (PullPush)
@@ -900,8 +907,33 @@ class CryptoOpportunityHunterAgent:
         reddit_res = social.scan_reddit_subreddits(subreddits=subreddits, limit_per_sub=15)
 
         combined = x_res.get("posts", []) + reddit_res.get("posts", [])
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=max_age_days)
         opportunities: List[CryptoOpportunity] = []
-        for post in combined[:limit]:
+        for post in combined:
+            if len(opportunities) >= limit:
+                break
+            post_dt: Optional[datetime] = None
+            raw_utc = post.get("created_utc")
+            if raw_utc is not None:
+                try:
+                    post_dt = datetime.fromtimestamp(float(raw_utc), tz=timezone.utc)
+                except (TypeError, ValueError, OSError):
+                    post_dt = None
+            elif post.get("created_at"):
+                raw_created = str(post.get("created_at"))
+                try:
+                    post_dt = parsedate_to_datetime(raw_created)
+                    if post_dt.tzinfo is None:
+                        post_dt = post_dt.replace(tzinfo=timezone.utc)
+                except (TypeError, ValueError):
+                    try:
+                        post_dt = datetime.fromisoformat(raw_created.replace("Z", "+00:00"))
+                        if post_dt.tzinfo is None:
+                            post_dt = post_dt.replace(tzinfo=timezone.utc)
+                    except ValueError:
+                        post_dt = None
+            if post_dt is not None and post_dt < cutoff_dt:
+                continue
             platform = post.get("platform", "x")
             pid = str(post.get("id") or abs(hash(post.get("text", ""))))
             author = str(post.get("author") or platform)

@@ -588,6 +588,73 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
         self.assertEqual(sim["static_arb_hits"], 0)
         self.assertEqual(sim["async_arb_hits"], 1)  # 0.45 + 0.46 = 0.91 < 0.99
 
+    def test_devpost_and_social_anti_noise_filters(self):
+        class FakeResp:
+            def __init__(self, data):
+                self._data = data
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return self._data
+
+        devpost_payload = {
+            "hackathons": [
+                {
+                    "id": 101,
+                    "title": "Crowded Lottery Hackathon",
+                    "url": "https://devpost.com/crowded",
+                    "prize_amount": "$50,000",
+                    "registrations_count": 2816,
+                    "submission_period_dates": "Dec 1 - Dec 30, 2026",
+                },
+                {
+                    "id": 102,
+                    "title": "Niche Agent Builder Sprint",
+                    "url": "https://devpost.com/niche",
+                    "prize_amount": "$2,500",
+                    "registrations_count": 42,
+                    "submission_period_dates": "Dec 8 - Dec 20, 2026",
+                },
+            ]
+        }
+        with patch("agents.crypto_opportunity_hunter.requests.get", return_value=FakeResp(devpost_payload)):
+            opps = self.agent.scan_devpost_hackathons(limit=5, max_registrations=150)
+
+        self.assertEqual(len(opps), 1)
+        self.assertEqual(opps[0].title, "Hackathon: Niche Agent Builder Sprint")
+
+        class StubTracker:
+            def scan_x_accounts(self, handles=None, limit_per_handle=10):
+                return {
+                    "posts": [
+                        {
+                            "id": "old-1",
+                            "author": "old_proj",
+                            "text": "Old grant from 2025 ($500 USDC)",
+                            "url": "https://x.com/old_proj/status/1",
+                            "created_at": "Mon Jan 01 12:00:00 +0000 2025",
+                        },
+                        {
+                            "id": "fresh-1",
+                            "author": "fresh_proj",
+                            "text": "Fresh Base USDC bounty ($300 USDC)",
+                            "url": "https://x.com/fresh_proj/status/2",
+                            "created_at": "Tue Dec 08 20:00:00 +0000 2026",
+                        },
+                    ]
+                }
+
+            def scan_reddit_subreddits(self, subreddits=None, limit_per_sub=15):
+                return {"posts": []}
+
+        social_opps = self.agent.scan_social_x_and_reddit(
+            handles=["fresh_proj"], subreddits=[], limit=5, tracker=StubTracker(), max_age_days=14
+        )
+        self.assertEqual(len(social_opps), 1)
+        self.assertEqual(social_opps[0].opportunity_id, "social-x-fresh-1")
+
 
 if __name__ == "__main__":
     unittest.main()
