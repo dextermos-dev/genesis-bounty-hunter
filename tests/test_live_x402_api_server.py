@@ -96,7 +96,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 13)
+        self.assertEqual(len(wk.json()["resources"]), 14)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -109,7 +109,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 13)
+        self.assertEqual(len(ag.json()["skills"]), 14)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -140,6 +140,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/api/v1/audit/anchor",
             "/api/v1/base/wallet-intel",
             "/api/v1/github/repo-audit",
+            "/api/v1/agent/domain-enrich",
         ]
         for p in paid_paths:
             post_op = spec["paths"][p]["post"]
@@ -156,7 +157,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 15)
+        self.assertEqual(len(tools), 16)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -458,6 +459,24 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(gh_res["status"], 200)
         self.assertEqual(gh_res["data"]["stars"], 12)
         self.assertTrue(gh_res["data"]["maintainer_active"])
+
+        dom_mock = MagicMock()
+        dom_mock.status_code = 200
+        dom_mock.url = "https://example.dev/"
+        dom_mock.headers = {"server": "cloudflare", "strict-transport-security": "max-age=31536000"}
+        dom_mock.text = "<html><head><title>Example App</title></head><body><script src='/_next/static/app.js'></script></body></html>"
+        with patch("tools.live_x402_api_server.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]), patch(
+            "tools.live_x402_api_server.requests.get", return_value=dom_mock
+        ):
+            dom_res = self.server.handle_request(
+                "/api/v1/agent/domain-enrich",
+                {"domain": "example.dev"},
+                auth_payment_header=valid_tx,
+            )
+        self.assertEqual(dom_res["status"], 200)
+        self.assertEqual(dom_res["data"]["domain"], "example.dev")
+        self.assertIn("Next.js", dom_res["data"]["http"]["tech_signals"])
+        self.assertIn("Cloudflare", dom_res["data"]["http"]["tech_signals"])
 
 
 if __name__ == "__main__":

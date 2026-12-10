@@ -63,6 +63,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/audit/anchor": 0.020,
         "/api/v1/base/wallet-intel": 0.004,
         "/api/v1/github/repo-audit": 0.005,
+        "/api/v1/agent/domain-enrich": 0.004,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -570,6 +571,56 @@ class LiveX402MicroServiceServer:
             ],
         }
 
+    def _fetch_domain_enrich(self, domain: str) -> Dict[str, Any]:
+        import socket
+
+        clean = re.sub(r"^https?://", "", (domain or "").strip().lower()).split("/")[0].split(":")[0]
+        if not clean or "." not in clean or " " in clean:
+            return {"error": "Invalid domain name", "domain": domain}
+        resolved_ips: List[str] = []
+        try:
+            resolved_ips = sorted({info[4][0] for info in socket.getaddrinfo(clean, 443, proto=socket.IPPROTO_TCP)})[:5]
+        except Exception:
+            resolved_ips = []
+        http_info: Dict[str, Any] = {}
+        try:
+            resp = requests.get(
+                f"https://{clean}",
+                headers={"User-Agent": "Genesis-x402-DomainEnrich/3.0"},
+                timeout=6,
+                allow_redirects=True,
+            )
+            title_m = re.search(r"<title[^>]*>(.*?)</title>", resp.text[:25_000], re.IGNORECASE | re.DOTALL)
+            title = re.sub(r"\s+", " ", html.unescape(title_m.group(1))).strip() if title_m else ""
+            lower_html = resp.text[:40_000].lower()
+            tech: List[str] = []
+            for label, sig in [
+                ("Next.js", "_next/static"),
+                ("React", "react"),
+                ("Cloudflare", "cloudflare"),
+                ("Tailwind", "tailwind"),
+                ("WordPress", "wp-content"),
+                ("Stripe", "js.stripe.com"),
+                ("x402", "x402"),
+            ]:
+                if sig in lower_html or sig in str(resp.headers).lower():
+                    tech.append(label)
+            sec_headers = {
+                h: (h in resp.headers)
+                for h in ["strict-transport-security", "content-security-policy", "x-frame-options"]
+            }
+            http_info = {
+                "final_url": str(resp.url),
+                "status_code": resp.status_code,
+                "title": title[:200],
+                "server": resp.headers.get("server", ""),
+                "tech_signals": tech,
+                "security_headers": sec_headers,
+            }
+        except Exception as exc:
+            http_info = {"error": str(exc)}
+        return {"domain": clean, "resolved_ips": resolved_ips, "http": http_info}
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -772,6 +823,9 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/github/repo-audit":
             repo = str(payload.get("repo", payload.get("url", "")))
             result = self._get_cached(f"gh_repo:{repo.lower()}", lambda: self._fetch_github_repo_audit(repo))
+        elif endpoint == "/api/v1/agent/domain-enrich":
+            dom = str(payload.get("domain", payload.get("url", "")))
+            result = self._get_cached(f"domain:{dom.lower()}", lambda: self._fetch_domain_enrich(dom))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -946,6 +1000,16 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"repo": {"type": "string", "description": "owner/repo or GitHub repository URL"}},
                 "required": ["repo"],
+            },
+        },
+        "/api/v1/agent/domain-enrich": {
+            "summary": "Domain Tech-Stack, DNS & Security Enrichment ($0.004)",
+            "description": "{ domain } in -> { domain, resolved_ips[], http: { title, server, tech_signals[], security_headers } } out. Stableenrich-style company & domain intelligence for AI agents without API keys.",
+            "price": "0.004",
+            "schema": {
+                "type": "object",
+                "properties": {"domain": {"type": "string", "description": "Domain name or URL (e.g. stripe.com)"}},
+                "required": ["domain"],
             },
         },
     }
