@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T09:58:33.566194+00:00",
+  "updated_at": "2026-12-10T10:14:46.975243+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T09:58:33.566194+00:00",
+    "last_audit": "2026-12-10T10:14:46.975243+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,10 +118,13 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 96,
-    "page_and_discovery_hits": 26,
-    "mcp_hits": 32,
-    "x402_challenges_issued": 18,
+    "total_requests": 141,
+    "page_and_discovery_hits": 33,
+    "mcp_hits": 54,
+    "x402_challenges_issued": 29,
+    "trial_calls_total": 0,
+    "trial_exhausted_402": 0,
+    "trial_endpoints": {},
     "endpoints_count": 14,
     "pricing": {
       "/api/v1/x402/ping": 0.001,
@@ -140,21 +143,21 @@
       "/api/v1/agent/domain-enrich": 0.004
     },
     "top_paths": {
-      "/mcp": 32,
-      "/health": 14,
-      "/": 12,
-      "/.well-known/glama.json": 5,
+      "/mcp": 54,
+      "/health": 17,
+      "/": 14,
+      "/.well-known/glama.json": 6,
+      "/api/v1/agent/injection-check": 3,
+      "/api/v1/agent/web-extract": 3,
+      "/api/v1/agent/web-search": 3,
       "/robots.txt": 3,
       "/api/v1/market/token-verdict": 2,
       "/api/v1/market/signals-15m": 2,
-      "/api/v1/agent/injection-check": 2,
-      "/api/v1/agent/web-extract": 2,
       "/api/v1/shield/url": 2,
       "/api/v1/shield/threat": 2,
-      "/api/v1/agent/web-search": 2,
       "/llms.txt": 2,
-      "/.well-known/x402": 1,
-      "/sitemap.xml": 1
+      "/.well-known/oauth-protected-resource/mcp": 2,
+      "/.well-known/x402": 1
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -186,7 +189,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1796896129",
+    "current_started_at": "1796896760",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -259,6 +262,49 @@
           "fmf-internal/directory-test",
           "curl/8.7.1",
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      },
+      "1796896760": {
+        "total_requests": 45,
+        "page_and_discovery_hits": 7,
+        "mcp_hits": 22,
+        "x402_challenges_issued": 11,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 22,
+          "/health": 3,
+          "/": 2,
+          "/.well-known/glama.json": 1,
+          "/api/v1/agent/injection-check": 1,
+          "/api/v1/agent/web-extract": 1,
+          "/api/v1/agent/web-search": 1,
+          "/.well-known/oauth-protected-resource/mcp": 1,
+          "/.well-known/oauth-authorization-server/mcp": 1,
+          "/.well-known/oauth-authorization-server": 1,
+          "/mcp/server-card": 1,
+          "/.well-known/ai-catalog.json": 1,
+          "/favicon.ico": 1,
+          "/api/v1/audit/anchor": 1,
+          "/api/v1/market/early-protocols": 1
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "Talaria",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.",
+          "unknown",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "contextdogbot/0.1 (+https://contextdog.com/bot)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
         ]

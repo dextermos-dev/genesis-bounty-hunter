@@ -157,7 +157,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 16)
+        self.assertEqual(len(tools), 17)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -505,6 +505,37 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(opr_resp.status_code, 200)
         self.assertTrue(opr_resp.json()["x402_payment_required"])
         self.assertIn("agentcash", client.get("/llms.txt").text)
+        self.assertIn("claude mcp add genesis-x402", client.get("/llms.txt").text)
+
+        # 8. Modo prueba gratuito (3/día por IP) y registro de interés en /stats
+        t1 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial1"})
+        self.assertEqual(t1.status_code, 200)
+        self.assertEqual(t1.json()["receipt"]["mode"], "free_trial")
+        self.assertEqual(t1.json()["trial_remaining_today"], 2)
+
+        t2 = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {"name": "free_try_endpoint", "arguments": {"endpoint": "/api/v1/x402/ping", "arguments": {"ping": "mcp"}}},
+            },
+        )
+        self.assertFalse(t2.json()["result"]["isError"])
+
+        t3 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial3"})
+        self.assertEqual(t3.status_code, 200)
+        self.assertEqual(t3.json()["trial_remaining_today"], 0)
+
+        # La 4a llamada gratuita del mismo día debe exigir pago 402
+        t4 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial4"})
+        self.assertEqual(t4.status_code, 402)
+
+        st2 = client.get("/stats").json()
+        self.assertEqual(st2["trial_calls_total"], 3)
+        self.assertEqual(st2["trial_exhausted_402"], 1)
+        self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 3)
 
 
 if __name__ == "__main__":

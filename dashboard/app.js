@@ -65,31 +65,42 @@ async function loadDashboardData() {
         page_and_discovery_hits: Number(st.page_and_discovery_hits || 0),
         mcp_hits: Number(st.mcp_hits || 0),
         x402_challenges_issued: Number(st.x402_challenges_issued || 0),
+        trial_calls_total: Number(st.trial_calls_total || 0),
+        trial_exhausted_402: Number(st.trial_exhausted_402 || 0),
+        trial_endpoints: st.trial_endpoints || {},
         total_paid_calls: Number(st.total_paid_calls || 0),
         revenue_collected_usd: Number(st.revenue_collected_usd || 0),
         top_paths: st.top_paths || {},
         recent_user_agents: st.recent_user_agents || [],
       };
       const aggPaths = {};
+      const aggTrials = {};
       const aggUas = [];
-      let sumReq = 0, sumDisc = 0, sumMcp = 0, sumChal = 0, sumPaid = 0, sumRev = 0;
+      let sumReq = 0, sumDisc = 0, sumMcp = 0, sumChal = 0, sumTrial = 0, sumTrialEx = 0, sumPaid = 0, sumRev = 0;
       Object.values(sessions).forEach((s) => {
         sumReq += Number(s.total_requests || 0);
         sumDisc += Number(s.page_and_discovery_hits || 0);
         sumMcp += Number(s.mcp_hits || 0);
         sumChal += Number(s.x402_challenges_issued || 0);
+        sumTrial += Number(s.trial_calls_total || 0);
+        sumTrialEx += Number(s.trial_exhausted_402 || 0);
         sumPaid += Number(s.total_paid_calls || 0);
         sumRev += Number(s.revenue_collected_usd || 0);
         Object.entries(s.top_paths || {}).forEach(([p, c]) => { aggPaths[p] = (aggPaths[p] || 0) + Number(c || 0); });
+        Object.entries(s.trial_endpoints || {}).forEach(([ep, c]) => { aggTrials[ep] = (aggTrials[ep] || 0) + Number(c || 0); });
         (s.recent_user_agents || []).forEach((ua) => { if (!aggUas.includes(ua)) aggUas.push(ua); });
       });
       const sortedPaths = Object.fromEntries(Object.entries(aggPaths).sort((a, b) => b[1] - a[1]).slice(0, 15));
+      const sortedTrials = Object.fromEntries(Object.entries(aggTrials).sort((a, b) => b[1] - a[1]).slice(0, 15));
       globalData.x402_gateway = Object.assign({}, baseGw, {
         sessions,
         total_requests: sumReq,
         page_and_discovery_hits: sumDisc,
         mcp_hits: sumMcp,
         x402_challenges_issued: sumChal,
+        trial_calls_total: sumTrial,
+        trial_exhausted_402: sumTrialEx,
+        trial_endpoints: sortedTrials,
         total_paid_calls: Math.max(Number(baseGw.total_paid_calls || 0), sumPaid),
         revenue_collected_usd: Math.max(Number(baseGw.revenue_collected_usd || 0), sumRev),
         top_paths: sortedPaths,
@@ -617,6 +628,8 @@ function renderX402GatewayTab(data) {
   const discHits = Number(gw.page_and_discovery_hits || 0);
   const mcpHits = Number(gw.mcp_hits || 0);
   const challenges = Number(gw.x402_challenges_issued || 0);
+  const trialCalls = Number(gw.trial_calls_total || 0);
+  const trialEx = Number(gw.trial_exhausted_402 || 0);
   const pricing = gw.pricing || {};
   const endpointsCount = gw.endpoints_count || Object.keys(pricing).length || 14;
 
@@ -646,6 +659,10 @@ function renderX402GatewayTab(data) {
     .map(([p, cnt]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><code>${esc(p)}</code><strong>${cnt}</strong></div>`)
     .join("") || `<div style="color:var(--text-muted);">Sin hits registrados desde el último arranque.</div>`;
 
+  const trialInterest = Object.entries(gw.trial_endpoints || {})
+    .map(([ep, cnt]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><code>${esc(ep)}</code><strong>${cnt} pruebas</strong></div>`)
+    .join("") || `<div style="color:var(--text-muted);">Aún nadie ha usado el modo prueba (?trial=1 / free_try_endpoint).</div>`;
+
   const agentsList = (gw.recent_user_agents || [])
     .map((ua) => `<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-family:monospace;font-size:12px;word-break:break-all;">${esc(ua)}</div>`)
     .join("") || `<div style="color:var(--text-muted);">Esperando crawlers o clientes MCP...</div>`;
@@ -668,7 +685,8 @@ function renderX402GatewayTab(data) {
       <div class="kpi-card kpi-x402"><div class="kpi-label">Ingresos USDC</div><div class="kpi-value">$${formatUsdc(rev)}</div><div class="kpi-desc">${paidCalls} llamadas pagadas</div></div>
       <div class="kpi-card kpi-eval"><div class="kpi-label">Visitas Totales</div><div class="kpi-value">${totalReq}</div><div class="kpi-desc">Acumulado histórico</div></div>
       <div class="kpi-card kpi-wallet"><div class="kpi-label">Retos HTTP 402</div><div class="kpi-value">${challenges}</div><div class="kpi-desc">Intentos a rutas de pago</div></div>
-      <div class="kpi-card kpi-won"><div class="kpi-label">Hits /mcp</div><div class="kpi-value">${mcpHits}</div><div class="kpi-desc">16 tools (2 gratis + 14 pago)</div></div>
+      <div class="kpi-card kpi-won"><div class="kpi-label">Hits /mcp</div><div class="kpi-value">${mcpHits}</div><div class="kpi-desc">17 tools (3 gratis + 14 pago)</div></div>
+      <div class="kpi-card kpi-settled"><div class="kpi-label">Pruebas Gratis (?trial=1)</div><div class="kpi-value">${trialCalls}</div><div class="kpi-desc">3/día IP · ${trialEx} agotadas (402)</div></div>
       <div class="kpi-card kpi-settled"><div class="kpi-label">Discovery Hits</div><div class="kpi-value">${discHits}</div><div class="kpi-desc">/llms.txt, .well-known, OpenAPI</div></div>
     </div>
 
@@ -686,6 +704,10 @@ function renderX402GatewayTab(data) {
       <div class="bounty-card">
         <div style="font-weight:700;margin-bottom:10px;">📊 Top Rutas Visitadas</div>
         ${topPaths}
+      </div>
+      <div class="bounty-card">
+        <div style="font-weight:700;margin-bottom:10px;">🎯 Interés por Herramienta (Pruebas Gratis)</div>
+        ${trialInterest}
       </div>
       <div class="bounty-card">
         <div style="font-weight:700;margin-bottom:10px;">🤖 Últimos User-Agents / Bots</div>

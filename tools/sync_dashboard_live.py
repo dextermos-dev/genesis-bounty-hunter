@@ -52,6 +52,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         "page_and_discovery_hits": 0,
         "mcp_hits": 0,
         "x402_challenges_issued": 0,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
         "endpoints_count": 14,
         "pricing": {},
         "top_paths": {},
@@ -104,6 +107,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
                 "mcp_hits": int(st.get("mcp_hits", 0)),
                 "x402_challenges_issued": int(st.get("x402_challenges_issued", 0)),
+                "trial_calls_total": int(st.get("trial_calls_total", 0)),
+                "trial_exhausted_402": int(st.get("trial_exhausted_402", 0)),
+                "trial_endpoints": st.get("trial_endpoints") or {},
                 "total_paid_calls": int(st.get("total_paid_calls", 0)),
                 "revenue_collected_usd": float(st.get("revenue_collected_usd", 0.0)),
                 "top_paths": st.get("top_paths") or {},
@@ -114,10 +120,13 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         pass
 
     agg_paths: Dict[str, int] = {}
+    agg_trials: Dict[str, int] = {}
     agg_uas: list[str] = []
     for sdata in sessions.values():
         for p, cnt in (sdata.get("top_paths") or {}).items():
             agg_paths[p] = agg_paths.get(p, 0) + int(cnt)
+        for ep, cnt in (sdata.get("trial_endpoints") or {}).items():
+            agg_trials[ep] = agg_trials.get(ep, 0) + int(cnt)
         for ua in sdata.get("recent_user_agents") or []:
             if ua not in agg_uas:
                 agg_uas.append(ua)
@@ -127,6 +136,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     gateway_metrics["page_and_discovery_hits"] = sum(int(s.get("page_and_discovery_hits", 0)) for s in sessions.values())
     gateway_metrics["mcp_hits"] = sum(int(s.get("mcp_hits", 0)) for s in sessions.values())
     gateway_metrics["x402_challenges_issued"] = sum(int(s.get("x402_challenges_issued", 0)) for s in sessions.values())
+    gateway_metrics["trial_calls_total"] = sum(int(s.get("trial_calls_total", 0)) for s in sessions.values())
+    gateway_metrics["trial_exhausted_402"] = sum(int(s.get("trial_exhausted_402", 0)) for s in sessions.values())
+    gateway_metrics["trial_endpoints"] = dict(sorted(agg_trials.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["total_paid_calls"] = max(
         gateway_metrics["total_paid_calls"],
         sum(int(s.get("total_paid_calls", 0)) for s in sessions.values()),

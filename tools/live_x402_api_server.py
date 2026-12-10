@@ -744,50 +744,54 @@ class LiveX402MicroServiceServer:
         endpoint: str,
         payload: Dict[str, Any],
         auth_payment_header: Optional[str] = None,
+        allow_free_trial: bool = False,
     ) -> Dict[str, Any]:
         if endpoint not in self.ENDPOINT_PRICING:
             return {"status": 404, "error": "Endpoint not found"}
 
         cost = self.ENDPOINT_PRICING[endpoint]
+        tx_hash = "free-trial"
+        settlement_response: Optional[Dict[str, Any]] = None
 
-        if not auth_payment_header:
+        if not auth_payment_header and not allow_free_trial:
             task_id = hashlib.sha256(f"{endpoint}:{time.time()}".encode()).hexdigest()[:12]
             quote = self.gateway.generate_x402_quote(task_id=task_id, cost_usdc=cost)
             res = {"status": 402, "message": "Payment Required", "x402_quote": quote}
             res.update(self.build_402_challenge(endpoint, cost))
             return res
 
-        settlement_response: Optional[Dict[str, Any]] = None
-        tx_hash = self._extract_tx_hash(auth_payment_header)
-        if len(tx_hash) == 66 and tx_hash.startswith("0x"):
-            if self.verify_onchain:
-                try:
-                    verif = self.verify_base_usdc_payment(tx_hash, cost)
-                except Exception as exc:
-                    return {"status": 502, "error": f"Base L2 RPC verification failed: {exc}"}
-                if not verif.get("ok"):
-                    return {"status": 402, "error": verif.get("error", "Payment verification failed")}
-                self._mark_tx_consumed(tx_hash, endpoint, cost)
-        else:
-            payment_payload = self._decode_x402_payment_payload(auth_payment_header)
-            if not payment_payload:
-                return {"status": 400, "error": "Invalid Base L2 transaction proof hash or PAYMENT-SIGNATURE"}
-            if self.verify_onchain:
-                try:
-                    verif = self.verify_and_settle_x402_payload(payment_payload, endpoint, cost)
-                except Exception as exc:
-                    return {"status": 502, "error": f"x402 facilitator verification failed: {exc}"}
-                if not verif.get("ok"):
-                    return {"status": 402, "error": verif.get("error", "x402 signature verification failed")}
-                tx_hash = verif.get("tx_hash") or f"facilitator:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
-                settlement_response = verif.get("settlement_response")
-                if tx_hash.startswith("0x") and not self._is_tx_consumed(tx_hash):
+        if auth_payment_header:
+            tx_hash = self._extract_tx_hash(auth_payment_header)
+            if len(tx_hash) == 66 and tx_hash.startswith("0x"):
+                if self.verify_onchain:
+                    try:
+                        verif = self.verify_base_usdc_payment(tx_hash, cost)
+                    except Exception as exc:
+                        return {"status": 502, "error": f"Base L2 RPC verification failed: {exc}"}
+                    if not verif.get("ok"):
+                        return {"status": 402, "error": verif.get("error", "Payment verification failed")}
                     self._mark_tx_consumed(tx_hash, endpoint, cost)
             else:
-                tx_hash = f"facilitator-dry:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
+                payment_payload = self._decode_x402_payment_payload(auth_payment_header)
+                if not payment_payload:
+                    return {"status": 400, "error": "Invalid Base L2 transaction proof hash or PAYMENT-SIGNATURE"}
+                if self.verify_onchain:
+                    try:
+                        verif = self.verify_and_settle_x402_payload(payment_payload, endpoint, cost)
+                    except Exception as exc:
+                        return {"status": 502, "error": f"x402 facilitator verification failed: {exc}"}
+                    if not verif.get("ok"):
+                        return {"status": 402, "error": verif.get("error", "x402 signature verification failed")}
+                    tx_hash = verif.get("tx_hash") or f"facilitator:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
+                    settlement_response = verif.get("settlement_response")
+                    if tx_hash.startswith("0x") and not self._is_tx_consumed(tx_hash):
+                        self._mark_tx_consumed(tx_hash, endpoint, cost)
+                else:
+                    tx_hash = f"facilitator-dry:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
 
-        self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
-        self.total_paid_calls += 1
+        if auth_payment_header:
+            self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
+            self.total_paid_calls += 1
 
         if endpoint == "/api/v1/x402/ping":
             result = {
@@ -839,7 +843,8 @@ class LiveX402MicroServiceServer:
             "status": 200,
             "data": result,
             "receipt": {
-                "cost_usdc": cost,
+                "mode": "free_trial" if (allow_free_trial and not auth_payment_header) else "x402_paid",
+                "cost_usdc": 0.0 if (allow_free_trial and not auth_payment_header) else cost,
                 "network": "Base L2 (8453)",
                 "beneficiary": self.OFFICIAL_SETTLEMENT_WALLET,
                 "tx_proof": tx_hash,
@@ -1049,8 +1054,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 <table><thead><tr><th>Endpoint</th><th>Price</th><th>Capability</th></tr></thead><tbody>{rows_html}</tbody></table>
 <h2>Quickstart (AgentCash / x402-fetch / Claude &amp; Cursor MCP)</h2>
 <p>Includes <strong>2 free ($0) MCP tools</strong> (<code>free_gateway_catalog</code>, <code>free_base_gas_pulse</code>) to test instantly without funds.</p>
+<pre>claude mcp add genesis-x402 -- npx -y genesis-x402-mcp</pre>
 <pre>npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402</pre>
-<pre>curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
+<pre>curl -i -X POST "https://genesis-x402-gateway.onrender.com/api/v1/x402/ping?trial=1" -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
 <pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
 <p><button onclick="fetch('/health').then(r=>r.json()).then(d=>document.getElementById('probe').textContent=JSON.stringify(d,null,2))" style="background:#38bdf8;color:#0b1120;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Test Free Discovery (/health)</button></p>
 <pre id="probe" style="min-height:24px"></pre>
@@ -1118,6 +1124,8 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
             "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator), MCP `_meta['x402/payment']`, and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
+            "- Free trial (3 calls/day per IP, no key): append `?trial=1` to any endpoint or call MCP tool `free_try_endpoint`.",
+            "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- Connect via MCP: `npx -y genesis-x402-mcp` or `https://genesis-x402-gateway.onrender.com/mcp`",
             "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json",
             "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402",
@@ -1250,6 +1258,25 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                         "openWorldHint": True,
                     },
                 },
+                {
+                    "name": "free_try_endpoint",
+                    "description": "FREE TRIAL ($0, up to 3 calls/day per IP) — Try any paid endpoint with real output before paying USDC.",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/x402/ping or /api/v1/market/token-verdict)"},
+                            "arguments": {"type": "object", "description": "JSON arguments for the endpoint", "additionalProperties": True},
+                        },
+                        "required": ["endpoint"],
+                    },
+                    "annotations": {
+                        "title": "Free Trial Endpoint Runner (3/day)",
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": False,
+                        "openWorldHint": True,
+                    },
+                },
             ]
             paid_tools = [
                 {
@@ -1300,6 +1327,35 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                         "isError": False,
                         "content": [{"type": "text", "text": json.dumps(pulse)}],
                         "structuredContent": pulse,
+                    },
+                }
+            if tool_name == "free_try_endpoint":
+                target_ep = str(args.get("endpoint") or "").strip() if isinstance(args, dict) else ""
+                target_args = args.get("arguments") if isinstance(args, dict) and isinstance(args.get("arguments"), dict) else {}
+                if target_ep not in endpoint_specs:
+                    return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32602, "message": f"Unknown endpoint: {target_ep}"}}
+                ok_trial, remaining = _consume_trial(request, target_ep)
+                if ok_trial:
+                    t_res = server_instance.handle_request(target_ep, target_args, allow_free_trial=True)
+                    t_res["trial_remaining_today"] = remaining
+                    return {
+                        "jsonrpc": "2.0",
+                        "id": rpc_id,
+                        "result": {
+                            "isError": False,
+                            "content": [{"type": "text", "text": json.dumps(t_res)}],
+                            "structuredContent": t_res,
+                        },
+                    }
+                challenge_spec = server_instance.build_402_challenge(target_ep, server_instance.ENDPOINT_PRICING[target_ep])
+                exhausted = {"status": 402, "message": "Daily free trial limit (3/day) reached. Pay via x402 USDC on Base L2.", "challenge": challenge_spec}
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {
+                        "isError": True,
+                        "content": [{"type": "text", "text": json.dumps(exhausted)}],
+                        "_meta": {"x402/payment-required": challenge_spec},
                     },
                 }
             ep_map = {ep.strip("/").replace("/", "_").replace("-", "_"): ep for ep in endpoint_specs}
@@ -1367,11 +1423,20 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 except Exception:
                     payload = {}
 
+            want_trial = str(request.query_params.get("trial", "")).strip().lower() in ("1", "true", "yes")
+            use_trial = False
+            trial_remaining: Optional[int] = None
+            if not auth_header and want_trial:
+                use_trial, trial_remaining = _consume_trial(request, endpoint)
+
             response_data = server_instance.handle_request(
                 endpoint=endpoint,
                 payload=payload if isinstance(payload, dict) else {},
                 auth_payment_header=auth_header,
+                allow_free_trial=use_trial,
             )
+            if use_trial and trial_remaining is not None and response_data.get("status") == 200:
+                response_data["trial_remaining_today"] = trial_remaining
             status_code = int(response_data.get("status", 200))
             headers: Dict[str, str] = {}
             if status_code == 402 and endpoint in server_instance.ENDPOINT_PRICING:
@@ -1510,9 +1575,32 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         "page_and_discovery_hits": 0,
         "mcp_hits": 0,
         "x402_challenges_issued": 0,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
         "path_counts": {},
         "recent_user_agents": [],
     }
+    trial_quota: Dict[str, int] = {}
+
+    def _consume_trial(request: Request, endpoint: str) -> tuple[bool, int]:
+        from datetime import datetime, timezone
+
+        fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        ip = fwd or (request.client.host if request.client else "unknown")
+        day_key = f"{datetime.now(timezone.utc).strftime('%Y-%m-%d')}:{ip}"
+        used = trial_quota.get(day_key, 0)
+        if used >= 3:
+            traffic_stats["trial_exhausted_402"] += 1
+            return False, 0
+        trial_quota[day_key] = used + 1
+        if len(trial_quota) > 5000:
+            trial_quota.clear()
+            trial_quota[day_key] = used + 1
+        traffic_stats["trial_calls_total"] += 1
+        te = traffic_stats["trial_endpoints"]
+        te[endpoint] = te.get(endpoint, 0) + 1
+        return True, 3 - (used + 1)
 
     @app.middleware("http")
     async def track_traffic_middleware(request: Request, call_next):
@@ -1537,6 +1625,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
     @app.get("/stats", include_in_schema=False)
     def get_stats():
         top_paths = dict(sorted(traffic_stats["path_counts"].items(), key=lambda kv: kv[1], reverse=True)[:15])
+        top_trials = dict(sorted(traffic_stats["trial_endpoints"].items(), key=lambda kv: kv[1], reverse=True)[:15])
         return {
             "status": "ONLINE",
             "started_at": traffic_stats["started_at"],
@@ -1544,6 +1633,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "page_and_discovery_hits": traffic_stats["page_and_discovery_hits"],
             "mcp_hits": traffic_stats["mcp_hits"],
             "x402_challenges_issued": traffic_stats["x402_challenges_issued"],
+            "trial_calls_total": traffic_stats["trial_calls_total"],
+            "trial_exhausted_402": traffic_stats["trial_exhausted_402"],
+            "trial_endpoints": top_trials,
             "total_paid_calls": server_instance.total_paid_calls,
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),
             "top_paths": top_paths,
