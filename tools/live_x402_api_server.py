@@ -1061,6 +1061,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "network": "eip155:8453",
             "verify_onchain": server_instance.verify_onchain,
             "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "glama_connector": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
             "endpoints": [
                 {"path": k, "method": "POST", "cost_usdc": v}
                 for k, v in server_instance.ENDPOINT_PRICING.items()
