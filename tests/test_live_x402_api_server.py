@@ -179,6 +179,20 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(glama.status_code, 200)
         self.assertEqual(glama.json()["claim"], "glama_claim_SLRCPBj3rw5JP97O2EHt6BFTR5EpDtEd")
 
+        mcp_unknown = client.post("/mcp", json={"jsonrpc": "2.0", "id": 4, "method": "does/not/exist"})
+        self.assertEqual(mcp_unknown.status_code, 200)
+        self.assertIn("error", mcp_unknown.json())
+
+        stats = client.get("/stats")
+        self.assertEqual(stats.status_code, 200)
+        s_json = stats.json()
+        self.assertEqual(s_json["mcp_methods"].get("tools/list"), 1)
+        self.assertEqual(s_json["mcp_methods"].get("tools/call"), 1)
+        self.assertEqual(s_json["mcp_methods"].get("ping"), 1)
+        self.assertEqual(s_json["mcp_methods"].get("notifications/initialized"), 1)
+        self.assertEqual(s_json["mcp_tool_calls"].get("api_v1_x402_ping"), 1)
+        self.assertEqual(s_json["mcp_errors"].get("method_not_found:does/not/exist"), 1)
+
     def test_05_market_endpoints_live_data_mocked(self):
         valid_tx = "0x" + "c" * 64
         with patch.object(

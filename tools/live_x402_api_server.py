@@ -1292,13 +1292,21 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
+        json_err = False
         try:
             body = await request.json()
         except Exception:
             body = {}
+            json_err = True
         rpc_id = body.get("id")
         method = body.get("method", "")
         params = body.get("params") or {}
+        if json_err:
+            me = traffic_stats["mcp_errors"]
+            me["invalid_json"] = me.get("invalid_json", 0) + 1
+        m_key = str(method or ("notification" if rpc_id is None else "empty"))
+        mm = traffic_stats["mcp_methods"]
+        mm[m_key] = mm.get(m_key, 0) + 1
 
         if rpc_id is None or str(method).startswith("notifications/"):
             return Response(status_code=202)
@@ -1383,6 +1391,8 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         if method == "tools/call":
             tool_name = str(params.get("name", ""))
             args = params.get("arguments") or {}
+            mt = traffic_stats["mcp_tool_calls"]
+            mt[tool_name or "empty"] = mt.get(tool_name or "empty", 0) + 1
             if tool_name == "free_gateway_catalog":
                 catalog_payload = {
                     "gateway": "Genesis Sovereign x402 Data & Security Gateway",
@@ -1462,6 +1472,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr)
             status_code = int(res.get("status", 200))
             if status_code == 402:
+                traffic_stats["x402_challenges_issued"] += 1
                 challenge_spec = server_instance.build_402_challenge(ep, server_instance.ENDPOINT_PRICING[ep])
                 return {
                     "jsonrpc": "2.0",
@@ -1491,6 +1502,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                     "_meta": mcp_meta,
                 },
             }
+        me = traffic_stats["mcp_errors"]
+        err_key = f"method_not_found:{m_key}"
+        me[err_key] = me.get(err_key, 0) + 1
         return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
 
     def _make_paid_handler(endpoint: str):
@@ -1664,6 +1678,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
+        "mcp_methods": {},
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
         "path_counts": {},
         "recent_user_agents": [],
     }
@@ -1722,6 +1739,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "trial_calls_total": traffic_stats["trial_calls_total"],
             "trial_exhausted_402": traffic_stats["trial_exhausted_402"],
             "trial_endpoints": top_trials,
+            "mcp_methods": dict(sorted(traffic_stats["mcp_methods"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
+            "mcp_tool_calls": dict(sorted(traffic_stats["mcp_tool_calls"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
+            "mcp_errors": dict(sorted(traffic_stats["mcp_errors"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "total_paid_calls": server_instance.total_paid_calls,
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),
             "top_paths": top_paths,
