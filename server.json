@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.dextermos-dev/genesis-x402-gateway",
   "title": "Genesis Sovereign x402 Data & Security Gateway",
-  "description": "Pay-per-call x402 v2 crypto market intelligence, token risk & Web3 security API (Base L2 USDC).",
+  "description": "Pay-per-call x402 v2 crypto market intelligence, GoPlus token verdict, domain enrich & Web3 security API (Base L2 USDC + 2 free MCP tools).",
   "repository": {
     "url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
     "source": "github"
   },
-  "version": "3.0.1",
+  "version": "3.0.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "genesis-x402-mcp",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "transport": {
         "type": "stdio"
       }

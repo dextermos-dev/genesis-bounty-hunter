@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T09:52:40.785995+00:00",
+  "updated_at": "2026-12-10T09:58:33.566194+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T09:52:40.785995+00:00",
+    "last_audit": "2026-12-10T09:58:33.566194+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,9 +118,9 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 91,
-    "page_and_discovery_hits": 25,
-    "mcp_hits": 30,
+    "total_requests": 96,
+    "page_and_discovery_hits": 26,
+    "mcp_hits": 32,
     "x402_challenges_issued": 18,
     "endpoints_count": 14,
     "pricing": {
@@ -140,10 +140,10 @@
       "/api/v1/agent/domain-enrich": 0.004
     },
     "top_paths": {
-      "/mcp": 30,
+      "/mcp": 32,
+      "/health": 14,
       "/": 12,
-      "/health": 12,
-      "/.well-known/glama.json": 4,
+      "/.well-known/glama.json": 5,
       "/robots.txt": 3,
       "/api/v1/market/token-verdict": 2,
       "/api/v1/market/signals-15m": 2,
@@ -171,12 +171,12 @@
       "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
       "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
       "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)",
+      "TaifoonHarvester/1.0.0 (+https://www.taifoon.io/docs/harvester) taifoon-probe/2 ",
       "python-requests/2.34.2",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
       "AgentRecord/1.0 (+https://agentrecord.llpro.ai/llms.txt; daily liveness census; ",
       "FoundryMcpCustodyAtlas/1.0 (+https://github.com/sapphire-japan; RFC9309-Complian",
-      "Glama/1.0 (+https://glama.ai/bot)",
-      "fmf-internal/directory-test"
+      "Glama/1.0 (+https://glama.ai/bot)"
     ],
     "x402scan_url": "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c",
     "glama_url": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
@@ -230,18 +230,18 @@
         ]
       },
       "1796896129": {
-        "total_requests": 22,
-        "page_and_discovery_hits": 8,
-        "mcp_hits": 9,
+        "total_requests": 27,
+        "page_and_discovery_hits": 9,
+        "mcp_hits": 11,
         "x402_challenges_issued": 0,
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
         "top_paths": {
-          "/mcp": 9,
-          "/health": 3,
+          "/mcp": 11,
+          "/health": 5,
           "/": 2,
           "/robots.txt": 2,
-          "/.well-known/glama.json": 1,
+          "/.well-known/glama.json": 2,
           "/.well-known/oauth-protected-resource/mcp": 1,
           "/.well-known/oauth-protected-resource": 1,
           "/.well-known/agent-card.json": 1,
@@ -249,6 +249,7 @@
           "/llms.txt": 1
         },
         "recent_user_agents": [
+          "TaifoonHarvester/1.0.0 (+https://www.taifoon.io/docs/harvester) taifoon-probe/2 ",
           "python-requests/2.34.2",
           "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",

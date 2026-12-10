@@ -1047,9 +1047,11 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 </p>
 <h2>Paid Endpoints (USDC on Base L2)</h2>
 <table><thead><tr><th>Endpoint</th><th>Price</th><th>Capability</th></tr></thead><tbody>{rows_html}</tbody></table>
-<h2>Quickstart (x402-fetch / cURL / Claude &amp; Cursor MCP)</h2>
+<h2>Quickstart (AgentCash / x402-fetch / Claude &amp; Cursor MCP)</h2>
+<p>Includes <strong>2 free ($0) MCP tools</strong> (<code>free_gateway_catalog</code>, <code>free_base_gas_pulse</code>) to test instantly without funds.</p>
+<pre>npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402</pre>
 <pre>curl -i -X POST https://genesis-x402-gateway.onrender.com/api/v1/x402/ping -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
-<pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","mcp-remote","https://genesis-x402-gateway.onrender.com/mcp"]}}}}}}</pre>
+<pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
 <p><button onclick="fetch('/health').then(r=>r.json()).then(d=>document.getElementById('probe').textContent=JSON.stringify(d,null,2))" style="background:#38bdf8;color:#0b1120;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Test Free Discovery (/health)</button></p>
 <pre id="probe" style="min-height:24px"></pre>
 <p>Settlement Wallet: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code></p>
@@ -1114,9 +1116,15 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "",
             "## Authentication / Payment",
             f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
-            "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator) and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
+            "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator), MCP `_meta['x402/payment']`, and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
+            "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
+            "- Connect via MCP: `npx -y genesis-x402-mcp` or `https://genesis-x402-gateway.onrender.com/mcp`",
             "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json",
             "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402",
+            "",
+            "## Free MCP Tools ($0)",
+            "- `free_gateway_catalog`: Full endpoint catalog, USDC pricing, and payment instructions.",
+            "- `free_base_gas_pulse`: Live Base L2 gas price in gwei and gateway health pulse.",
             "",
             "## Paid Endpoints",
         ]
@@ -1125,6 +1133,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         return Response(content="\n".join(lines) + "\n", media_type="text/plain; charset=utf-8")
 
     @app.get("/.well-known/agent.json")
+    @app.get("/.well-known/agent-card.json")
     def well_known_agent():
         return {
             "name": "Genesis Sovereign x402 Data & Security Gateway",
@@ -1150,6 +1159,19 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         return {
             "$schema": "https://glama.ai/mcp/schemas/connector.json",
             "claim": "glama_claim_SLRCPBj3rw5JP97O2EHt6BFTR5EpDtEd",
+        }
+
+    @app.get("/.well-known/oauth-protected-resource")
+    @app.get("/.well-known/oauth-protected-resource/mcp")
+    def oauth_protected_resource():
+        return {
+            "resource": "https://genesis-x402-gateway.onrender.com/mcp",
+            "authorization_servers": [],
+            "bearer_methods_supported": [],
+            "scopes_supported": [],
+            "x402_payment_required": True,
+            "network": "eip155:8453",
+            "asset": "USDC",
         }
 
     @app.get("/.well-known/mcp.json")
@@ -1411,7 +1433,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():

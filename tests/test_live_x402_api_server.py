@@ -497,6 +497,15 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(sm_resp.status_code, 200)
         self.assertIn("llms.txt", sm_resp.text)
 
+        ac_resp = client.get("/.well-known/agent-card.json")
+        self.assertEqual(ac_resp.status_code, 200)
+        self.assertEqual(len(ac_resp.json()["skills"]), 14)
+
+        opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
+        self.assertEqual(opr_resp.status_code, 200)
+        self.assertTrue(opr_resp.json()["x402_payment_required"])
+        self.assertIn("agentcash", client.get("/llms.txt").text)
+
 
 if __name__ == "__main__":
     unittest.main()
