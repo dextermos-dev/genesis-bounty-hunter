@@ -96,7 +96,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 11)
+        self.assertEqual(len(wk.json()["resources"]), 13)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -109,7 +109,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 11)
+        self.assertEqual(len(ag.json()["skills"]), 13)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -138,6 +138,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/api/v1/market/signals-15m",
             "/api/v1/market/token-verdict",
             "/api/v1/audit/anchor",
+            "/api/v1/base/wallet-intel",
+            "/api/v1/github/repo-audit",
         ]
         for p in paid_paths:
             post_op = spec["paths"][p]["post"]
@@ -154,7 +156,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 11)
+        self.assertEqual(len(tools), 15)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -337,6 +339,125 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(ws["status"], 200)
         self.assertGreaterEqual(ws["data"]["count"], 1)
         self.assertEqual(ws["receipt"]["cost_usdc"], 0.002)
+
+    def test_08_mcp_x402_meta_freemium_and_new_endpoints(self):
+        import json
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 1. Alias /api/v1/x402/ping-ai devuelve 402 (no 404)
+        ping_alias_resp = client.post("/api/v1/x402/ping-ai", json={"ping": "ok"})
+        self.assertEqual(ping_alias_resp.status_code, 402)
+
+        # 2. MCP tools/list incluye las 2 herramientas gratuitas primero
+        list_resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+        self.assertEqual(list_resp.status_code, 200)
+        tools = list_resp.json()["result"]["tools"]
+        self.assertEqual(tools[0]["name"], "free_gateway_catalog")
+        self.assertEqual(tools[1]["name"], "free_base_gas_pulse")
+
+        # 3. MCP tools/call gratuito (free_gateway_catalog & free_base_gas_pulse)
+        cat_resp = client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "free_gateway_catalog", "arguments": {}}},
+        )
+        self.assertFalse(cat_resp.json()["result"]["isError"])
+        cat_data = json.loads(cat_resp.json()["result"]["content"][0]["text"])
+        self.assertIn("endpoints", cat_data)
+
+        rpc_gas_mock = MagicMock()
+        rpc_gas_mock.raise_for_status.return_value = None
+        rpc_gas_mock.json.return_value = {"jsonrpc": "2.0", "id": 1, "result": "0x5f5e100"}  # 0.1 gwei
+        with patch("tools.live_x402_api_server.requests.post", return_value=rpc_gas_mock):
+            pulse_resp = client.post(
+                "/mcp",
+                json={"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "free_base_gas_pulse", "arguments": {}}},
+            )
+        self.assertFalse(pulse_resp.json()["result"]["isError"])
+        pulse_data = json.loads(pulse_resp.json()["result"]["content"][0]["text"])
+        self.assertEqual(pulse_data["gas_price_gwei"], 0.1)
+
+        # 4. MCP tools/call sin pago incluye _meta["x402/payment-required"]
+        unpaid_mcp = client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "api_v1_x402_ping", "arguments": {"ping": "hi"}}},
+        )
+        unpaid_res = unpaid_mcp.json()["result"]
+        self.assertTrue(unpaid_res["isError"])
+        self.assertIn("x402/payment-required", unpaid_res["_meta"])
+        self.assertEqual(unpaid_res["_meta"]["x402/payment-required"]["x402Version"], 2)
+
+        # 5. MCP tools/call con pago en _meta["x402/payment"] y recibo en _meta["x402/payment-response"]
+        valid_tx = "0x" + "ef" * 32
+        paid_mcp = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {
+                    "name": "api_v1_x402_ping",
+                    "arguments": {"ping": "hi"},
+                    "_meta": {"x402/payment": valid_tx},
+                },
+            },
+        )
+        paid_res = paid_mcp.json()["result"]
+        self.assertFalse(paid_res["isError"])
+        self.assertIn("x402/payment-response", paid_res["_meta"])
+        self.assertTrue(paid_res["_meta"]["x402/payment-response"]["success"])
+
+        # 6. Nuevos endpoints: /api/v1/base/wallet-intel y /api/v1/github/repo-audit
+        def fake_rpc_post(url, json=None, **kwargs):
+            m = json.get("method")
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if m == "eth_getBalance":
+                resp.json.return_value = {"result": hex(2 * 10**18)}
+            elif m == "eth_call":
+                resp.json.return_value = {"result": hex(48_500_000)}
+            elif m == "eth_getTransactionCount":
+                resp.json.return_value = {"result": hex(17)}
+            else:
+                resp.json.return_value = {"result": "0x"}
+            return resp
+
+        with patch("tools.live_x402_api_server.requests.post", side_effect=fake_rpc_post):
+            w_res = self.server.handle_request(
+                "/api/v1/base/wallet-intel",
+                {"address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20"},
+                auth_payment_header=valid_tx,
+            )
+        self.assertEqual(w_res["status"], 200)
+        self.assertEqual(w_res["data"]["eth_balance"], 2.0)
+        self.assertEqual(w_res["data"]["usdc_balance"], 48.5)
+        self.assertFalse(w_res["data"]["is_contract"])
+
+        gh_mock = MagicMock()
+        gh_mock.status_code = 200
+        gh_mock.raise_for_status.return_value = None
+        gh_mock.json.return_value = {
+            "full_name": "dextermos-dev/genesis-bounty-hunter",
+            "stargazers_count": 12,
+            "forks_count": 3,
+            "open_issues_count": 1,
+            "language": "Python",
+            "license": {"spdx_id": "MIT"},
+            "archived": False,
+            "pushed_at": "2026-12-10T06:00:00Z",
+            "html_url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
+        }
+        with patch("tools.live_x402_api_server.requests.get", return_value=gh_mock):
+            gh_res = self.server.handle_request(
+                "/api/v1/github/repo-audit",
+                {"repo": "dextermos-dev/genesis-bounty-hunter"},
+                auth_payment_header=valid_tx,
+            )
+        self.assertEqual(gh_res["status"], 200)
+        self.assertEqual(gh_res["data"]["stars"], 12)
+        self.assertTrue(gh_res["data"]["maintainer_active"])
 
 
 if __name__ == "__main__":

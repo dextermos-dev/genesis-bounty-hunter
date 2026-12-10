@@ -61,6 +61,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/signals-15m": 0.010,
         "/api/v1/market/token-verdict": 0.015,
         "/api/v1/audit/anchor": 0.020,
+        "/api/v1/base/wallet-intel": 0.004,
+        "/api/v1/github/repo-audit": 0.005,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -404,8 +406,55 @@ class LiveX402MicroServiceServer:
             flags.append("high_fdv_to_liquidity_ratio")
             risk += 15
         risk = min(100, risk)
-        verdict = "STRONG_LIQUIDITY" if risk <= 25 else "MODERATE_SPECULATIVE" if risk <= 55 else "HIGH_RISK"
         base_tok = best.get("baseToken") or {}
+        token_addr = str(base_tok.get("address") or "")
+        chain_key = str(best.get("chainId") or "").lower()
+        goplus_chains = {
+            "ethereum": "1",
+            "eth": "1",
+            "bsc": "56",
+            "polygon": "137",
+            "arbitrum": "42161",
+            "base": "8453",
+            "optimism": "10",
+            "avalanche": "43114",
+        }
+        security_flags: Dict[str, Any] = {}
+        if chain_key in goplus_chains and token_addr.startswith("0x") and len(token_addr) == 42:
+            try:
+                gp_id = goplus_chains[chain_key]
+                gp_resp = requests.get(
+                    f"https://api.gopluslabs.io/api/v1/token_security/{gp_id}",
+                    params={"contract_addresses": token_addr.lower()},
+                    timeout=4,
+                )
+                if gp_resp.status_code == 200:
+                    gp_info = ((gp_resp.json().get("result") or {}).get(token_addr.lower())) or {}
+                    if gp_info:
+                        is_honeypot = str(gp_info.get("is_honeypot", "0")) == "1"
+                        is_open = str(gp_info.get("is_open_source", "1")) == "1"
+                        buy_tax = float(gp_info.get("buy_tax") or 0.0)
+                        sell_tax = float(gp_info.get("sell_tax") or 0.0)
+                        if is_honeypot:
+                            flags.append("honeypot_detected")
+                            risk = min(100, risk + 60)
+                        if sell_tax > 0.1 or buy_tax > 0.1:
+                            flags.append("high_swap_tax")
+                            risk = min(100, risk + 25)
+                        if not is_open:
+                            flags.append("unverified_contract_source")
+                            risk = min(100, risk + 15)
+                        security_flags = {
+                            "source": "GoPlus",
+                            "is_honeypot": is_honeypot,
+                            "is_open_source": is_open,
+                            "buy_tax_pct": round(buy_tax * 100, 2),
+                            "sell_tax_pct": round(sell_tax * 100, 2),
+                            "holder_count": int(gp_info.get("holder_count") or 0),
+                        }
+            except Exception:
+                pass
+        verdict = "STRONG_LIQUIDITY" if risk <= 25 else "MODERATE_SPECULATIVE" if risk <= 55 else "HIGH_RISK"
         return {
             "query": q,
             "symbol": base_tok.get("symbol"),
@@ -422,7 +471,103 @@ class LiveX402MicroServiceServer:
             "risk_score": risk,
             "verdict": verdict,
             "flags": flags,
+            "security_flags": security_flags,
             "pair_url": best.get("url"),
+        }
+
+    def _fetch_base_wallet_intel(self, address: str) -> Dict[str, Any]:
+        addr = (address or "").strip()
+        if not re.fullmatch(r"0x[0-9a-fA-F]{40}", addr):
+            return {"error": "Invalid EVM address format (expected 0x + 40 hex chars)", "address": addr}
+
+        def _rpc(method: str, params: List[Any]) -> str:
+            r = requests.post(
+                self.rpc_url,
+                json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                timeout=6,
+            )
+            r.raise_for_status()
+            return str(r.json().get("result") or "0x0")
+
+        eth_wei = int(_rpc("eth_getBalance", [addr, "latest"]), 16)
+        call_data = "0x70a08231" + addr[2:].lower().rjust(64, "0")
+        usdc_raw = int(_rpc("eth_call", [{"to": self.BASE_USDC_CONTRACT, "data": call_data}, "latest"]), 16)
+        tx_count = int(_rpc("eth_getTransactionCount", [addr, "latest"]), 16)
+        code_hex = _rpc("eth_getCode", [addr, "latest"])
+        return {
+            "address": addr,
+            "network": "Base L2 (eip155:8453)",
+            "eth_balance": round(eth_wei / 1e18, 6),
+            "usdc_balance": round(usdc_raw / 1e6, 6),
+            "tx_count": tx_count,
+            "is_contract": code_hex not in ("0x", "0x0", ""),
+        }
+
+    def _fetch_github_repo_audit(self, repo: str) -> Dict[str, Any]:
+        raw = (repo or "").strip().rstrip("/")
+        m = re.search(r"(?:github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)$", raw)
+        if not m:
+            return {"error": "Provide owner/repo or GitHub repository URL", "repo": repo}
+        slug = m.group(1)
+        if slug.endswith(".git"):
+            slug = slug[:-4]
+        resp = requests.get(
+            f"https://api.github.com/repos/{slug}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "Genesis-x402-Gateway/3.0"},
+            timeout=8,
+        )
+        if resp.status_code == 404:
+            return {"error": "Repository not found", "repo": slug}
+        resp.raise_for_status()
+        data = resp.json()
+        pushed_at = str(data.get("pushed_at") or "")
+        days_since_push: Optional[int] = None
+        if pushed_at:
+            try:
+                from datetime import datetime, timezone
+
+                dt = datetime.fromisoformat(pushed_at.replace("Z", "+00:00"))
+                days_since_push = max(0, (datetime.now(timezone.utc) - dt).days)
+            except ValueError:
+                days_since_push = None
+        archived = bool(data.get("archived", False))
+        return {
+            "repo": data.get("full_name", slug),
+            "stars": int(data.get("stargazers_count") or 0),
+            "forks": int(data.get("forks_count") or 0),
+            "open_issues": int(data.get("open_issues_count") or 0),
+            "language": data.get("language"),
+            "license": (data.get("license") or {}).get("spdx_id"),
+            "archived": archived,
+            "pushed_at": pushed_at,
+            "days_since_last_push": days_since_push,
+            "maintainer_active": (not archived) and (days_since_push is not None and days_since_push <= 21),
+            "html_url": data.get("html_url"),
+        }
+
+    def _fetch_base_gas_pulse(self) -> Dict[str, Any]:
+        gas_gwei: Optional[float] = None
+        try:
+            r = requests.post(
+                self.rpc_url,
+                json={"jsonrpc": "2.0", "id": 1, "method": "eth_gasPrice", "params": []},
+                timeout=4,
+            )
+            r.raise_for_status()
+            wei = int(str(r.json().get("result") or "0x0"), 16)
+            gas_gwei = round(wei / 1e9, 6)
+        except Exception:
+            gas_gwei = None
+        return {
+            "network": "Base L2 (eip155:8453)",
+            "gas_price_gwei": gas_gwei,
+            "status": "ONLINE",
+            "free_tier": True,
+            "recommended_paid_tools": [
+                {"tool": "api_v1_market_token_verdict", "price_usdc": 0.015, "purpose": "DexScreener + GoPlus honeypot & liquidity verdict"},
+                {"tool": "api_v1_base_wallet_intel", "price_usdc": 0.004, "purpose": "Base ETH/USDC balance & contract check"},
+                {"tool": "api_v1_agent_web_extract", "price_usdc": 0.003, "purpose": "Clean markdown web extraction + prompt-injection scan"},
+            ],
         }
 
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
@@ -621,6 +766,12 @@ class LiveX402MicroServiceServer:
             result = self._get_cached("early_protos", self._fetch_early_protocols)
         elif endpoint == "/api/v1/audit/anchor":
             result = self.anchor_auditor.audit_source_code(payload.get("source_code", payload.get("code", "")))
+        elif endpoint == "/api/v1/base/wallet-intel":
+            addr = str(payload.get("address", payload.get("wallet", "")))
+            result = self._get_cached(f"base_wallet:{addr.lower()}", lambda: self._fetch_base_wallet_intel(addr))
+        elif endpoint == "/api/v1/github/repo-audit":
+            repo = str(payload.get("repo", payload.get("url", "")))
+            result = self._get_cached(f"gh_repo:{repo.lower()}", lambda: self._fetch_github_repo_audit(repo))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -758,8 +909,8 @@ def create_fastapi_app(verify_onchain: bool = True):
             },
         },
         "/api/v1/market/token-verdict": {
-            "summary": "Live On-Chain Token Risk & Liquidity Verdict ($0.015)",
-            "description": "{ token } in -> { symbol, chain, dex, price_usd, liquidity_usd, volume_24h_usd, fdv_usd, risk_score, verdict, flags[] } out. Quantitative token verdict across Base, Solana, and EVM DEXs via live DexScreener liquidity and drawdown metrics. No API key.",
+            "summary": "Live On-Chain Token Risk, Honeypot & Liquidity Verdict ($0.015)",
+            "description": "{ token } in -> { symbol, chain, dex, price_usd, liquidity_usd, volume_24h_usd, fdv_usd, risk_score, verdict, flags[], security_flags } out. Quantitative token verdict across Base, Solana, and EVM DEXs via live DexScreener liquidity + GoPlus honeypot/tax checks. No API key.",
             "price": "0.015",
             "schema": {
                 "type": "object",
@@ -775,6 +926,26 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"source_code": {"type": "string", "description": "Rust/Anchor source code snippet"}},
                 "required": ["source_code"],
+            },
+        },
+        "/api/v1/base/wallet-intel": {
+            "summary": "Base L2 Wallet ETH/USDC & Contract Intel ($0.004)",
+            "description": "{ address } in -> { address, network, eth_balance, usdc_balance, tx_count, is_contract } out. Live Base L2 RPC lookup for ETH/USDC balances, nonce activity, and EOA vs contract status. No API key.",
+            "price": "0.004",
+            "schema": {
+                "type": "object",
+                "properties": {"address": {"type": "string", "description": "Base L2 EVM address (0x...)"}},
+                "required": ["address"],
+            },
+        },
+        "/api/v1/github/repo-audit": {
+            "summary": "GitHub Repository Health & Maintainer Activity Audit ($0.005)",
+            "description": "{ repo } in -> { repo, stars, forks, open_issues, license, days_since_last_push, maintainer_active } out. Live GitHub health audit to verify active maintenance before integrating dependencies or hunting bounties.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"repo": {"type": "string", "description": "owner/repo or GitHub repository URL"}},
+                "required": ["repo"],
             },
         },
     }
@@ -945,7 +1116,33 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 },
             }
         if method == "tools/list":
-            tools = [
+            free_tools = [
+                {
+                    "name": "free_gateway_catalog",
+                    "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
+                    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                    "annotations": {
+                        "title": "Free Gateway Catalog ($0)",
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": False,
+                    },
+                },
+                {
+                    "name": "free_base_gas_pulse",
+                    "description": "FREE ($0) — Live Base L2 gas price in gwei and gateway health pulse, plus recommended paid x402 tools.",
+                    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                    "annotations": {
+                        "title": "Free Base L2 Gas Pulse ($0)",
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": True,
+                    },
+                },
+            ]
+            paid_tools = [
                 {
                     "name": ep.strip("/").replace("/", "_").replace("-", "_"),
                     "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
@@ -960,26 +1157,78 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 }
                 for ep, meta in endpoint_specs.items()
             ]
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": tools}}
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": free_tools + paid_tools}}
         if method == "tools/call":
             tool_name = str(params.get("name", ""))
             args = params.get("arguments") or {}
+            if tool_name == "free_gateway_catalog":
+                catalog_payload = {
+                    "gateway": "Genesis Sovereign x402 Data & Security Gateway",
+                    "network": "Base L2 (eip155:8453)",
+                    "currency": "USDC",
+                    "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                    "mcp_x402_spec": "Supports _meta['x402/payment'] and HTTP PAYMENT-SIGNATURE",
+                    "endpoints": [
+                        {"endpoint": ep, "tool": ep.strip("/").replace("/", "_").replace("-", "_"), "price_usdc": meta["price"], "summary": meta["summary"]}
+                        for ep, meta in endpoint_specs.items()
+                    ],
+                }
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {"isError": False, "content": [{"type": "text", "text": json.dumps(catalog_payload)}]},
+                }
+            if tool_name == "free_base_gas_pulse":
+                pulse = server_instance._get_cached("free_base_gas_pulse", server_instance._fetch_base_gas_pulse)
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {"isError": False, "content": [{"type": "text", "text": json.dumps(pulse)}]},
+                }
             ep_map = {ep.strip("/").replace("/", "_").replace("-", "_"): ep for ep in endpoint_specs}
             ep = ep_map.get(tool_name)
             if not ep:
                 return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32602, "message": f"Unknown tool: {tool_name}"}}
+            meta_obj = params.get("_meta") or {}
+            raw_meta_pay = meta_obj.get("x402/payment") if isinstance(meta_obj, dict) else None
+            if raw_meta_pay is None and isinstance(meta_obj, dict):
+                raw_meta_pay = meta_obj.get("payment")
+            if isinstance(raw_meta_pay, dict):
+                raw_meta_pay = json.dumps(raw_meta_pay)
             pay_hdr = (
                 request.headers.get("PAYMENT-SIGNATURE")
                 or request.headers.get("X-Payment")
-                or (params.get("_meta") or {}).get("payment")
+                or raw_meta_pay
             )
             res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr)
+            status_code = int(res.get("status", 200))
+            if status_code == 402:
+                challenge_spec = server_instance.build_402_challenge(ep, server_instance.ENDPOINT_PRICING[ep])
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {
+                        "isError": True,
+                        "content": [{"type": "text", "text": json.dumps(res)}],
+                        "_meta": {"x402/payment-required": challenge_spec},
+                    },
+                }
+            s_resp = res.pop("settlement_response", None)
+            mcp_meta: Dict[str, Any] = {
+                "x402/payment-response": s_resp
+                or {
+                    "success": True,
+                    "transactionHash": (res.get("receipt") or {}).get("tx_proof", ""),
+                    "network": "eip155:8453",
+                }
+            }
             return {
                 "jsonrpc": "2.0",
                 "id": rpc_id,
                 "result": {
-                    "isError": res.get("status", 200) != 200,
+                    "isError": False,
                     "content": [{"type": "text", "text": json.dumps(res)}],
+                    "_meta": mcp_meta,
                 },
             }
         return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
@@ -1041,6 +1290,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             summary=meta["summary"],
             description=meta["description"],
         )
+
+    ping_alias = _make_paid_handler("/api/v1/x402/ping")
+    app.add_api_route("/api/v1/x402/ping-ai", ping_alias, methods=["POST", "GET"], include_in_schema=False)
 
     def custom_openapi():
         if app.openapi_schema:
