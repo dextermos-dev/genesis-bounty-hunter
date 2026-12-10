@@ -490,6 +490,13 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertGreaterEqual(st_data["mcp_hits"], 4)
         self.assertGreaterEqual(st_data["x402_challenges_issued"], 1)
 
+        rob_resp = client.get("/robots.txt")
+        self.assertEqual(rob_resp.status_code, 200)
+        self.assertIn("Sitemap:", rob_resp.text)
+        sm_resp = client.get("/sitemap.xml")
+        self.assertEqual(sm_resp.status_code, 200)
+        self.assertIn("llms.txt", sm_resp.text)
+
 
 if __name__ == "__main__":
     unittest.main()

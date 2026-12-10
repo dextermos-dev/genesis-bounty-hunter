@@ -1528,6 +1528,34 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "recent_user_agents": traffic_stats["recent_user_agents"],
         }
 
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots_txt():
+        content = (
+            "User-agent: *\n"
+            "Allow: /\n\n"
+            "Sitemap: https://genesis-x402-gateway.onrender.com/sitemap.xml\n"
+            "# AI Agent Discovery: https://genesis-x402-gateway.onrender.com/llms.txt\n"
+        )
+        return Response(content=content, media_type="text/plain; charset=utf-8")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def sitemap_xml():
+        urls = [
+            "https://genesis-x402-gateway.onrender.com/",
+            "https://genesis-x402-gateway.onrender.com/llms.txt",
+            "https://genesis-x402-gateway.onrender.com/openapi.json",
+            "https://genesis-x402-gateway.onrender.com/.well-known/x402.json",
+            "https://genesis-x402-gateway.onrender.com/.well-known/agent.json",
+            "https://genesis-x402-gateway.onrender.com/.well-known/mcp/server-card.json",
+        ]
+        url_tags = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"{url_tags}</urlset>"
+        )
+        return Response(content=xml, media_type="application/xml; charset=utf-8")
+
     return app
 
 
