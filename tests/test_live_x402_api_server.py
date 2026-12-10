@@ -153,6 +153,13 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         html_root = client.get("/", headers={"Accept": "text/html"})
         self.assertEqual(html_root.status_code, 200)
         self.assertIn("Genesis Sovereign x402", html_root.text)
+        self.assertIn("Live Playground", html_root.text)
+        self.assertIn("runTrial(", html_root.text)
+
+        unpaid_ping = client.post("/api/v1/x402/ping", json={"ping": "hi"})
+        self.assertEqual(unpaid_ping.status_code, 402)
+        self.assertTrue(unpaid_ping.json()["free_trial"]["available"])
+        self.assertEqual(unpaid_ping.json()["free_trial"]["http"], "/api/v1/x402/ping?trial=1")
 
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
