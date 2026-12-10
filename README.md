@@ -29,7 +29,10 @@ The repository houses production-grade smart contracts, MEV mitigation systems, 
 No account, no API key — AI agents and scripts pay per request in **USDC on Base (`eip155:8453`)** via `PAYMENT-SIGNATURE` (EIP-3009) or direct Base `tx_hash`.
 
 - **Live Endpoint:** `https://genesis-x402-gateway.onrender.com`
-- **Glama MCP Listing:** [Genesis Sovereign x402 Gateway on Glama](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway) (browse all 17 tools, check quality score `3.6/5 A`, and test live via [MCP Inspector](https://glama.ai/mcp/inspector))
+- **Glama MCP Server:** [dextermos-dev/genesis-bounty-hunter on Glama](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter) (browse tools, check quality score, and test via [MCP Inspector](https://glama.ai/mcp/inspector))
+- **Glama Remote Connector:** [Genesis Sovereign x402 Gateway Connector](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway)
+
+[![dextermos-dev/genesis-bounty-hunter MCP server](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter/badges/score.svg)](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter)
 - **x402scan Catalog (32 resources):** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
 - **npm Package:** [`genesis-x402-mcp`](https://www.npmjs.com/package/genesis-x402-mcp) (`v3.0.2`)
 - **Official MCP Registry:** `io.github.dextermos-dev/genesis-x402-gateway`
