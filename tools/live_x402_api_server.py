@@ -804,6 +804,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 <p>Real-time crypto market intelligence, DexScreener token risk verdicts, prompt-injection defense, and RAG web extraction for AI agents. No account, no API key.</p>
 <p>
   <a href="https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c">x402scan Catalog</a> &middot;
+  <a href="https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway">Glama MCP Connector</a> &middot;
   <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com">Merchant Checkout</a> &middot;
   <a href="/openapi.json">OpenAPI 3.1</a> &middot;
   <a href="/llms.txt">llms.txt</a> &middot;
