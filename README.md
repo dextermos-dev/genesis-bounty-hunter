@@ -73,6 +73,19 @@ curl -s -X POST "https://genesis-x402-gateway.onrender.com/api/v1/x402/ping?tria
 npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402
 ```
 
+### Self-Hosted Local MCP Server (Source Code in This Repository)
+This repository contains the complete open-source implementation of both the MCP server and the stdio bridge:
+- **Python Streamable HTTP MCP Server:** [`tools/live_x402_api_server.py`](tools/live_x402_api_server.py)
+  ```bash
+  pip install -r requirements.txt
+  python3 tools/live_x402_api_server.py 8402
+  # Exposes local MCP at http://localhost:8402/mcp
+  ```
+- **Node.js Stdio MCP Package:** [`packages/genesis-x402-mcp/bin/genesis-x402-mcp.js`](packages/genesis-x402-mcp/bin/genesis-x402-mcp.js)
+  ```bash
+  node packages/genesis-x402-mcp/bin/genesis-x402-mcp.js
+  ```
+
 ### Claude Desktop / Cursor MCP Config (`npx`)
 ```json
 {
