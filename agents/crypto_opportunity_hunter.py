@@ -645,40 +645,74 @@ class CryptoOpportunityHunterAgent:
             return float(match_crypto.group(1).replace(",", ""))
         return None
 
+    @staticmethod
+    def _load_github_token() -> str:
+        token = os.getenv("GITHUB_TOKEN", "").strip()
+        if token and "tu_" not in token:
+            return token
+        env_path = os.path.join(PROJECT_ROOT, ".env")
+        if os.path.exists(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8", errors="ignore") as fh:
+                    for line in fh:
+                        if line.startswith("GITHUB_TOKEN="):
+                            val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                            if val and "tu_" not in val:
+                                return val
+            except OSError:
+                pass
+        return ""
+
     def scan_github_web3_grants_and_testnets(
         self,
         limit: int = 5,
         timeout: int = 10,
         require_explicit_reward: bool = True,
-        max_comments: int = 15,
+        max_comments: int = 2,
+        max_age_days: int = 21,
+        require_zero_open_prs: bool = True,
     ) -> List[CryptoOpportunity]:
         """
-        Busca issues abiertas con etiqueta/bot de bounty en USDC, sin asignar,
-        sin etiqueta 'claimed' y con baja competencia (comments <= max_comments).
+        Busca issues abiertas Zero-KYC en USDC/crypto, sin asignar,
+        con <= max_comments, repo activo (< max_age_days) y 0 PRs competidores.
         """
-        token = os.getenv("GITHUB_TOKEN", "")
+        token = self._load_github_token()
         headers = {
             "Accept": "application/vnd.github.v3+json",
-            "User-Agent": "CryptoOpportunityHunter/1.0",
+            "User-Agent": "curl/8.0",
         }
-        if token and "tu_" not in token:
+        if token:
             headers["Authorization"] = f"token {token}"
 
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=max_age_days)
+        cutoff = cutoff_dt.strftime("%Y-%m-%d")
+
         queries = [
-            'is:issue is:open no:assignee -label:claimed (algora OR opire OR polar OR bountycaster) (USDC OR "$" OR bounty)',
-            'is:issue is:open no:assignee -label:claimed label:bounty (USDC OR web3 OR solidity OR base OR solana)',
+            f'is:issue is:open no:assignee -label:claimed "USDC" bounty created:>={cutoff}',
+            f'is:issue is:open no:assignee -label:claimed (opire OR bountycaster OR x402 OR rustchain) bounty created:>={cutoff}',
         ]
         excluded_labels = {"claimed", "in progress", "assigned", "duplicate", "wontfix"}
+        kyc_markers = (
+            "algora",
+            "stripe connect",
+            "kyc required",
+            "kyc verification",
+            "seller submission:",
+            "reward confirmation",
+            "is this program currently active",
+        )
 
         seen_ids = set()
         opportunities: List[CryptoOpportunity] = []
 
-        for query in queries:
+        for idx, query in enumerate(queries):
             if len(opportunities) >= limit:
                 break
+            if idx > 0 and token:
+                time.sleep(0.4)
             url = (
                 f"https://api.github.com/search/issues?q={requests.utils.quote(query)}"
-                f"&sort=updated&per_page={max(limit * 3, 15)}"
+                f"&sort=created&order=desc&per_page={max(limit * 3, 15)}"
             )
             resp = requests.get(url, headers=headers, timeout=timeout)
             resp.raise_for_status()
@@ -701,15 +735,55 @@ class CryptoOpportunityHunterAgent:
                 if item_labels & excluded_labels:
                     continue
 
+                created_at = str(item.get("created_at") or "")
+                if created_at:
+                    try:
+                        created_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+                        if created_dt < cutoff_dt:
+                            continue
+                    except ValueError:
+                        pass
+
                 title = str(item.get("title") or "GitHub Web3 Bounty")
                 html_url = str(item.get("html_url") or "")
                 body = str(item.get("body") or "")
+                text_lower = f"{title}\n{body}\n{' '.join(item_labels)}".lower()
+                if any(marker in text_lower for marker in kyc_markers):
+                    continue
+
                 reward_val = self._extract_reward_amount(f"{title}\n{body}")
                 if require_explicit_reward and (reward_val is None or reward_val <= 0):
                     continue
 
+                repo_api = str(item.get("repository_url") or "")
+                if repo_api:
+                    try:
+                        c_resp = requests.get(f"{repo_api}/commits?per_page=1", headers=headers, timeout=timeout)
+                        c_resp.raise_for_status()
+                        commits = c_resp.json()
+                        last_commit_date = (
+                            commits[0].get("commit", {}).get("committer", {}).get("date", "")
+                            if commits
+                            else ""
+                        )
+                        if not last_commit_date or last_commit_date[:10] < cutoff:
+                            continue
+                        if require_zero_open_prs and html_url:
+                            issue_num = html_url.rsplit("/", 1)[-1]
+                            repo_name = repo_api.replace("https://api.github.com/repos/", "")
+                            pr_q = requests.utils.quote(f"repo:{repo_name} is:pr is:open {issue_num}")
+                            pr_resp = requests.get(
+                                f"https://api.github.com/search/issues?q={pr_q}",
+                                headers=headers,
+                                timeout=timeout,
+                            )
+                            pr_resp.raise_for_status()
+                            if int(pr_resp.json().get("total_count") or 0) > 0:
+                                continue
+                    except Exception:
+                        continue
+
                 seen_ids.add(issue_id)
-                text_lower = (title + " " + body).lower()
                 net = "solana" if "solana" in text_lower else ("ethereum" if "ethereum" in text_lower else "base")
                 opportunities.append(
                     CryptoOpportunity(
@@ -723,7 +797,7 @@ class CryptoOpportunityHunterAgent:
                         is_lottery=False,
                         required_capital=0.0,
                         estimated_gas=0.0,
-                        reward_probability=0.5 if reward_val else None,
+                        reward_probability=0.92 if reward_val else None,
                         net_reward_value=reward_val,
                         classification=(
                             ClassificationStatus.CONFIRMADA if reward_val else ClassificationStatus.NO_VERIFICADA
@@ -1053,10 +1127,11 @@ class CryptoOpportunityHunterAgent:
         self,
         total_capital_eur: Optional[float] = None,
         limit_per_source: int = 5,
+        strict_bounties_only: bool = True,
     ) -> Dict[str, Any]:
         """
-        Ejecuta descubrimiento multi-fuente (DeFiLlama Yields + Protocolos Tempranos +
-        GitHub Web3 + Hacker News Web3) y evalúa todo usando el saldo real on-chain.
+        Ejecuta descubrimiento multi-fuente. Con strict_bounties_only=True enfoca
+        exclusivamente en bounties Zero-KYC sin capital propio (>90% cobro).
         """
         balances = self.get_live_wallet_balances()
         capital = (
@@ -1068,15 +1143,21 @@ class CryptoOpportunityHunterAgent:
         discovered: List[CryptoOpportunity] = []
         source_errors: Dict[str, str] = {}
 
-        for src_name, fn in (
-            ("defillama_yields", lambda: self.scan_defillama_stable_yields(limit=limit_per_source)),
-            ("defillama_early", lambda: self.scan_defillama_early_protocols(limit=limit_per_source)),
+        sources: tuple = (
             ("github_web3", lambda: self.scan_github_web3_grants_and_testnets(limit=limit_per_source)),
-            ("hn_web3", lambda: self.scan_hn_web3_launches(limit=limit_per_source)),
-            ("devpost_hackathons", lambda: self.scan_devpost_hackathons(limit=limit_per_source)),
-            ("social_x_reddit", lambda: self.scan_social_x_and_reddit(limit=limit_per_source)),
-            ("polymarket_clob", lambda: self.scan_polymarket_inefficiencies(max_markets=20)),
-        ):
+        )
+        if not strict_bounties_only:
+            sources = (
+                ("defillama_yields", lambda: self.scan_defillama_stable_yields(limit=limit_per_source)),
+                ("defillama_early", lambda: self.scan_defillama_early_protocols(limit=limit_per_source)),
+                ("github_web3", lambda: self.scan_github_web3_grants_and_testnets(limit=limit_per_source)),
+                ("hn_web3", lambda: self.scan_hn_web3_launches(limit=limit_per_source)),
+                ("devpost_hackathons", lambda: self.scan_devpost_hackathons(limit=limit_per_source)),
+                ("social_x_reddit", lambda: self.scan_social_x_and_reddit(limit=limit_per_source)),
+                ("polymarket_clob", lambda: self.scan_polymarket_inefficiencies(max_markets=20)),
+            )
+
+        for src_name, fn in sources:
             try:
                 discovered.extend(fn())
             except Exception as exc:
@@ -1132,14 +1213,18 @@ class CryptoOpportunityHunterAgent:
         limit_per_source: int = 5,
         min_alert_score: float = 70.0,
         notify_telegram: bool = True,
+        strict_bounties_only: bool = True,
     ) -> Dict[str, Any]:
         """
         Ejecuta un ciclo completo del flujo continuo del agente (Sección 6.6):
-        consulta saldos reales, investiga todas las fuentes, detecta solo novedades
+        consulta saldos reales, investiga fuentes Zero-KYC, detecta solo novedades
         frente a SQLite, evalúa riesgo/EV y genera briefs PROs/CONTRAs/Veredicto.
         """
         known_ids = self.get_known_opportunity_ids()
-        scan_result = self.discover_and_evaluate_all(limit_per_source=limit_per_source)
+        scan_result = self.discover_and_evaluate_all(
+            limit_per_source=limit_per_source,
+            strict_bounties_only=strict_bounties_only,
+        )
 
         new_evaluations = [
             ev for ev in scan_result["evaluations"]

@@ -655,6 +655,102 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
         self.assertEqual(len(social_opps), 1)
         self.assertEqual(social_opps[0].opportunity_id, "social-x-fresh-1")
 
+    def test_strict_zero_kyc_bounty_gates_and_repo_activity(self):
+        from datetime import datetime, timedelta, timezone
+
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        stale_iso = (datetime.now(timezone.utc) - timedelta(days=45)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        class FakeResp:
+            def __init__(self, data):
+                self._data = data
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return self._data
+
+        def fake_get(url, headers=None, timeout=10):
+            if "search/issues" in url and "repo%3A" not in url and "repo:" not in url:
+                return FakeResp({
+                    "items": [
+                        {
+                            "id": 1001,
+                            "title": "Algora Stripe bounty ($100)",
+                            "html_url": "https://github.com/org/algora-repo/issues/1",
+                            "repository_url": "https://api.github.com/repos/org/algora-repo",
+                            "body": "Paid via algora-bot ($100).",
+                            "assignee": None,
+                            "assignees": [],
+                            "comments": 0,
+                            "created_at": now_iso,
+                        },
+                        {
+                            "id": 1002,
+                            "title": "Stale repo USDC bounty ($200 USDC)",
+                            "html_url": "https://github.com/org/dead-repo/issues/2",
+                            "repository_url": "https://api.github.com/repos/org/dead-repo",
+                            "body": "Reward: 200 USDC.",
+                            "assignee": None,
+                            "assignees": [],
+                            "comments": 0,
+                            "created_at": now_iso,
+                        },
+                        {
+                            "id": 1003,
+                            "title": "Competed USDC bounty ($150 USDC)",
+                            "html_url": "https://github.com/org/busy-repo/issues/3",
+                            "repository_url": "https://api.github.com/repos/org/busy-repo",
+                            "body": "Reward: 150 USDC.",
+                            "assignee": None,
+                            "assignees": [],
+                            "comments": 1,
+                            "created_at": now_iso,
+                        },
+                        {
+                            "id": 1004,
+                            "title": "Clean live Base USDC bounty ($300 USDC)",
+                            "html_url": "https://github.com/org/live-repo/issues/4",
+                            "repository_url": "https://api.github.com/repos/org/live-repo",
+                            "body": "Direct on-chain payout: 300 USDC on Base.",
+                            "assignee": None,
+                            "assignees": [],
+                            "comments": 0,
+                            "created_at": now_iso,
+                        },
+                    ]
+                })
+            if "/repos/org/dead-repo/commits" in url:
+                return FakeResp([{"commit": {"committer": {"date": stale_iso}}}])
+            if "/commits" in url:
+                return FakeResp([{"commit": {"committer": {"date": now_iso}}}])
+            if "busy-repo" in url:
+                return FakeResp({"total_count": 1})
+            if "live-repo" in url:
+                return FakeResp({"total_count": 0})
+            return FakeResp({"total_count": 0})
+
+        with patch("agents.crypto_opportunity_hunter.requests.get", side_effect=fake_get):
+            opps = self.agent.scan_github_web3_grants_and_testnets(limit=5)
+
+        self.assertEqual(len(opps), 1)
+        self.assertEqual(opps[0].opportunity_id, "gh-web3-1004")
+        self.assertEqual(opps[0].reward_probability, 0.92)
+        self.assertEqual(opps[0].net_reward_value, 300.0)
+
+        with patch.object(self.agent, "get_live_wallet_balances", return_value={"total_usdc_liquid": 49.0}), patch.object(
+            self.agent, "scan_github_web3_grants_and_testnets", return_value=[]
+        ) as gh_mock, patch.object(
+            self.agent, "scan_defillama_stable_yields"
+        ) as defi_mock, patch.object(
+            self.agent, "scan_polymarket_inefficiencies"
+        ) as poly_mock:
+            self.agent.discover_and_evaluate_all(strict_bounties_only=True)
+            gh_mock.assert_called_once()
+            defi_mock.assert_not_called()
+            poly_mock.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
