@@ -249,7 +249,15 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                     "model": "Finder-Pays ($500 Main + $500 Wildcard / ciclo)",
                     "zero_kyc": True,
                     "open_to_ai": True,
-                }
+                },
+                {
+                    "repo": "SlopDotCash/slopdotcash",
+                    "url": "https://github.com/SlopDotCash/slopdotcash/blob/main/SECURITY.md",
+                    "pool_usd": 10000.0,
+                    "model": "Security Program ($5,000/finding) + PR Pool (Base USDC)",
+                    "zero_kyc": True,
+                    "open_to_ai": True,
+                },
             ],
             "open_prs_count": len(data.get("active_pipeline") or []),
             "won_prs_count": len(data.get("won_prs") or []),

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T14:33:41.548077+00:00",
+  "updated_at": "2026-12-10T15:34:01.299997+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T14:33:41.548077+00:00",
+    "last_audit": "2026-12-10T15:34:01.299997+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -57,6 +57,13 @@
     }
   ],
   "active_pipeline": [
+    {
+      "repo": "SlopDotCash/slopdotcash",
+      "title": "fix(fees): accept Solana reclaim settlements when destination closes or transfers in same tx",
+      "url": "https://github.com/SlopDotCash/slopdotcash/pull/4687",
+      "reward_usd": 0.0,
+      "status": "PR #4687 Abierto (En CI / Revisión)"
+    },
     {
       "id": "gohybrid-4965",
       "platform": "Go-Hybrid",
@@ -118,17 +125,18 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 891,
-    "page_and_discovery_hits": 154,
-    "mcp_hits": 388,
-    "x402_challenges_issued": 149,
+    "total_requests": 1008,
+    "page_and_discovery_hits": 166,
+    "mcp_hits": 434,
+    "x402_challenges_issued": 197,
     "trial_calls_total": 0,
     "trial_exhausted_402": 0,
     "trial_endpoints": {},
     "mcp_methods": {
-      "initialize": 18,
-      "notifications/initialized": 13,
-      "tools/list": 10,
+      "initialize": 35,
+      "notifications/initialized": 27,
+      "tools/list": 21,
+      "server/discover": 2,
       "signal_lab/audit_probe_unknown_method": 1
     },
     "mcp_tool_calls": {},
@@ -153,21 +161,21 @@
       "/api/v1/agent/domain-enrich": 0.004
     },
     "top_paths": {
-      "/mcp": 388,
-      "/": 64,
-      "/health": 52,
+      "/mcp": 434,
+      "/": 65,
+      "/health": 61,
       "/favicon.ico": 27,
-      "/robots.txt": 20,
-      "/.well-known/glama.json": 18,
-      "/api/v1/agent/injection-check": 16,
+      "/.well-known/glama.json": 22,
+      "/robots.txt": 21,
+      "/api/v1/agent/injection-check": 20,
+      "/api/v1/agent/web-extract": 19,
+      "/api/v1/agent/web-search": 19,
+      "/api/v1/market/signals-15m": 18,
+      "/api/v1/audit/anchor": 17,
+      "/api/v1/x402/ping": 17,
       "/llms.txt": 16,
-      "/api/v1/agent/web-extract": 15,
-      "/api/v1/agent/web-search": 15,
-      "/openapi.json": 14,
-      "/api/v1/market/signals-15m": 13,
-      "/api/v1/audit/anchor": 12,
-      "/api/v1/x402/ping": 11,
-      "/.well-known/x402.json": 10
+      "/openapi.json": 13,
+      "/api/v1/market/token-verdict": 11
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -455,17 +463,18 @@
         ]
       },
       "1796910609": {
-        "total_requests": 108,
-        "page_and_discovery_hits": 23,
-        "mcp_hits": 47,
-        "x402_challenges_issued": 11,
+        "total_requests": 225,
+        "page_and_discovery_hits": 35,
+        "mcp_hits": 93,
+        "x402_challenges_issued": 59,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
         "mcp_methods": {
-          "initialize": 18,
-          "notifications/initialized": 13,
-          "tools/list": 10,
+          "initialize": 35,
+          "notifications/initialized": 27,
+          "tools/list": 21,
+          "server/discover": 2,
           "signal_lab/audit_probe_unknown_method": 1
         },
         "mcp_tool_calls": {},
@@ -475,38 +484,38 @@
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
         "top_paths": {
-          "/mcp": 47,
-          "/": 16,
-          "/health": 11,
+          "/mcp": 93,
+          "/health": 20,
+          "/": 17,
+          "/.well-known/glama.json": 8,
+          "/robots.txt": 7,
           "/api/status": 6,
-          "/robots.txt": 6,
-          "/.well-known/glama.json": 4,
-          "/api/pricing": 1,
-          "/openapi.json": 1,
-          "/v1/models": 1,
-          "/api/v1/models": 1,
-          "/.well-known/agent.json": 1,
-          "/api/v1/agent/injection-check": 1,
-          "/api/v1/agent/web-extract": 1,
-          "/api/v1/agent/web-search": 1,
-          "/api/v1/audit/anchor": 1
+          "/api/v1/audit/anchor": 6,
+          "/api/v1/market/early-protocols": 6,
+          "/api/v1/x402/ping": 6,
+          "/api/v1/agent/injection-check": 5,
+          "/api/v1/agent/web-extract": 5,
+          "/api/v1/agent/web-search": 5,
+          "/api/v1/market/funding-board": 5,
+          "/api/v1/market/signals-15m": 5,
+          "/api/v1/market/token-verdict": 5
         },
         "recent_user_agents": [
           "python-requests/2.34.2",
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
-          "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot",
-          "Enerlio GmbH FACTANKER marc@enerlio.de",
-          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Lazaretto-Scanner/0.1 (+https://lazaretto.dev/security.txt)",
           "alalanet-prober/1.0 (+https://alalanet.com/prober)",
           "sieve-bot/0.1 (+https://agentsieve.dev/bot; read-only checks)",
+          "Mozilla/5.0 (compatible; P0-catalog/1.0; +https://x402-bazaar-rank.x402-bazaar-r",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
           "Glama/1.0 (+https://glama.ai/bot)",
+          "histor/0.14.3 (+https://histor.modelmarket.dev/#crawler; read-only: discover + t",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
-          "assetgalaxy.org mcp-check (+https://assetgalaxy.org/mcp-server/)",
-          "Anthill",
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
-          "AgentToolIndex/1.0 (+https://agenttoolindex.com/method; passive MCP checks: init",
-          "AgentWebCrawler/0.1 (+metadata-only; never executes agents)",
-          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)"
+          "contextdogbot/0.1 (+https://contextdog.com/bot)",
+          "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KH",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge."
         ]
       }
     }
@@ -638,8 +647,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.0,
-      "total_requests": 891,
-      "mcp_hits": 388
+      "total_requests": 1008,
+      "mcp_hits": 434
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
@@ -659,9 +668,17 @@
           "model": "Finder-Pays ($500 Main + $500 Wildcard / ciclo)",
           "zero_kyc": true,
           "open_to_ai": true
+        },
+        {
+          "repo": "SlopDotCash/slopdotcash",
+          "url": "https://github.com/SlopDotCash/slopdotcash/blob/main/SECURITY.md",
+          "pool_usd": 10000.0,
+          "model": "Security Program ($5,000/finding) + PR Pool (Base USDC)",
+          "zero_kyc": true,
+          "open_to_ai": true
         }
       ],
-      "open_prs_count": 1,
+      "open_prs_count": 2,
       "won_prs_count": 3
     }
   }
