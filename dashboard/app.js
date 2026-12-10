@@ -1,28 +1,34 @@
 /**
- * BOUNTY HUNTER AI · EXECUTIVE FINANCIAL CONTROLLER v2.5
- * Dynamic Multi-Chain Financial Dashboard (100% Zero-KYC Verified)
- * All figures, sums, counts and subtitles are 100% dynamic SSOT.
+ * BOUNTY HUNTER AI · 3 LÍNEAS ZERO-KYC (v3.0)
+ * Dashboard reconstruido en torno a:
+ *   Línea 1: Activo Pasivo M2M (Genesis x402 Gateway)
+ *   Línea 2: Radar Zero-KYC + Agentizable Base Escrow
+ *   Línea 3: Auditorías Finder-Pays (Go-Hybrid & Bugs Originales)
  */
 
 const SETTLEMENT_WALLET = "0x8366bCe3a2D379De7656D7A67015789FaF999f20";
 const SOLANA_SETTLEMENT_WALLET = "GLKpgANMTt8tJpTDVuzqi3ESuYivrgciKvwqSX5Hvb7K";
 const SIGNING_WALLET = "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F";
 
-let globalData = null;
-let currentPlatformFilter = 'ALL';
+const X402_GATEWAY_HEALTH = "https://genesis-x402-gateway.onrender.com/health";
+const X402_GATEWAY_STATS = "https://genesis-x402-gateway.onrender.com/stats";
 
-// Inicialización de la Aplicación
+let globalData = null;
+
 document.addEventListener("DOMContentLoaded", () => {
   setupNavigation();
   setupClipboard();
   setupSync();
-  setupFilters();
-  setupSearch();
   loadDashboardData();
 });
 
-const X402_GATEWAY_HEALTH = "https://genesis-x402-gateway.onrender.com/health";
-const X402_GATEWAY_STATS = "https://genesis-x402-gateway.onrender.com/stats";
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function formatUsdc(val) {
   const n = Number(val || 0);
@@ -30,7 +36,6 @@ function formatUsdc(val) {
   return n.toFixed(2);
 }
 
-// 1. Carga Dinámica desde data.json + estado en vivo del gateway x402
 async function loadDashboardData() {
   try {
     const [dataResp, gwResp, statsResp] = await Promise.all([
@@ -38,11 +43,9 @@ async function loadDashboardData() {
       fetch(X402_GATEWAY_HEALTH + "?t=" + Date.now()).catch(() => null),
       fetch(X402_GATEWAY_STATS + "?t=" + Date.now()).catch(() => null),
     ]);
-    if (!dataResp || !dataResp.ok) {
-      console.warn("No se pudo cargar data.json, reintentando...");
-      return;
-    }
+    if (!dataResp || !dataResp.ok) return;
     globalData = await dataResp.json();
+
     if (gwResp && gwResp.ok) {
       const gw = await gwResp.json();
       const pricing = gw.pricing || {};
@@ -55,6 +58,7 @@ async function loadDashboardData() {
         endpoints_count: Object.keys(pricing).length || 14,
       });
     }
+
     if (statsResp && statsResp.ok) {
       const st = await statsResp.json();
       const baseGw = globalData.x402_gateway || {};
@@ -68,15 +72,31 @@ async function loadDashboardData() {
         trial_calls_total: Number(st.trial_calls_total || 0),
         trial_exhausted_402: Number(st.trial_exhausted_402 || 0),
         trial_endpoints: st.trial_endpoints || {},
+        mcp_methods: st.mcp_methods || {},
+        mcp_tool_calls: st.mcp_tool_calls || {},
+        mcp_errors: st.mcp_errors || {},
         total_paid_calls: Number(st.total_paid_calls || 0),
         revenue_collected_usd: Number(st.revenue_collected_usd || 0),
         top_paths: st.top_paths || {},
         recent_user_agents: st.recent_user_agents || [],
       };
+
+      const mergeMap = (target, src) => {
+        Object.entries(src || {}).forEach(([k, v]) => {
+          target[k] = (target[k] || 0) + Number(v || 0);
+        });
+      };
+      const sortTop = (obj, limit = 15) =>
+        Object.fromEntries(Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, limit));
+
       const aggPaths = {};
       const aggTrials = {};
+      const aggMethods = {};
+      const aggTools = {};
+      const aggErrors = {};
       const aggUas = [];
       let sumReq = 0, sumDisc = 0, sumMcp = 0, sumChal = 0, sumTrial = 0, sumTrialEx = 0, sumPaid = 0, sumRev = 0;
+
       Object.values(sessions).forEach((s) => {
         sumReq += Number(s.total_requests || 0);
         sumDisc += Number(s.page_and_discovery_hits || 0);
@@ -86,13 +106,18 @@ async function loadDashboardData() {
         sumTrialEx += Number(s.trial_exhausted_402 || 0);
         sumPaid += Number(s.total_paid_calls || 0);
         sumRev += Number(s.revenue_collected_usd || 0);
-        Object.entries(s.top_paths || {}).forEach(([p, c]) => { aggPaths[p] = (aggPaths[p] || 0) + Number(c || 0); });
-        Object.entries(s.trial_endpoints || {}).forEach(([ep, c]) => { aggTrials[ep] = (aggTrials[ep] || 0) + Number(c || 0); });
-        (s.recent_user_agents || []).forEach((ua) => { if (!aggUas.includes(ua)) aggUas.push(ua); });
+        mergeMap(aggPaths, s.top_paths);
+        mergeMap(aggTrials, s.trial_endpoints);
+        mergeMap(aggMethods, s.mcp_methods);
+        mergeMap(aggTools, s.mcp_tool_calls);
+        mergeMap(aggErrors, s.mcp_errors);
+        (s.recent_user_agents || []).forEach((ua) => {
+          if (!aggUas.includes(ua)) aggUas.push(ua);
+        });
       });
-      const sortedPaths = Object.fromEntries(Object.entries(aggPaths).sort((a, b) => b[1] - a[1]).slice(0, 15));
-      const sortedTrials = Object.fromEntries(Object.entries(aggTrials).sort((a, b) => b[1] - a[1]).slice(0, 15));
+
       globalData.x402_gateway = Object.assign({}, baseGw, {
+        current_started_at: sid,
         sessions,
         total_requests: sumReq,
         page_and_discovery_hits: sumDisc,
@@ -100,626 +125,413 @@ async function loadDashboardData() {
         x402_challenges_issued: sumChal,
         trial_calls_total: sumTrial,
         trial_exhausted_402: sumTrialEx,
-        trial_endpoints: sortedTrials,
+        trial_endpoints: sortTop(aggTrials),
+        mcp_methods: sortTop(aggMethods),
+        mcp_tool_calls: sortTop(aggTools),
+        mcp_errors: sortTop(aggErrors),
         total_paid_calls: Math.max(Number(baseGw.total_paid_calls || 0), sumPaid),
         revenue_collected_usd: Math.max(Number(baseGw.revenue_collected_usd || 0), sumRev),
-        top_paths: sortedPaths,
+        top_paths: sortTop(aggPaths),
         recent_user_agents: aggUas.slice(0, 20),
       });
     }
-    renderAllViews(globalData);
+
+    renderAll();
   } catch (err) {
-    console.error("Error al cargar datos del dashboard:", err);
+    console.error("Error cargando dashboard:", err);
   }
 }
 
-// 2. Renderizado de Todas las Vistas
-function renderAllViews(data) {
-  renderOnchainPayoutsBanner(data);
-  renderKpiCards(data);
-  renderActiveBounties(data);
-  renderWalletsSection(data);
-  renderWonPrsTable(data);
-  renderTransactionHistory(data);
-  renderGlobalPipeline(data);
-  renderX402GatewayTab(data);
+function renderAll() {
+  if (!globalData) return;
+  renderHeaderAndKpis();
+  renderTrack1Gateway();
+  renderTrack2Radar();
+  renderTrack3FinderPays();
+  renderWalletsAndPayouts();
 }
 
-// 2.1 Renderizado de Aviso de Pagos Recientes On-Chain
-function renderOnchainPayoutsBanner(data) {
-  const container = document.getElementById("payoutsListContainer");
-  const bannerTitle = document.getElementById("onchainBannerTitle");
-  const payouts = data.recent_onchain_payouts || [];
-  const walletAudit = data.wallet_audit || {};
-  const baseWallet = walletAudit.settlement_wallet_0x8366 || {};
-  const currentBaseUsdc = baseWallet.usdc_base || 48.81;
+function renderHeaderAndKpis() {
+  const s = globalData.summary || {};
+  const wa = globalData.wallet_audit || {};
+  const w0 = wa.settlement_wallet_0x8366 || {};
+  const w1 = wa.secondary_wallet_0x8e25 || {};
+  const gw = globalData.x402_gateway || {};
+  const radar = globalData.radar_opportunities || [];
+  const activePrs = globalData.active_pipeline || [];
+  const wonPrs = globalData.won_prs || [];
 
-  const gw = data.x402_gateway || {};
-  const gwStatus = gw.status || "ONLINE";
-  const gwCalls = gw.total_paid_calls || 0;
-  const gwRev = Number(gw.revenue_collected_usd || 0);
+  const liquidUsd = Number(s.total_liquid_usd || wa.total_liquid_usd || 0);
+  const baseUsdc = Number(w0.usdc_base || s.base_l2_usdc || 0);
+  const ethUsdc = Number(w0.usdc_eth || 0);
+  const bnbUsd = Number(w1.total_usd || 0);
 
-  if (bannerTitle && payouts.length > 0) {
-    const last = payouts[0];
-    bannerTitle.innerHTML = `Última entrada en Base L2: <strong>+${formatUsdc(last.amount_usdc)} ${last.token}</strong> (${last.source}) · Saldo: <strong>${currentBaseUsdc.toFixed(2)} USDC</strong> · x402 Gateway: <strong>${gwStatus}</strong> (${gwCalls} llamadas · $${formatUsdc(gwRev)} USDC)`;
-  }
+  document.getElementById("onchainBannerTitle").innerHTML =
+    `Settlement <strong>0x8366...9f20</strong> · Base L2: <strong>${baseUsdc.toFixed(2)} USDC</strong> · ETH: <strong>${ethUsdc.toFixed(2)} USDC</strong> · Cobrado histórico: <strong>$${Number(s.historical_settled_usdc || 0).toFixed(2)} USDC</strong>`;
 
-  if (!container) return;
-  if (!payouts.length) {
-    container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted);">Sin transferencias registradas en la cola de Base.</div>`;
-    return;
-  }
-  container.innerHTML = payouts.map(p => `
-    <div class="payout-item-row">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span class="payout-amount">+${formatUsdc(p.amount_usdc)} ${p.token}</span>
-        <span class="payout-source">${p.source}</span>
-        <span style="font-size:0.7rem; color:var(--text-muted);">(${p.method})</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span style="font-size:0.7rem; color:var(--text-secondary);">${p.age}</span>
-        <span class="payout-hash"><a href="${p.basescan_url}" target="_blank" rel="noopener noreferrer">Tx ${p.tx_hash.slice(0, 8)}...${p.tx_hash.slice(-6)} ↗</a></span>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("kpiLiquidTotal").innerHTML = `$${liquidUsd.toFixed(2)} <span class="kpi-unit">USD</span>`;
+  document.getElementById("kpiLiquidSub").innerHTML =
+    `<strong>${baseUsdc.toFixed(2)} USDC</strong> (Base) + <strong>${ethUsdc.toFixed(2)} USDC</strong> (ETH) + <strong>$${bnbUsd.toFixed(2)}</strong> (BNB).`;
+
+  const rev = Number(gw.revenue_collected_usd || 0);
+  const reqs = Number(gw.total_requests || 0);
+  const mcpHits = Number(gw.mcp_hits || 0);
+  const trials = Number(gw.trial_calls_total || 0);
+  const paidCalls = Number(gw.total_paid_calls || 0);
+  const sessCount = Object.keys(gw.sessions || {}).length || 1;
+
+  document.getElementById("kpiX402Status").textContent = `${gw.status || "ONLINE"} · ${sessCount} ses.`;
+  document.getElementById("kpiX402Total").innerHTML = `$${formatUsdc(rev)} <span class="kpi-unit">USDC</span>`;
+  document.getElementById("kpiX402Desc").innerHTML =
+    `<strong>${reqs}</strong> req acumuladas · <strong>${mcpHits}</strong> /mcp · <strong>${trials}</strong> trials · <strong>${paidCalls}</strong> pagos.`;
+  document.getElementById("tabX402Count").textContent = `${reqs} req · $${formatUsdc(rev)}`;
+
+  document.getElementById("kpiRadarCount").innerHTML = `${radar.length} <span class="kpi-unit">Confirmadas</span>`;
+  document.getElementById("kpiRadarDesc").innerHTML =
+    `Escaneo estricto: <strong>GitHub (&lt;21d, 0 PRs, &le;2 com.)</strong> + <strong>Agentizable Base Escrow</strong>.`;
+  document.getElementById("tabRadarCount").textContent = `${radar.length} activas`;
+
+  const cyclePending = Number(s.cycle_pending_usd || globalData.dispersion_pending_usd || 0);
+  document.getElementById("kpiFinderHint").textContent = `${activePrs.length} PR abierta · ${wonPrs.length} en main`;
+  document.getElementById("kpiFinderTotal").innerHTML = `$${cyclePending.toFixed(2)} <span class="kpi-unit">USDC</span>`;
+  document.getElementById("kpiFinderDesc").innerHTML =
+    `Go-Hybrid Ciclo 1 pendiente (<strong>$${cyclePending.toFixed(0)}</strong>) + Pool activo actual (<strong>$1,000</strong>/ciclo).`;
+  document.getElementById("tabFinderCount").textContent = `${activePrs.length} abierta · ${wonPrs.length} main`;
+  document.getElementById("tabWalletsCount").textContent = `$${liquidUsd.toFixed(2)} USD`;
+  document.getElementById("walletsRealTotalBadge").innerHTML = `Total Real en Mano: <strong>$${liquidUsd.toFixed(2)} USD</strong>`;
 }
 
-// 3. Renderizado de los 4 Pilares KPI (100% Cifras Dinámicas Auditadas)
-function renderKpiCards(data) {
-  const summary = data.summary || {};
-  const walletAudit = data.wallet_audit || {};
-  const activeList = data.active_pipeline || [];
-  const wonPrs = data.won_prs || [];
-  const payouts = data.recent_onchain_payouts || [];
-
-  // KPI 1: Saldo Líquido Real en Mano
-  const baseUsdc = (walletAudit.settlement_wallet_0x8366 && walletAudit.settlement_wallet_0x8366.usdc_base) || 48.81;
-  const bnbUsd = (walletAudit.secondary_wallet_0x8e25 && walletAudit.secondary_wallet_0x8e25.total_usd) || 23.05;
-  const liquidTotal = summary.total_liquid_usd || (baseUsdc + bnbUsd) || 72.33;
-
-  const elLiquid = document.getElementById("kpiLiquidTotal");
-  if (elLiquid) elLiquid.textContent = `$${liquidTotal.toFixed(2)} USD`;
-
-  const elLiquidSub = document.getElementById("kpiLiquidSub");
-  if (elLiquidSub) {
-    elLiquidSub.innerHTML = `<strong>${baseUsdc.toFixed(2)} USDC</strong> en Base L2 + <strong>$${bnbUsd.toFixed(2)}</strong> BNB/EVM gas.`;
+function renderDictRows(obj, emptyMsg) {
+  const entries = Object.entries(obj || {});
+  if (!entries.length) {
+    return `<div style="color:var(--text-muted);font-size:0.85rem;">${esc(emptyMsg)}</div>`;
   }
-
-  // KPI 2: Bounties Activos en Evaluación Hoy (Zero-KYC)
-  let paraloomUsd = 0, paraloomCount = 0;
-  let aurenUsd = 0, aurenCount = 0;
-  let gohybridUsd = 0, gohybridCount = 0;
-  let rustchainUsd = 0, rustchainCount = 0;
-  let otherUsd = 0, otherCount = 0;
-
-  activeList.forEach(b => {
-    const val = parseFloat((b.rewardUsd || "0").replace("$", "").replace(" eq", "").trim()) || 0;
-    const plat = (b.platform || "").toLowerCase();
-    const id = (b.id || "").toLowerCase();
-
-    if (plat.includes("paraloom") || id.includes("paraloom")) {
-      paraloomUsd += val;
-      paraloomCount++;
-    } else if (plat.includes("auren") || id.includes("auren")) {
-      aurenUsd += val;
-      aurenCount++;
-    } else if (plat.includes("hybrid") || id.includes("gohybrid")) {
-      gohybridUsd += val;
-      gohybridCount++;
-    } else if (plat.includes("rustchain") || id.includes("rustchain")) {
-      rustchainUsd += val;
-      rustchainCount++;
-    } else {
-      otherUsd += val;
-      otherCount++;
-    }
-  });
-
-  const activeUsd = paraloomUsd + aurenUsd + gohybridUsd + rustchainUsd + otherUsd;
-
-  const elFast = document.getElementById("kpiFastBountiesTotal");
-  if (elFast) elFast.textContent = `$${activeUsd.toFixed(2)} USD`;
-
-  const elFastHint = document.getElementById("kpiFastBountiesHint");
-  if (elFastHint) elFastHint.textContent = `${activeList.length} PRs en Evaluación`;
-
-  const elFastDesc = document.getElementById("kpiFastDesc");
-  if (elFastDesc) {
-    const parts = [];
-    if (paraloomCount > 0) parts.push(`<strong>$${paraloomUsd.toFixed(2)}</strong> Paraloom (${paraloomCount} PRs)`);
-    if (aurenCount > 0) parts.push(`<strong>$${aurenUsd.toFixed(2)}</strong> AUREN (${aurenCount} PRs)`);
-    if (gohybridCount > 0) parts.push(`<strong>$${gohybridUsd.toFixed(2)}</strong> Go-Hybrid (${gohybridCount} PR)`);
-    if (rustchainCount > 0) parts.push(`<strong>$${rustchainUsd.toFixed(2)}</strong> RustChain (${rustchainCount} PRs)`);
-    if (otherCount > 0) parts.push(`<strong>$${otherUsd.toFixed(2)}</strong> Otros (${otherCount})`);
-    elFastDesc.innerHTML = parts.join(" + ") + " <span style='font-size:0.72rem; color:var(--text-muted);'>(en revisión de mantenedores)</span>";
-  }
-
-  // KPI 3: Ganado en Espera de Dispersión por Lote
-  const wonSum = data.dispersion_pending_usd || summary.cycle_pending_usd || 500.0;
-  const elWonPending = document.getElementById("kpiWonPendingTotal");
-  if (elWonPending) elWonPending.textContent = `$${wonSum.toFixed(2)} USDC`;
-
-  const elWonHint = document.getElementById("kpiWonPendingHint");
-  if (elWonHint) elWonHint.textContent = `${wonPrs.length} Registros en Main`;
-
-  const elWonDesc = document.getElementById("kpiWonDesc");
-  if (elWonDesc) {
-    elWonDesc.innerHTML = `<strong>$500.00</strong> Go-Hybrid (Cycle 1 en Base L2) + <strong>400 Créditos</strong> Hanzo AI (2 PRs mergeadas).`;
-  }
-
-  // KPI 4: Total Cobrado Histórico Efectivo On-Chain
-  const settledTotal = summary.historical_settled_usdc || 47.03;
-  const elSettled = document.getElementById("kpiSettledTotal");
-  if (elSettled) elSettled.textContent = `$${settledTotal.toFixed(2)} USDC`;
-
-  const elSettledHint = document.getElementById("kpiSettledHint");
-  if (elSettledHint) elSettledHint.textContent = `${payouts.length} Transacciones Confirmadas`;
-
-  const elSettledDesc = document.getElementById("kpiSettledDesc");
-  if (elSettledDesc) {
-    const payoutSummaries = payouts.map(p => `<strong>+$${formatUsdc(p.amount_usdc)} ${p.token}</strong> (${p.source.split('#')[0].replace('Settlement', '').trim()})`);
-    elSettledDesc.innerHTML = payoutSummaries.join(" + ");
-  }
-
-  // KPI 5: Ingresos Gateway x402 & MCP (M2M Base L2)
-  const gw = data.x402_gateway || {};
-  const gwStatus = gw.status || "ONLINE";
-  const gwCalls = Number(gw.total_paid_calls || 0);
-  const gwRev = Number(gw.revenue_collected_usd || 0);
-  const elX402Status = document.getElementById("kpiX402Status");
-  if (elX402Status) elX402Status.textContent = `${gwStatus} · ${gwCalls} llamadas`;
-
-  const elX402Total = document.getElementById("kpiX402Total");
-  if (elX402Total) elX402Total.innerHTML = `$${gwRev.toFixed(4)} <span class="kpi-unit">USDC</span>`;
-
-  const elX402Desc = document.getElementById("kpiX402Desc");
-  if (elX402Desc) {
-    const x402Url = gw.x402scan_url || "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c";
-    const glamaUrl = gw.glama_url || "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway";
-    elX402Desc.innerHTML = `<strong>${gwCalls} llamadas</strong> pagadas en Base L2 · <a href="${x402Url}" target="_blank" style="color:var(--brand-accent);text-decoration:none;">x402scan ↗</a> · <a href="${glamaUrl}" target="_blank" style="color:var(--brand-accent);text-decoration:none;">Glama ↗</a> · <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com" target="_blank" style="color:var(--brand-accent);text-decoration:none;">Checkout ↗</a>`;
-  }
-
-  // Badges y Contadores de Pestañas
-  const tabActive = document.getElementById("tabActiveCount");
-  if (tabActive) tabActive.textContent = `${activeList.length} en Evaluación ($${activeUsd.toFixed(2)})`;
-
-  const tabWallets = document.getElementById("tabWalletsCount");
-  if (tabWallets) tabWallets.textContent = `$${liquidTotal.toFixed(2)} USD`;
-
-  const tabWon = document.getElementById("tabWonCount");
-  if (tabWon) tabWon.textContent = `${wonPrs.length} Registros ($${wonSum.toFixed(2)})`;
-
-  const tabHistory = document.getElementById("tabHistoryCount");
-  if (tabHistory) tabHistory.textContent = `${payouts.length} Tx Confirmadas`;
-
-  const tabPipeline = document.getElementById("tabPipelineCount");
-  if (tabPipeline) tabPipeline.textContent = `${activeList.length} PRs en Seguimiento`;
+  return entries
+    .map(
+      ([k, v]) => `
+      <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:0.85rem;">
+        <code style="color:#93c5fd;word-break:break-all;">${esc(k)}</code>
+        <strong>${esc(v)}</strong>
+      </div>`
+    )
+    .join("");
 }
 
-// 4. Renderizado Dinámico de Bounties Activos (Pestaña 1)
-function renderActiveBounties(data) {
-  const container = document.getElementById("activeBountiesContainer");
-  const badge = document.getElementById("activeBountiesSummaryBadge");
-  const list = data.active_pipeline || [];
+function renderTrack1Gateway() {
+  const container = document.getElementById("x402DedicatedContainer");
+  const gw = globalData.x402_gateway || {};
+  const badge = document.getElementById("x402GatewayStatusBadge");
+  const endpointsCount = Number(gw.endpoints_count || Object.keys(gw.pricing || {}).length || 14);
 
-  const totalUsd = list.reduce((acc, b) => {
-    const raw = (b.rewardUsd || "0").replace("$", "").replace(" eq", "");
-    return acc + (parseFloat(raw) || 0);
-  }, 0);
+  badge.textContent = `${gw.status || "ONLINE"} · ${endpointsCount} pagos + 3 gratis MCP`;
 
-  if (badge) {
-    badge.innerHTML = `Total en Evaluación Activa: <strong>$${totalUsd.toFixed(2)} USD</strong> (${list.length} Entregas abiertas)`;
-  }
+  const uas = (gw.recent_user_agents || [])
+    .map((u) => `<div style="padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:0.82rem;color:var(--text-secondary);"><code>${esc(u)}</code></div>`)
+    .join("");
 
-  if (!container) return;
-  if (!list.length) {
-    container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">No hay bounties en cola activa.</div>`;
-    return;
-  }
-
-  // Aplicar filtro si existe
-  const filteredList = list.filter(b => {
-    if (currentPlatformFilter === 'ALL') return true;
-    const p = (b.platform || "").toUpperCase();
-    const c = (b.platformClass || "").toUpperCase();
-    const f = currentPlatformFilter.toUpperCase();
-    return p.includes(f) || c.includes(f);
-  });
-
-  container.innerHTML = filteredList.map((b, idx) => `
-    <div class="bounty-card ${idx === 0 ? 'featured' : ''}">
-      <div>
-        <div class="bounty-card-header">
-          <span class="bounty-platform-tag ${b.platformClass || 'base'}">${b.platform || 'Base L2'}</span>
-          <div class="bounty-reward">
-            <div class="bounty-reward-usd">${b.rewardUsd}</div>
-            <div class="bounty-reward-crypto">${b.rewardCrypto}</div>
-          </div>
-        </div>
-
-        <div class="bounty-card-body">
-          <h3>${b.title}</h3>
-          <div class="bounty-meta-row">
-            <span class="status-indicator"></span>
-            <span class="status-text">${b.statusText}</span>
-          </div>
-          <div class="bounty-highlight-box">${b.highlightText}</div>
-        </div>
-      </div>
-
-      <div class="bounty-card-footer">
-        <div class="bounty-escrow-pill">
-          <span class="escrow-dot"></span>
-          <span>${b.blockInfo}</span>
-        </div>
-        <a href="${b.url}" target="_blank" rel="noopener noreferrer" class="bounty-link-btn">
-          ${b.linkText || 'Ver en GitHub ↗'}
-        </a>
-      </div>
-    </div>
-  `).join("");
-}
-
-// 5. Renderizado de Wallets y Saldos Reales (Pestaña 2)
-function renderWalletsSection(data) {
-  const container = document.getElementById("walletsCardsContainer");
-  const badge = document.getElementById("walletsRealTotalBadge");
-  const summary = data.summary || {};
-  const walletAudit = data.wallet_audit || {};
-  const baseWallet = walletAudit.settlement_wallet_0x8366 || {};
-  const bscWallet = walletAudit.secondary_wallet_0x8e25 || {};
-
-  const liquidTotal = summary.total_liquid_usd || ((baseWallet.usdc_base || 48.81) + (bscWallet.total_usd || 23.05));
-  if (badge) {
-    badge.innerHTML = `Total Real en Mano: <strong>$${liquidTotal.toFixed(2)} USD</strong> (~67.00 €)`;
-  }
-
-  if (!container) return;
+  const pricingRows = Object.entries(gw.pricing || {})
+    .map(
+      ([ep, price]) => `
+      <tr>
+        <td><code>${esc(ep)}</code></td>
+        <td><strong style="color:#34d399;">$${Number(price).toFixed(3)} USDC</strong></td>
+        <td><span style="font-size:0.78rem;color:#93c5fd;">Base L2 (eip155:8453) · 3 trials/día</span></td>
+      </tr>`
+    )
+    .join("");
 
   container.innerHTML = `
-    <!-- Card 1: Settlement Wallet (Base L2) -->
-    <div class="wallet-card">
-      <div class="wallet-card-header">
-        <div>
-          <div class="wallet-card-title">Base L2 Settlement Wallet (Oficial)</div>
-          <div class="wallet-card-addr">${SETTLEMENT_WALLET}</div>
-        </div>
-        <div class="wallet-card-total">$${(baseWallet.total_usd || 49.03).toFixed(2)} USD</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px;">
+      <div class="kpi-card x402" style="padding:14px;">
+        <div class="kpi-badge x402">PETICIONES ACUMULADAS</div>
+        <div class="kpi-value" style="font-size:1.55rem;margin-top:8px;">${Number(gw.total_requests || 0)}</div>
+        <div class="kpi-desc">${Object.keys(gw.sessions || {}).length || 1} sesiones acumuladas</div>
       </div>
-      <div class="asset-row">
-        <span>USDC (Base L2 Mainnet)</span>
-        <strong style="color:var(--color-emerald);">${(baseWallet.usdc_base || 48.81).toFixed(2)} USDC</strong>
+      <div class="kpi-card" style="padding:14px;">
+        <div class="kpi-badge">HITS /mcp</div>
+        <div class="kpi-value" style="font-size:1.55rem;margin-top:8px;">${Number(gw.mcp_hits || 0)}</div>
+        <div class="kpi-desc">Descubrimiento: ${Number(gw.page_and_discovery_hits || 0)}</div>
       </div>
-      <div class="asset-row">
-        <span>USDC (Ethereum L1)</span>
-        <span>${(baseWallet.usdc_eth || 0.22).toFixed(2)} USDC</span>
+      <div class="kpi-card" style="padding:14px;">
+        <div class="kpi-badge">RETOS HTTP 402</div>
+        <div class="kpi-value" style="font-size:1.55rem;margin-top:8px;">${Number(gw.x402_challenges_issued || 0)}</div>
+        <div class="kpi-desc">Pruebas gratis: ${Number(gw.trial_calls_total || 0)}</div>
       </div>
-      <div class="asset-row">
-        <span>ETH (Gas Base L2)</span>
-        <span style="color:var(--color-cyan);">Activo / Transaccional</span>
-      </div>
-      <div class="asset-row" style="border-bottom:none; margin-top:8px;">
-        <a href="https://basescan.org/address/${SETTLEMENT_WALLET}#tokentxns" target="_blank" style="color:var(--brand-accent); font-size:0.75rem; text-decoration:none;">Explorar en BaseScan ↗</a>
+      <div class="kpi-card liquid" style="padding:14px;">
+        <div class="kpi-badge liquid">INGRESOS x402 REALES</div>
+        <div class="kpi-value" style="font-size:1.55rem;margin-top:8px;">$${formatUsdc(gw.revenue_collected_usd || 0)}</div>
+        <div class="kpi-desc">Llamadas pagadas: ${Number(gw.total_paid_calls || 0)}</div>
       </div>
     </div>
 
-    <!-- Card 2: Secondary Signing Wallet (BSC) -->
-    <div class="wallet-card">
-      <div class="wallet-card-header">
-        <div>
-          <div class="wallet-card-title">Secondary Signing Wallet (EVM)</div>
-          <div class="wallet-card-addr">${SIGNING_WALLET}</div>
-        </div>
-        <div class="wallet-card-total">$${(bscWallet.total_usd || 23.05).toFixed(2)} USD</div>
-      </div>
-      <div class="asset-row">
-        <span>BNB (BNB Smart Chain)</span>
-        <strong style="color:var(--color-emerald);">${(bscWallet.bnb_bsc || 0.0334).toFixed(4)} BNB</strong>
-      </div>
-      <div class="asset-row">
-        <span>Valor Equivalente USD</span>
-        <span>$${(bscWallet.total_usd || 23.05).toFixed(2)} USD</span>
-      </div>
-      <div class="asset-row">
-        <span>Gas Multi-Chain</span>
-        <span style="color:var(--color-cyan);">Activo / Desplegado</span>
-      </div>
-      <div class="asset-row" style="border-bottom:none; margin-top:8px;">
-        <a href="https://bscscan.com/address/${SIGNING_WALLET}" target="_blank" style="color:var(--brand-accent); font-size:0.75rem; text-decoration:none;">Explorar en BscScan ↗</a>
+    <div class="table-card-container" style="padding:16px;margin-bottom:16px;">
+      <div style="font-weight:700;margin-bottom:10px;">Canales Activos de Distribución (Coste $0)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a href="${esc(gw.url || "https://genesis-x402-gateway.onrender.com")}" target="_blank" class="action-btn primary">Gateway Live ↗</a>
+        <a href="${esc(gw.npm_url || "https://www.npmjs.com/package/genesis-x402-mcp")}" target="_blank" class="action-btn">npm v3.0.2 ↗</a>
+        <a href="https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter" target="_blank" class="action-btn">Glama (Nota B) ↗</a>
+        <a href="${esc(gw.registry_url || "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402")}" target="_blank" class="action-btn">MCP Registry ↗</a>
+        <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/22480" target="_blank" class="action-btn">PR awesome-mcp #22480 ↗</a>
+        <a href="${esc(gw.awesome_remote_mcp_pr || "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837")}" target="_blank" class="action-btn">PR awesome-remote #7837 ↗</a>
+        <a href="https://github.com/X402blockchains/awesome-x402/pull/49" target="_blank" class="action-btn">PR awesome-x402 #49 ↗</a>
       </div>
     </div>
 
-    <!-- Card 3: Solana Settlement Wallet -->
-    <div class="wallet-card">
-      <div class="wallet-card-header">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px;">
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Métodos JSON-RPC en /mcp</div>
+        ${renderDictRows(gw.mcp_methods, "Sin llamadas MCP registradas en esta sesión aún.")}
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Herramientas MCP Invocadas (tools/call)</div>
+        ${renderDictRows(gw.mcp_tool_calls, "Ninguna tool invocada aún.")}
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Errores MCP Detectados</div>
+        ${renderDictRows(gw.mcp_errors, "0 errores MCP (limpio).")}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px;">
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Top Rutas Solicitadas (Acumulado)</div>
+        ${renderDictRows(gw.top_paths, "Sin tráfico registrado.")}
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Últimos Bots / Clientes Detectados</div>
+        ${uas || '<div style="color:var(--text-muted);font-size:0.85rem;">Sin User-Agents todavía.</div>'}
+      </div>
+    </div>
+
+    <div class="table-card-container">
+      <div class="table-card-header">
         <div>
-          <div class="wallet-card-title">Solana Settlement Wallet</div>
-          <div class="wallet-card-addr">${SOLANA_SETTLEMENT_WALLET}</div>
+          <h3 class="pane-title" style="font-size:1rem;">Catálogo Activo (${endpointsCount} Endpoints de Pago + 3 Gratis MCP)</h3>
+          <p class="pane-subtitle">Todos incluyen 3 llamadas gratuitas/día por IP antes del reto HTTP 402 en Base USDC.</p>
         </div>
-        <div class="wallet-card-total">$0.00 SOL</div>
       </div>
-      <div class="asset-row">
-        <span>Red</span>
-        <span>Solana Mainnet</span>
-      </div>
-      <div class="asset-row">
-        <span>Destino de Bounties</span>
-        <span>Paraloom / Solana Agent Bounties</span>
-      </div>
-      <div class="asset-row">
-        <span>Estado KYC</span>
-        <strong style="color:var(--color-emerald);">100% Zero-KYC Direct</strong>
-      </div>
-      <div class="asset-row" style="border-bottom:none; margin-top:8px;">
-        <a href="https://solscan.io/account/${SOLANA_SETTLEMENT_WALLET}" target="_blank" style="color:var(--brand-accent); font-size:0.75rem; text-decoration:none;">Explorar en Solscan ↗</a>
+      <div class="table-scroll-wrapper">
+        <table class="modern-table">
+          <thead><tr><th>Endpoint</th><th>Precio</th><th>Red &amp; Modo</th></tr></thead>
+          <tbody>${pricingRows}</tbody>
+        </table>
       </div>
     </div>
   `;
 }
 
-// 6. Renderizado de PRs Ganadas y Registros Verificados (Pestaña 3)
-function renderWonPrsTable(data) {
-  const tbody = document.getElementById("wonPrsTableBody");
-  const title = document.getElementById("wonPrsTitle");
-  const wonPrs = data.won_prs || [];
-  const wonSum = data.dispersion_pending_usd || 500.0;
+function renderTrack2Radar() {
+  const container = document.getElementById("radarContainer");
+  const radar = globalData.radar_opportunities || [];
 
-  if (title) {
-    title.textContent = `${wonPrs.length} Registros Aprobados y Fusionados ($${wonSum.toFixed(2)} USDC + 400 Créditos IA)`;
-  }
+  const rows = radar
+    .map(
+      (r) => `
+      <tr>
+        <td><code>${esc(r.opportunity_id)}</code></td>
+        <td><strong>${esc(r.title)}</strong></td>
+        <td>${esc(r.network)}</td>
+        <td><span class="kpi-badge liquid">${esc(r.classification)}</span></td>
+        <td><strong>$${Number(r.expected_value_usd || 0).toFixed(2)}</strong></td>
+        <td>${Number(r.score || 0).toFixed(1)}/100</td>
+      </tr>`
+    )
+    .join("");
 
-  if (!tbody) return;
-  if (!wonPrs.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Sin registros de dispersión pendientes.</td></tr>`;
-    return;
-  }
+  container.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px;">
+      <div class="table-card-container" style="padding:16px;">
+        <div class="kpi-badge liquid" style="margin-bottom:8px;">FUENTE 1 · GITHUB ZERO-KYC</div>
+        <div style="font-weight:700;margin-bottom:6px;">Búsqueda Estrica Anti-Basura</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0;">
+          Exige: issue &lt;21 días, sin asignar, &le;2 comentarios, <strong>0 PRs competidores</strong>, último commit del repo &lt;21 días, y excluye Algora/Stripe/KYC y falsos positivos.
+        </p>
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div class="kpi-badge x402" style="margin-bottom:8px;">FUENTE 2 · AGENTIZABLE BASE ESCROW</div>
+        <div style="font-weight:700;margin-bottom:6px;">Feed MCP On-Chain (base-mainnet)</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0;">
+          Consulta en directo <code>https://mcp.agentizable.ai/mcp</code> (<code>get_bounty_feed</code>) filtrando únicamente tareas con fondos bloqueados en escrow (<code>payment_state=escrowed</code>).
+        </p>
+      </div>
+    </div>
 
-  tbody.innerHTML = wonPrs.map(p => `
-    <tr>
-      <td style="font-weight:600; color:var(--brand-accent); font-family:var(--font-mono);">${p.id}</td>
-      <td><strong>${p.repo}</strong></td>
-      <td>${p.pr} — ${p.title}</td>
-      <td style="font-family:var(--font-mono); color:var(--success); font-weight:700;">$${(p.amount || 0).toFixed(2)}</td>
-      <td style="font-size:0.75rem; color:var(--text-secondary);">${p.date}</td>
-      <td><span class="badge ${p.status.includes('Créditos') ? 'review' : 'liquid'}">${p.status}</span></td>
-      <td><a href="${p.url}" target="_blank" style="color:var(--brand-accent); font-size:0.8rem; text-decoration:none;">Ver Registro ↗</a></td>
-    </tr>
-  `).join("");
+    <div class="table-card-container">
+      <div class="table-card-header">
+        <div>
+          <h3 class="pane-title" style="font-size:1rem;">Oportunidades Validadas en Radar (${radar.length})</h3>
+          <p class="pane-subtitle">Ejecuta <code>python3 tools/run_crypto_hunter_cycle.py</code> para refrescar el radar en tiempo real.</p>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <table class="modern-table">
+          <thead>
+            <tr><th>ID</th><th>Título</th><th>Red</th><th>Estado</th><th>EV Estimado</th><th>Score</th></tr>
+          </thead>
+          <tbody>
+            ${rows || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">0 oportunidades nuevas sin competencia hoy (el filtro estricto evitó falsos positivos y loterías).</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
-// 7. Renderizado del Historial de Transacciones (Pestaña 4)
-function renderTransactionHistory(data) {
-  const tbody = document.getElementById("txHistoryTableBody");
-  if (!tbody) return;
+function renderTrack3FinderPays() {
+  const container = document.getElementById("finderPaysContainer");
+  const activePrs = globalData.active_pipeline || [];
+  const wonPrs = globalData.won_prs || [];
 
-  const payouts = data.recent_onchain_payouts || [];
-  if (!payouts.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);">Sin transacciones registradas.</td></tr>`;
-    return;
-  }
+  const activeHtml = activePrs
+    .map(
+      (p) => `
+      <tr>
+        <td><strong>${esc(p.repo || "Go-Hybrid")}</strong></td>
+        <td>${esc(p.title)}</td>
+        <td>$${Number(p.reward_usd || 150).toFixed(2)}</td>
+        <td><span class="kpi-badge review">${esc(p.status || "En evaluación")}</span></td>
+        <td><a href="${esc(p.url)}" target="_blank" class="action-btn">Ver PR ↗</a></td>
+      </tr>`
+    )
+    .join("");
 
-  tbody.innerHTML = payouts.map((p, idx) => `
-    <tr>
-      <td style="font-size:0.75rem; color:var(--text-secondary); font-family:var(--font-mono);">${p.age}</td>
-      <td><span class="badge liquid">ENTRADA</span></td>
-      <td><strong>${p.source}</strong></td>
-      <td><span style="font-size:0.75rem; color:var(--color-cyan);">${p.method}</span></td>
-      <td style="font-family:var(--font-mono); color:var(--success); font-weight:700;">+${formatUsdc(p.amount_usdc)} ${p.token}</td>
-      <td style="font-family:var(--font-mono); color:var(--text-muted);">$0.00</td>
-      <td><a href="${p.basescan_url}" target="_blank" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--brand-accent);">Tx ${p.tx_hash.slice(0, 10)}... ↗</a></td>
-      <td><span class="badge liquid">CONFIRMADO</span></td>
-    </tr>
-  `).join("");
+  const wonHtml = wonPrs
+    .map(
+      (w) => `
+      <tr>
+        <td><strong>${esc(w.repo)}</strong></td>
+        <td>${esc(w.title)}</td>
+        <td>${esc(w.reward || "Pool / Créditos")}</td>
+        <td><span class="kpi-badge won">${esc(w.status)}</span></td>
+        <td><a href="${esc(w.url)}" target="_blank" class="action-btn">Ver ↗</a></td>
+      </tr>`
+    )
+    .join("");
+
+  container.innerHTML = `
+    <div class="table-card-container" style="padding:18px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="kpi-badge pending" style="margin-bottom:6px;">OBJETIVO ACTIVO · FINDER-PAYS ZERO-KYC</div>
+          <h3 style="margin:0 0 6px 0;">limitlessprojects/Go-Hybrid — The Hybrid Bounty</h3>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
+            <strong>Pool:</strong> $500 Principal (Top 10: $75 / $60 / $50 / $45) + $500 Wildcard Track por ciclo ·
+            <strong>Regla:</strong> Open to humans and AI · Paga por bugs reales de <em>soundness</em> con PoC reproducible.
+          </p>
+        </div>
+        <a href="https://github.com/limitlessprojects/Go-Hybrid/blob/main/BOUNTY.md" target="_blank" class="action-btn primary">Ver BOUNTY.md ↗</a>
+      </div>
+    </div>
+
+    <div class="table-card-container" style="margin-bottom:16px;">
+      <div class="table-card-header">
+        <div>
+          <h3 class="pane-title" style="font-size:1rem;">Entregas Propias Abiertas (${activePrs.length})</h3>
+          <p class="pane-subtitle">Ramas mantenidas al día (`behind_by = 0`) esperando revisión de mantenedores.</p>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <table class="modern-table">
+          <thead><tr><th>Repo</th><th>Entrega</th><th>Estimado</th><th>Estado</th><th>Enlace</th></tr></thead>
+          <tbody>
+            ${activeHtml || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Sin entregas abiertas actualmente.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card-container">
+      <div class="table-card-header">
+        <div>
+          <h3 class="pane-title" style="font-size:1rem;">Histórico Ganado / Fusionado en Main (${wonPrs.length})</h3>
+          <p class="pane-subtitle">Contribuciones mergeadas pendientes de dispersión o liquidadas en créditos.</p>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <table class="modern-table">
+          <thead><tr><th>Repo</th><th>Título</th><th>Recompensa</th><th>Estado</th><th>Enlace</th></tr></thead>
+          <tbody>
+            ${wonHtml || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Sin registros.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
-// 8. Renderizado del Explorador Global de Bounties (Pestaña 5)
-function renderGlobalPipeline(data) {
-  const tbody = document.getElementById("globalPipelineTableBody");
-  if (!tbody) return;
+function renderWalletsAndPayouts() {
+  const wa = globalData.wallet_audit || {};
+  const w0 = wa.settlement_wallet_0x8366 || {};
+  const w1 = wa.secondary_wallet_0x8e25 || {};
+  const payouts = globalData.recent_onchain_payouts || [];
 
-  const list = data.active_pipeline || [];
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">Sin propuestas en seguimiento.</td></tr>`;
-    return;
-  }
+  document.getElementById("walletsCardsContainer").innerHTML = `
+    <div class="kpi-card liquid">
+      <div class="kpi-badge liquid">SETTLEMENT OFICIAL (BASE / ETH)</div>
+      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">$${Number(w0.total_usd || 0).toFixed(2)} USD</div>
+      <div class="kpi-desc"><code>${SETTLEMENT_WALLET}</code><br/>Base: ${Number(w0.usdc_base || 0).toFixed(4)} USDC · ETH: ${Number(w0.usdc_eth || 0).toFixed(2)} USDC</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-badge">WALLET GAS / SECUNDARIA</div>
+      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">$${Number(w1.total_usd || 0).toFixed(2)} USD</div>
+      <div class="kpi-desc"><code>${SIGNING_WALLET}</code><br/>BSC BNB: ${Number(w1.bnb_bsc || 0).toFixed(4)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-badge">SETTLEMENT SOLANA</div>
+      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">Mainnet</div>
+      <div class="kpi-desc"><code>${SOLANA_SETTLEMENT_WALLET}</code><br/>Lista para bounties Solana / SPL</div>
+    </div>
+  `;
 
-  tbody.innerHTML = list.map(b => `
-    <tr>
-      <td style="font-weight:600; color:var(--brand-accent); font-family:var(--font-mono);">${b.id}</td>
-      <td><span class="bounty-platform-tag ${b.platformClass || 'base'}">${b.platform || 'Base L2'}</span></td>
-      <td><strong>${b.title}</strong><div style="font-size:0.72rem; color:var(--text-muted);">${b.highlightText}</div></td>
-      <td style="font-family:var(--font-mono); color:var(--success); font-weight:700;">${b.rewardUsd}</td>
-      <td><span class="status-indicator"></span> ${b.statusText}</td>
-      <td><a href="${b.url}" target="_blank" style="color:var(--brand-accent); font-size:0.8rem; text-decoration:none;">${b.linkText || 'Ver en GitHub ↗'}</a></td>
-    </tr>
-  `).join("");
+  const tbody = document.getElementById("onchainPayoutsTableBody");
+  tbody.innerHTML = payouts.length
+    ? payouts
+        .map(
+          (p) => `
+          <tr>
+            <td>${esc(p.block || p.timestamp || "Base L2")}</td>
+            <td><code>${esc(p.from || "Transferencia USDC")}</code></td>
+            <td><strong style="color:#34d399;">+${Number(p.amount_usdc || p.amount || 0).toFixed(4)} USDC</strong></td>
+            <td>${p.tx_hash ? `<a href="https://basescan.org/tx/${esc(p.tx_hash)}" target="_blank" class="action-btn">BaseScan ↗</a>` : "-"}</td>
+          </tr>`
+        )
+        .join("")
+    : '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Sin entradas recientes en el rango consultado.</td></tr>';
 }
 
-// 9. Navegación entre Pestañas Robusta y Limpia
 function setupNavigation() {
   const tabs = document.querySelectorAll(".nav-tab");
-  const tabPanes = document.querySelectorAll(".tab-pane");
-
-  tabs.forEach(tab => {
+  const panes = document.querySelectorAll(".tab-pane");
+  tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const target = tab.getAttribute("data-tab");
-      tabs.forEach(t => t.classList.remove("active"));
-      tabPanes.forEach(pane => pane.classList.remove("active"));
-
+      tabs.forEach((t) => t.classList.remove("active"));
+      panes.forEach((p) => p.classList.remove("active"));
       tab.classList.add("active");
-      const targetPane = document.getElementById("pane-" + target) || document.getElementById(target);
-      if (targetPane) targetPane.classList.add("active");
+      const pane = document.getElementById("pane-" + target);
+      if (pane) pane.classList.add("active");
     });
   });
 }
 
-// 10. Copiado de Wallet con 1-Click
 function setupClipboard() {
   const btn = document.getElementById("btnCopyWallet");
   const toast = document.getElementById("toast");
   if (!btn) return;
-
   btn.addEventListener("click", () => {
     navigator.clipboard.writeText(SETTLEMENT_WALLET).then(() => {
-      if (toast) {
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2500);
-      }
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
     });
   });
 }
 
-// 11. Botón de Sincronización Manual
 function setupSync() {
   const btn = document.getElementById("btnSyncAll");
   if (!btn) return;
-
   btn.addEventListener("click", async () => {
-    btn.classList.add("loading");
+    btn.disabled = true;
     await loadDashboardData();
-    setTimeout(() => btn.classList.remove("loading"), 600);
+    btn.disabled = false;
   });
-}
-
-// 12. Filtros de Plataforma
-function setupFilters() {
-  const filterBtns = document.querySelectorAll(".filter-chip");
-  filterBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      filterBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentPlatformFilter = btn.getAttribute("data-filter") || 'ALL';
-      renderActiveBounties(globalData || {});
-    });
-  });
-}
-
-// 13. Búsqueda en Tablas
-function setupSearch() {
-  const wonSearch = document.getElementById("wonPrSearch");
-  if (wonSearch) {
-    wonSearch.addEventListener("input", (e) => {
-      const term = e.target.value.toLowerCase();
-      const rows = document.querySelectorAll("#wonPrsTableBody tr");
-      rows.forEach(r => {
-        r.style.display = r.textContent.toLowerCase().includes(term) ? "" : "none";
-      });
-    });
-  }
-
-  const globalSearch = document.getElementById("globalPipelineSearch");
-  if (globalSearch) {
-    globalSearch.addEventListener("input", (e) => {
-      const term = e.target.value.toLowerCase();
-      const rows = document.querySelectorAll("#globalPipelineTableBody tr");
-      rows.forEach(r => {
-        r.style.display = r.textContent.toLowerCase().includes(term) ? "" : "none";
-      });
-    });
-  }
-}
-
-// 14. Apartado Dedicado: Genesis x402 Gateway
-function renderX402GatewayTab(data) {
-  const gw = data.x402_gateway || {};
-  const rev = Number(gw.revenue_collected_usd || 0);
-  const paidCalls = Number(gw.total_paid_calls || 0);
-  const totalReq = Number(gw.total_requests || 0);
-  const discHits = Number(gw.page_and_discovery_hits || 0);
-  const mcpHits = Number(gw.mcp_hits || 0);
-  const challenges = Number(gw.x402_challenges_issued || 0);
-  const trialCalls = Number(gw.trial_calls_total || 0);
-  const trialEx = Number(gw.trial_exhausted_402 || 0);
-  const pricing = gw.pricing || {};
-  const endpointsCount = gw.endpoints_count || Object.keys(pricing).length || 14;
-
-  const elTabCount = document.getElementById("tabX402Count");
-  if (elTabCount) elTabCount.textContent = `${totalReq} visitas · $${formatUsdc(rev)}`;
-
-  const elBadge = document.getElementById("x402GatewayStatusBadge");
-  if (elBadge) elBadge.textContent = `${gw.status || "ONLINE"} · ${endpointsCount} Endpoints · Base L2`;
-
-  const container = document.getElementById("x402DedicatedContainer");
-  if (!container) return;
-
-  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  const pricingRows = Object.entries(pricing)
-    .sort((a, b) => Number(a[1]) - Number(b[1]))
-    .map(([ep, price]) => `
-      <tr>
-        <td><code>${esc(ep)}</code></td>
-        <td><strong>$${Number(price).toFixed(3)} USDC</strong></td>
-        <td>POST / GET / MCP</td>
-        <td>Base L2 (eip155:8453)</td>
-      </tr>`)
-    .join("") || `<tr><td colspan="4" style="color:var(--text-muted);">Pulsa Sincronizar para cargar el catálogo en vivo desde Render.</td></tr>`;
-
-  const topPaths = Object.entries(gw.top_paths || {})
-    .map(([p, cnt]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><code>${esc(p)}</code><strong>${cnt}</strong></div>`)
-    .join("") || `<div style="color:var(--text-muted);">Sin hits registrados desde el último arranque.</div>`;
-
-  const trialInterest = Object.entries(gw.trial_endpoints || {})
-    .map(([ep, cnt]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><code>${esc(ep)}</code><strong>${cnt} pruebas</strong></div>`)
-    .join("") || `<div style="color:var(--text-muted);">Aún nadie ha usado el modo prueba (?trial=1 / free_try_endpoint).</div>`;
-
-  const agentsList = (gw.recent_user_agents || [])
-    .map((ua) => `<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-family:monospace;font-size:12px;word-break:break-all;">${esc(ua)}</div>`)
-    .join("") || `<div style="color:var(--text-muted);">Esperando crawlers o clientes MCP...</div>`;
-
-  const baseUrl = gw.url || "https://genesis-x402-gateway.onrender.com";
-  const links = [
-    { label: "Gateway Live", url: baseUrl },
-    { label: "Telemetría /stats", url: gw.stats_url || `${baseUrl}/stats` },
-    { label: "x402scan", url: gw.x402scan_url || "https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c" },
-    { label: "Glama MCP", url: gw.glama_url || "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway" },
-    { label: "npm (genesis-x402-mcp)", url: gw.npm_url || "https://www.npmjs.com/package/genesis-x402-mcp" },
-    { label: "Official MCP Registry", url: gw.registry_url || "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402" },
-    { label: "tryponcho Checkout", url: gw.tryponcho_url || "https://tryponcho.com/m/genesis-x402-gateway.onrender.com" },
-    { label: "PR awesome-remote-mcp #7837", url: gw.awesome_remote_mcp_pr || "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837" },
-    { label: "PR awesome-x402 #2578", url: gw.awesome_x402_pr || "https://github.com/xpaysh/awesome-x402/pull/2578" },
-  ];
-
-  container.innerHTML = `
-    <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px;">
-      <div class="kpi-card kpi-x402"><div class="kpi-label">Ingresos USDC</div><div class="kpi-value">$${formatUsdc(rev)}</div><div class="kpi-desc">${paidCalls} llamadas pagadas</div></div>
-      <div class="kpi-card kpi-eval"><div class="kpi-label">Visitas Totales</div><div class="kpi-value">${totalReq}</div><div class="kpi-desc">Acumulado histórico</div></div>
-      <div class="kpi-card kpi-wallet"><div class="kpi-label">Retos HTTP 402</div><div class="kpi-value">${challenges}</div><div class="kpi-desc">Intentos a rutas de pago</div></div>
-      <div class="kpi-card kpi-won"><div class="kpi-label">Hits /mcp</div><div class="kpi-value">${mcpHits}</div><div class="kpi-desc">17 tools (3 gratis + 14 pago)</div></div>
-      <div class="kpi-card kpi-settled"><div class="kpi-label">Pruebas Gratis (?trial=1)</div><div class="kpi-value">${trialCalls}</div><div class="kpi-desc">3/día IP · ${trialEx} agotadas (402)</div></div>
-      <div class="kpi-card kpi-settled"><div class="kpi-label">Discovery Hits</div><div class="kpi-value">${discHits}</div><div class="kpi-desc">/llms.txt, .well-known, OpenAPI</div></div>
-    </div>
-
-    <div class="bounty-card" style="margin-bottom:20px;">
-      <div style="font-weight:700;margin-bottom:10px;">🔗 Canales de Distribución y Descubrimiento Indexados</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" class="filter-chip" style="text-decoration:none;color:#e2e8f0;border-color:rgba(56,189,248,0.35);background:rgba(15,23,42,0.8);">${esc(l.label)} ↗</a>`).join("")}
-      </div>
-      <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
-        Endpoint MCP: <code>${esc(baseUrl)}/mcp</code> · CLI: <code>npx -y genesis-x402-mcp</code> · Wallet Base L2: <code>0x8366bCe3a2D379De7656D7A67015789FaF999f20</code>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;">
-      <div class="bounty-card">
-        <div style="font-weight:700;margin-bottom:10px;">📊 Top Rutas Visitadas</div>
-        ${topPaths}
-      </div>
-      <div class="bounty-card">
-        <div style="font-weight:700;margin-bottom:10px;">🎯 Interés por Herramienta (Pruebas Gratis)</div>
-        ${trialInterest}
-      </div>
-      <div class="bounty-card">
-        <div style="font-weight:700;margin-bottom:10px;">🤖 Últimos User-Agents / Bots</div>
-        ${agentsList}
-      </div>
-    </div>
-
-    <div class="table-container">
-      <table class="data-table">
-        <thead><tr><th>Endpoint de Pago</th><th>Precio</th><th>Transporte</th><th>Red</th></tr></thead>
-        <tbody>${pricingRows}</tbody>
-      </table>
-    </div>
-  `;
 }

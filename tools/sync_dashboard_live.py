@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import sys
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -55,6 +56,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
+        "mcp_methods": {},
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
         "endpoints_count": 14,
         "pricing": {},
         "top_paths": {},
@@ -110,6 +114,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 "trial_calls_total": int(st.get("trial_calls_total", 0)),
                 "trial_exhausted_402": int(st.get("trial_exhausted_402", 0)),
                 "trial_endpoints": st.get("trial_endpoints") or {},
+                "mcp_methods": st.get("mcp_methods") or {},
+                "mcp_tool_calls": st.get("mcp_tool_calls") or {},
+                "mcp_errors": st.get("mcp_errors") or {},
                 "total_paid_calls": int(st.get("total_paid_calls", 0)),
                 "revenue_collected_usd": float(st.get("revenue_collected_usd", 0.0)),
                 "top_paths": st.get("top_paths") or {},
@@ -121,12 +128,21 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
 
     agg_paths: Dict[str, int] = {}
     agg_trials: Dict[str, int] = {}
+    agg_mcp_methods: Dict[str, int] = {}
+    agg_mcp_tools: Dict[str, int] = {}
+    agg_mcp_errors: Dict[str, int] = {}
     agg_uas: list[str] = []
     for sdata in sessions.values():
         for p, cnt in (sdata.get("top_paths") or {}).items():
             agg_paths[p] = agg_paths.get(p, 0) + int(cnt)
         for ep, cnt in (sdata.get("trial_endpoints") or {}).items():
             agg_trials[ep] = agg_trials.get(ep, 0) + int(cnt)
+        for m, cnt in (sdata.get("mcp_methods") or {}).items():
+            agg_mcp_methods[m] = agg_mcp_methods.get(m, 0) + int(cnt)
+        for t, cnt in (sdata.get("mcp_tool_calls") or {}).items():
+            agg_mcp_tools[t] = agg_mcp_tools.get(t, 0) + int(cnt)
+        for er, cnt in (sdata.get("mcp_errors") or {}).items():
+            agg_mcp_errors[er] = agg_mcp_errors.get(er, 0) + int(cnt)
         for ua in sdata.get("recent_user_agents") or []:
             if ua not in agg_uas:
                 agg_uas.append(ua)
@@ -139,6 +155,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     gateway_metrics["trial_calls_total"] = sum(int(s.get("trial_calls_total", 0)) for s in sessions.values())
     gateway_metrics["trial_exhausted_402"] = sum(int(s.get("trial_exhausted_402", 0)) for s in sessions.values())
     gateway_metrics["trial_endpoints"] = dict(sorted(agg_trials.items(), key=lambda kv: kv[1], reverse=True)[:15])
+    gateway_metrics["mcp_methods"] = dict(sorted(agg_mcp_methods.items(), key=lambda kv: kv[1], reverse=True)[:15])
+    gateway_metrics["mcp_tool_calls"] = dict(sorted(agg_mcp_tools.items(), key=lambda kv: kv[1], reverse=True)[:15])
+    gateway_metrics["mcp_errors"] = dict(sorted(agg_mcp_errors.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["total_paid_calls"] = max(
         gateway_metrics["total_paid_calls"],
         sum(int(s.get("total_paid_calls", 0)) for s in sessions.values()),
@@ -179,6 +198,63 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             merged.append(p)
     data["recent_onchain_payouts"] = merged[:25]
     data["x402_gateway"] = gateway_metrics
+
+    radar_github_opps: list[Dict[str, Any]] = []
+    db_path = os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
+    if os.path.exists(db_path):
+        try:
+            with sqlite3.connect(db_path) as conn:
+                rows = conn.execute(
+                    "SELECT opportunity_id, title, category, network, classification, expected_value, score, evaluated_at "
+                    "FROM crypto_opportunities WHERE approved = 1 AND category = 'GITHUB_DEV' "
+                    "ORDER BY evaluated_at DESC LIMIT 12"
+                ).fetchall()
+                for r in rows:
+                    radar_github_opps.append(
+                        {
+                            "opportunity_id": r[0],
+                            "title": r[1],
+                            "category": r[2],
+                            "network": r[3],
+                            "classification": r[4],
+                            "expected_value_usd": float(r[5] or 0.0),
+                            "score": float(r[6] or 0.0),
+                            "evaluated_at": r[7],
+                        }
+                    )
+        except Exception:
+            pass
+
+    data["radar_opportunities"] = radar_github_opps
+    data["three_tracks"] = {
+        "track_1_x402_gateway": {
+            "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
+            "status": gateway_metrics.get("status", "UNKNOWN"),
+            "revenue_usd": gateway_metrics.get("revenue_collected_usd", 0.0),
+            "total_requests": gateway_metrics.get("total_requests", 0),
+            "mcp_hits": gateway_metrics.get("mcp_hits", 0),
+        },
+        "track_2_zero_kyc_radar": {
+            "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
+            "sources": ["github_web3 (<=2 comments, <21d, 0 PRs)", "agentizable_base_escrow (Base mainnet)"],
+            "confirmed_count": len(radar_github_opps),
+        },
+        "track_3_finder_pays": {
+            "name": "Auditorías Finder-Pays (Bugs Originales)",
+            "active_targets": [
+                {
+                    "repo": "limitlessprojects/Go-Hybrid",
+                    "url": "https://github.com/limitlessprojects/Go-Hybrid/blob/main/BOUNTY.md",
+                    "pool_usd": 1000.0,
+                    "model": "Finder-Pays ($500 Main + $500 Wildcard / ciclo)",
+                    "zero_kyc": True,
+                    "open_to_ai": True,
+                }
+            ],
+            "open_prs_count": len(data.get("active_pipeline") or []),
+            "won_prs_count": len(data.get("won_prs") or []),
+        },
+    }
 
     with open(data_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
