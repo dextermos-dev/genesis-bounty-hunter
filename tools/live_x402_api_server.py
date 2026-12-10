@@ -1152,6 +1152,28 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "claim": "glama_claim_SLRCPBj3rw5JP97O2EHt6BFTR5EpDtEd",
         }
 
+    @app.get("/.well-known/mcp.json")
+    @app.get("/.well-known/mcp/server-card.json")
+    def mcp_server_card():
+        return {
+            "serverInfo": {
+                "name": "genesis-x402-gateway",
+                "title": "Genesis Sovereign x402 Gateway",
+                "version": "3.0.0",
+            },
+            "transport": {
+                "type": "streamable-http",
+                "endpoint": "https://genesis-x402-gateway.onrender.com/mcp",
+            },
+            "capabilities": {"tools": {"listChanged": False}},
+            "x402": {
+                "version": 2,
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            },
+        }
+
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
         try:
@@ -1241,14 +1263,22 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 return {
                     "jsonrpc": "2.0",
                     "id": rpc_id,
-                    "result": {"isError": False, "content": [{"type": "text", "text": json.dumps(catalog_payload)}]},
+                    "result": {
+                        "isError": False,
+                        "content": [{"type": "text", "text": json.dumps(catalog_payload)}],
+                        "structuredContent": catalog_payload,
+                    },
                 }
             if tool_name == "free_base_gas_pulse":
                 pulse = server_instance._get_cached("free_base_gas_pulse", server_instance._fetch_base_gas_pulse)
                 return {
                     "jsonrpc": "2.0",
                     "id": rpc_id,
-                    "result": {"isError": False, "content": [{"type": "text", "text": json.dumps(pulse)}]},
+                    "result": {
+                        "isError": False,
+                        "content": [{"type": "text", "text": json.dumps(pulse)}],
+                        "structuredContent": pulse,
+                    },
                 }
             ep_map = {ep.strip("/").replace("/", "_").replace("-", "_"): ep for ep in endpoint_specs}
             ep = ep_map.get(tool_name)
@@ -1293,6 +1323,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 "result": {
                     "isError": False,
                     "content": [{"type": "text", "text": json.dumps(res)}],
+                    "structuredContent": res,
                     "_meta": mcp_meta,
                 },
             }
@@ -1380,7 +1411,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():

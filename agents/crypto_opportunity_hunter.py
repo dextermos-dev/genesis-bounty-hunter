@@ -1163,9 +1163,15 @@ class CryptoOpportunityHunterAgent:
             else:
                 pending_user_approval.append(ev_dict)
 
-        if notify_telegram and actionable_new:
+        telegram_worthy = [
+            ev
+            for ev in actionable_new
+            if ev.get("classification") == ClassificationStatus.CONFIRMADA.value
+            or float(ev.get("expected_value") or 0.0) > 0.0
+        ]
+        if notify_telegram and telegram_worthy:
             lines = []
-            for ev in actionable_new[:5]:
+            for ev in telegram_worthy[:5]:
                 brief = ev.get("brief", {})
                 lines.append(
                     f"• *{ev['title']}* ({ev['score']}/100)\n"
@@ -1174,7 +1180,7 @@ class CryptoOpportunityHunterAgent:
                     f"  Veredicto: {brief.get('expert_view', '')}"
                 )
             self.send_alert(
-                title=f"CryptoHunter: {len(actionable_new)} nueva(s) oportunidad(es)",
+                title=f"CryptoHunter: {len(telegram_worthy)} nueva(s) oportunidad(es) verificada(s)",
                 body="\n\n".join(lines),
             )
 

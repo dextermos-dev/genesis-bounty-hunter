@@ -352,7 +352,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         ping_alias_resp = client.post("/api/v1/x402/ping-ai", json={"ping": "ok"})
         self.assertEqual(ping_alias_resp.status_code, 402)
 
-        # 2. MCP tools/list incluye las 2 herramientas gratuitas primero
+        # 2. MCP tools/list incluye las 2 herramientas gratuitas primero y /.well-known/mcp/server-card.json
+        sc_resp = client.get("/.well-known/mcp/server-card.json")
+        self.assertEqual(sc_resp.status_code, 200)
+        self.assertEqual(sc_resp.json()["transport"]["type"], "streamable-http")
+
         list_resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         self.assertEqual(list_resp.status_code, 200)
         tools = list_resp.json()["result"]["tools"]
