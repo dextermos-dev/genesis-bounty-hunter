@@ -427,7 +427,7 @@ function renderTrack3FinderPays() {
       <div class="table-card-header">
         <div>
           <h3 class="pane-title" style="font-size:1rem;">Entregas Propias Abiertas (${activePrs.length})</h3>
-          <p class="pane-subtitle">Ramas mantenidas al día (`behind_by = 0`) esperando revisión de mantenedores.</p>
+          <p class="pane-subtitle">Ramas mantenidas al día (<code>behind_by = 0</code>) esperando revisión de mantenedores.</p>
         </div>
       </div>
       <div class="table-scroll-wrapper">
