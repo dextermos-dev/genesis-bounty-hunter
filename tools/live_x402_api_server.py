@@ -1290,6 +1290,69 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
         bounded_limit = min(20, max(1, int(limit or 10)))
         return {"query": intent, "max_price_usd": max_price_usd, "count": len(matches[:bounded_limit]), "matches": matches[:bounded_limit]}
 
+    def _build_mcp_tools() -> List[Dict[str, Any]]:
+        free_tools = [
+            {
+                "name": "free_gateway_catalog",
+                "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
+                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                "annotations": {
+                    "title": "Free Gateway Catalog ($0)",
+                    "readOnlyHint": True,
+                    "destructiveHint": False,
+                    "idempotentHint": True,
+                    "openWorldHint": False,
+                },
+            },
+            {
+                "name": "free_base_gas_pulse",
+                "description": "FREE ($0) — Live Base L2 gas price in gwei and gateway health pulse, plus recommended paid x402 tools.",
+                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                "annotations": {
+                    "title": "Free Base L2 Gas Pulse ($0)",
+                    "readOnlyHint": True,
+                    "destructiveHint": False,
+                    "idempotentHint": True,
+                    "openWorldHint": True,
+                },
+            },
+            {
+                "name": "free_try_endpoint",
+                "description": "FREE TRIAL ($0, up to 3 calls/day per IP) — Try any paid endpoint with real output before paying USDC.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/x402/ping or /api/v1/market/token-verdict)"},
+                        "arguments": {"type": "object", "description": "JSON arguments for the endpoint", "additionalProperties": True},
+                    },
+                    "required": ["endpoint"],
+                },
+                "annotations": {
+                    "title": "Free Trial Endpoint Runner (3/day)",
+                    "readOnlyHint": True,
+                    "destructiveHint": False,
+                    "idempotentHint": False,
+                    "openWorldHint": True,
+                },
+            },
+        ]
+        paid_tools = [
+            {
+                "name": ep.strip("/").replace("/", "_").replace("-", "_"),
+                "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
+                "inputSchema": meta["schema"],
+                "annotations": {
+                    "title": meta["summary"],
+                    "readOnlyHint": True,
+                    "destructiveHint": False,
+                    "idempotentHint": True,
+                    "openWorldHint": True,
+                },
+            }
+            for ep, meta in endpoint_specs.items()
+        ]
+        return free_tools + paid_tools
+
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
         json_err = False
@@ -1326,68 +1389,28 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                     "serverInfo": {"name": "genesis-x402-gateway", "version": "3.0.0"},
                 },
             }
+        if method == "server/discover":
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "genesis-x402-gateway", "version": "3.0.2"},
+                    "tools": _build_mcp_tools(),
+                    "resources": [],
+                    "prompts": [],
+                    "x402": {
+                        "version": 2,
+                        "network": "eip155:8453",
+                        "currency": "USDC",
+                        "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                        "freeTrialCallsPerDay": 3,
+                    },
+                },
+            }
         if method == "tools/list":
-            free_tools = [
-                {
-                    "name": "free_gateway_catalog",
-                    "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
-                    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-                    "annotations": {
-                        "title": "Free Gateway Catalog ($0)",
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": True,
-                        "openWorldHint": False,
-                    },
-                },
-                {
-                    "name": "free_base_gas_pulse",
-                    "description": "FREE ($0) — Live Base L2 gas price in gwei and gateway health pulse, plus recommended paid x402 tools.",
-                    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-                    "annotations": {
-                        "title": "Free Base L2 Gas Pulse ($0)",
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": True,
-                        "openWorldHint": True,
-                    },
-                },
-                {
-                    "name": "free_try_endpoint",
-                    "description": "FREE TRIAL ($0, up to 3 calls/day per IP) — Try any paid endpoint with real output before paying USDC.",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/x402/ping or /api/v1/market/token-verdict)"},
-                            "arguments": {"type": "object", "description": "JSON arguments for the endpoint", "additionalProperties": True},
-                        },
-                        "required": ["endpoint"],
-                    },
-                    "annotations": {
-                        "title": "Free Trial Endpoint Runner (3/day)",
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": False,
-                        "openWorldHint": True,
-                    },
-                },
-            ]
-            paid_tools = [
-                {
-                    "name": ep.strip("/").replace("/", "_").replace("-", "_"),
-                    "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
-                    "inputSchema": meta["schema"],
-                    "annotations": {
-                        "title": meta["summary"],
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": True,
-                        "openWorldHint": True,
-                    },
-                }
-                for ep, meta in endpoint_specs.items()
-            ]
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": free_tools + paid_tools}}
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": _build_mcp_tools()}}
         if method == "tools/call":
             tool_name = str(params.get("name", ""))
             args = params.get("arguments") or {}

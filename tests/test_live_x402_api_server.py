@@ -183,11 +183,17 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(mcp_unknown.status_code, 200)
         self.assertIn("error", mcp_unknown.json())
 
+        mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
+        self.assertEqual(mcp_discover.status_code, 200)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 17)
+        self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
+
         stats = client.get("/stats")
         self.assertEqual(stats.status_code, 200)
         s_json = stats.json()
         self.assertEqual(s_json["mcp_methods"].get("tools/list"), 1)
         self.assertEqual(s_json["mcp_methods"].get("tools/call"), 1)
+        self.assertEqual(s_json["mcp_methods"].get("server/discover"), 1)
         self.assertEqual(s_json["mcp_methods"].get("ping"), 1)
         self.assertEqual(s_json["mcp_methods"].get("notifications/initialized"), 1)
         self.assertEqual(s_json["mcp_tool_calls"].get("api_v1_x402_ping"), 1)
