@@ -537,6 +537,25 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(st2["trial_exhausted_402"], 1)
         self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 3)
 
+        # 9. Rutas de descubrimiento apibase-style + GET /api/v1/discover
+        for path in [
+            "/.well-known/x402-payment.json",
+            "/.well-known/openapi.json",
+            "/.well-known/site-facts.json",
+            "/.well-known/ai-catalog.json",
+            "/.well-known/api-catalog",
+            "/mcp/server-card",
+            "/.well-known/oauth-authorization-server/mcp",
+        ]:
+            resp = client.get(path)
+            self.assertEqual(resp.status_code, 200, f"Failed on {path}")
+
+        disc = client.get("/api/v1/discover?intent=token&max_price_usd=0.02")
+        self.assertEqual(disc.status_code, 200)
+        disc_json = disc.json()
+        self.assertGreaterEqual(disc_json["count"], 1)
+        self.assertEqual(disc_json["matches"][0]["endpoint"], "/api/v1/market/token-verdict")
+
 
 if __name__ == "__main__":
     unittest.main()

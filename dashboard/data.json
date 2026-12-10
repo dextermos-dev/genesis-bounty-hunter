@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T10:14:46.975243+00:00",
+  "updated_at": "2026-12-10T10:44:09.639066+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T10:14:46.975243+00:00",
+    "last_audit": "2026-12-10T10:44:09.639066+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,10 +118,10 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 141,
-    "page_and_discovery_hits": 33,
-    "mcp_hits": 54,
-    "x402_challenges_issued": 29,
+    "total_requests": 270,
+    "page_and_discovery_hits": 40,
+    "mcp_hits": 103,
+    "x402_challenges_issued": 51,
     "trial_calls_total": 0,
     "trial_exhausted_402": 0,
     "trial_endpoints": {},
@@ -143,21 +143,21 @@
       "/api/v1/agent/domain-enrich": 0.004
     },
     "top_paths": {
-      "/mcp": 54,
-      "/health": 17,
-      "/": 14,
+      "/mcp": 103,
+      "/health": 22,
+      "/": 18,
       "/.well-known/glama.json": 6,
-      "/api/v1/agent/injection-check": 3,
-      "/api/v1/agent/web-extract": 3,
-      "/api/v1/agent/web-search": 3,
+      "/api/v1/agent/injection-check": 6,
+      "/api/v1/agent/web-extract": 6,
+      "/api/v1/agent/web-search": 6,
+      "/api/v1/market/token-verdict": 5,
+      "/api/v1/market/signals-15m": 5,
+      "/api/v1/shield/url": 5,
+      "/api/v1/shield/threat": 5,
+      "/api/v1/audit/anchor": 4,
+      "/api/v1/market/early-protocols": 4,
       "/robots.txt": 3,
-      "/api/v1/market/token-verdict": 2,
-      "/api/v1/market/signals-15m": 2,
-      "/api/v1/shield/url": 2,
-      "/api/v1/shield/threat": 2,
-      "/llms.txt": 2,
-      "/.well-known/oauth-protected-resource/mcp": 2,
-      "/.well-known/x402": 1
+      "/api/v1/market/funding-board": 3
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -189,7 +189,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1796896760",
+    "current_started_at": "1796897730",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -307,6 +307,51 @@
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
+        ]
+      },
+      "1796897730": {
+        "total_requests": 129,
+        "page_and_discovery_hits": 7,
+        "mcp_hits": 49,
+        "x402_challenges_issued": 22,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 49,
+          "/health": 5,
+          "/": 4,
+          "/api/v1/agent/web-extract": 3,
+          "/api/v1/agent/injection-check": 3,
+          "/api/v1/agent/web-search": 3,
+          "/api/v1/audit/anchor": 3,
+          "/api/v1/market/early-protocols": 3,
+          "/api/v1/market/funding-board": 3,
+          "/api/v1/market/signals-15m": 3,
+          "/api/v1/market/token-verdict": 3,
+          "/api/v1/shield/threat": 3,
+          "/api/v1/shield/url": 3,
+          "/api/v1/x402/ping": 3,
+          "/asset-manifest.json": 1
+        },
+        "recent_user_agents": [
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "python-httpx/0.28.1",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "vektor-mcp-inventory/0.1 (read-only tools/list; no tool calls)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "undici",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "python-requests/2.34.2",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "EveryMCP-Probe/1.0 (+https://everymcp.ai/probe)",
+          "mcphub-probe/0.1 (+contact@dokore.fr)",
+          "Talaria",
+          "grid-station",
+          "node",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)"
         ]
       }
     }

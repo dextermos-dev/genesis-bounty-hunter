@@ -1078,6 +1078,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 
     @app.get("/.well-known/x402")
     @app.get("/.well-known/x402.json")
+    @app.get("/.well-known/x402-payment.json")
     def well_known_x402():
         return {
             "x402Version": 2,
@@ -1127,12 +1128,15 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "- Free trial (3 calls/day per IP, no key): append `?trial=1` to any endpoint or call MCP tool `free_try_endpoint`.",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- Connect via MCP: `npx -y genesis-x402-mcp` or `https://genesis-x402-gateway.onrender.com/mcp`",
-            "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json",
-            "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402",
+            "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json (alias `/.well-known/openapi.json`)",
+            "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402 (aliases `/.well-known/x402-payment.json`, `/.well-known/ai-catalog.json`)",
+            "- Intent discovery (free): `GET https://genesis-x402-gateway.onrender.com/api/v1/discover?intent=&max_price_usd=`",
+            "- Site facts: https://genesis-x402-gateway.onrender.com/.well-known/site-facts.json",
             "",
             "## Free MCP Tools ($0)",
             "- `free_gateway_catalog`: Full endpoint catalog, USDC pricing, and payment instructions.",
             "- `free_base_gas_pulse`: Live Base L2 gas price in gwei and gateway health pulse.",
+            "- `free_try_endpoint`: Free trial runner (up to 3 calls/day per IP) for any paid endpoint.",
             "",
             "## Paid Endpoints",
         ]
@@ -1171,6 +1175,8 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 
     @app.get("/.well-known/oauth-protected-resource")
     @app.get("/.well-known/oauth-protected-resource/mcp")
+    @app.get("/.well-known/oauth-authorization-server")
+    @app.get("/.well-known/oauth-authorization-server/mcp")
     def oauth_protected_resource():
         return {
             "resource": "https://genesis-x402-gateway.onrender.com/mcp",
@@ -1184,6 +1190,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 
     @app.get("/.well-known/mcp.json")
     @app.get("/.well-known/mcp/server-card.json")
+    @app.get("/mcp/server-card")
     def mcp_server_card():
         return {
             "serverInfo": {
@@ -1203,6 +1210,85 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
                 "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             },
         }
+
+    @app.get("/.well-known/openapi.json", include_in_schema=False)
+    def well_known_openapi():
+        return app.openapi()
+
+    @app.get("/.well-known/site-facts.json", include_in_schema=False)
+    def well_known_site_facts():
+        return {
+            "name": "Genesis Sovereign x402 Data & Security Gateway",
+            "version": "3.0.2",
+            "base_url": "https://genesis-x402-gateway.onrender.com",
+            "mcp_endpoint": "https://genesis-x402-gateway.onrender.com/mcp",
+            "npm_package": "genesis-x402-mcp",
+            "protocol": "RFC-x402 v2",
+            "network": "eip155:8453",
+            "asset": "USDC",
+            "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "paid_endpoints_count": len(endpoint_specs),
+            "free_mcp_tools_count": 3,
+            "free_trial_limit_per_day": 3,
+            "min_price_usdc": min(server_instance.ENDPOINT_PRICING.values()),
+            "max_price_usdc": max(server_instance.ENDPOINT_PRICING.values()),
+        }
+
+    @app.get("/.well-known/ai-catalog.json", include_in_schema=False)
+    @app.get("/.well-known/api-catalog", include_in_schema=False)
+    def well_known_ai_catalog():
+        base = "https://genesis-x402-gateway.onrender.com"
+        return {
+            "catalog_version": "1.0",
+            "provider": "Genesis Sovereign AI",
+            "base_url": base,
+            "mcp_endpoint": f"{base}/mcp",
+            "openapi_url": f"{base}/openapi.json",
+            "llms_txt": f"{base}/llms.txt",
+            "payment": {"protocol": "x402", "version": 2, "network": "eip155:8453", "asset": "USDC", "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET},
+            "tools": [
+                {
+                    "id": ep.strip("/").replace("/", "_").replace("-", "_"),
+                    "endpoint": ep,
+                    "url": f"{base}{ep}",
+                    "method": "POST",
+                    "price_usd": meta["price"],
+                    "summary": meta["summary"],
+                    "description": meta["description"],
+                    "input_schema": meta["schema"],
+                }
+                for ep, meta in endpoint_specs.items()
+            ],
+        }
+
+    @app.get("/api/v1/discover")
+    def discover_tools(intent: str = "", max_price_usd: Optional[float] = None, limit: int = 10):
+        q = (intent or "").strip().lower()
+        terms = [t for t in re.split(r"\s+", q) if t]
+        matches: List[Dict[str, Any]] = []
+        for ep, meta in endpoint_specs.items():
+            price = float(meta["price"])
+            if max_price_usd is not None and price > max_price_usd:
+                continue
+            haystack = f"{ep} {meta['summary']} {meta['description']}".lower()
+            score = sum(2 if t in ep.lower() else 1 for t in terms if t in haystack) if terms else 1
+            if terms and score == 0:
+                continue
+            matches.append(
+                {
+                    "score": score,
+                    "endpoint": ep,
+                    "url": f"https://genesis-x402-gateway.onrender.com{ep}",
+                    "mcp_tool": ep.strip("/").replace("/", "_").replace("-", "_"),
+                    "price_usd": price,
+                    "trial_url": f"https://genesis-x402-gateway.onrender.com{ep}?trial=1",
+                    "summary": meta["summary"],
+                    "description": meta["description"],
+                }
+            )
+        matches.sort(key=lambda m: (-m["score"], m["price_usd"]))
+        bounded_limit = min(20, max(1, int(limit or 10)))
+        return {"query": intent, "max_price_usd": max_price_usd, "count": len(matches[:bounded_limit]), "matches": matches[:bounded_limit]}
 
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
@@ -1498,7 +1584,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
