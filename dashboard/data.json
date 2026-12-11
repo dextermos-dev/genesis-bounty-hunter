@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T15:36:51.635796+00:00",
+  "updated_at": "2026-12-11T07:19:54.543484+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-10T15:36:51.635796+00:00",
+    "last_audit": "2026-12-11T07:19:54.543484+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,25 +118,51 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 1018,
-    "page_and_discovery_hits": 166,
-    "mcp_hits": 442,
-    "x402_challenges_issued": 198,
+    "total_requests": 2836,
+    "page_and_discovery_hits": 408,
+    "mcp_hits": 1270,
+    "x402_challenges_issued": 656,
     "trial_calls_total": 0,
     "trial_exhausted_402": 0,
     "trial_endpoints": {},
     "mcp_methods": {
-      "initialize": 37,
-      "notifications/initialized": 29,
-      "tools/list": 22,
-      "server/discover": 4,
-      "signal_lab/audit_probe_unknown_method": 1
+      "initialize": 318,
+      "notifications/initialized": 250,
+      "tools/list": 208,
+      "server/discover": 62,
+      "tools/call": 20,
+      "resources/list": 4,
+      "prompts/list": 4,
+      "bursia/no_existe": 4,
+      "notification": 3,
+      "ping": 2,
+      "signal_lab/audit_probe_unknown_method": 1,
+      "mcp-index/does-not-exist": 1,
+      "tasks/get": 1,
+      "GetTask": 1,
+      "message/send": 1
     },
-    "mcp_tool_calls": {},
+    "mcp_tool_calls": {
+      "free_gateway_catalog": 5,
+      "free_try_endpoint": 4,
+      "api_v1_x402_ping": 4,
+      "free_base_gas_pulse": 3,
+      "api_v1_market_early_protocols": 1,
+      "api_v1_market_funding_board": 1,
+      "__mcp_index_nonexistent__": 1,
+      "__verifymcp_auth_probe_2e0a3f2dfebb95f0__": 1
+    },
     "mcp_errors": {
-      "method_not_found:signal_lab/audit_probe_unknown_method": 1
+      "method_not_found:bursia/no_existe": 4,
+      "method_not_found:signal_lab/audit_probe_unknown_method": 1,
+      "method_not_found:mcp-index/does-not-exist": 1,
+      "method_not_found:tasks/get": 1,
+      "method_not_found:GetTask": 1,
+      "method_not_found:message/send": 1,
+      "method_not_found:SendMessage": 1,
+      "method_not_found:toolhand/no-such-method": 1
     },
-    "endpoints_count": 14,
+    "endpoints_count": 17,
     "pricing": {
       "/api/v1/x402/ping": 0.001,
       "/api/v1/agent/injection-check": 0.002,
@@ -151,24 +177,27 @@
       "/api/v1/audit/anchor": 0.02,
       "/api/v1/base/wallet-intel": 0.004,
       "/api/v1/github/repo-audit": 0.005,
-      "/api/v1/agent/domain-enrich": 0.004
+      "/api/v1/agent/domain-enrich": 0.004,
+      "/api/v1/base/tx-preflight": 0.005,
+      "/api/v1/agent/package-trust": 0.004,
+      "/api/v1/mcp/audit-server": 0.005
     },
     "top_paths": {
-      "/mcp": 442,
-      "/": 65,
-      "/health": 62,
-      "/favicon.ico": 27,
-      "/.well-known/glama.json": 22,
-      "/api/v1/agent/injection-check": 21,
-      "/robots.txt": 21,
-      "/api/v1/agent/web-extract": 19,
-      "/api/v1/agent/web-search": 19,
-      "/api/v1/market/signals-15m": 18,
-      "/api/v1/audit/anchor": 17,
-      "/api/v1/x402/ping": 17,
-      "/llms.txt": 16,
-      "/openapi.json": 13,
-      "/api/v1/market/token-verdict": 11
+      "/mcp": 1270,
+      "/": 130,
+      "/api/v1/agent/injection-check": 72,
+      "/api/v1/agent/web-search": 69,
+      "/api/v1/agent/web-extract": 68,
+      "/api/v1/market/signals-15m": 67,
+      "/api/v1/x402/ping": 67,
+      "/health": 65,
+      "/api/v1/audit/anchor": 65,
+      "/api/v1/market/token-verdict": 60,
+      "/api/v1/market/early-protocols": 59,
+      "/api/v1/market/funding-board": 58,
+      "/api/v1/shield/threat": 56,
+      "/.well-known/glama.json": 54,
+      "/api/v1/shield/url": 54
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -200,7 +229,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1796910609",
+    "current_started_at": "1796973568",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -456,10 +485,10 @@
         ]
       },
       "1796910609": {
-        "total_requests": 235,
-        "page_and_discovery_hits": 35,
+        "total_requests": 238,
+        "page_and_discovery_hits": 36,
         "mcp_hits": 101,
-        "x402_challenges_issued": 60,
+        "x402_challenges_issued": 61,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
@@ -478,16 +507,16 @@
         "revenue_collected_usd": 0.0,
         "top_paths": {
           "/mcp": 101,
-          "/health": 21,
-          "/": 17,
+          "/health": 22,
+          "/": 18,
           "/.well-known/glama.json": 8,
           "/robots.txt": 7,
           "/api/status": 6,
           "/api/v1/agent/injection-check": 6,
+          "/api/v1/agent/web-extract": 6,
           "/api/v1/audit/anchor": 6,
           "/api/v1/market/early-protocols": 6,
           "/api/v1/x402/ping": 6,
-          "/api/v1/agent/web-extract": 5,
           "/api/v1/agent/web-search": 5,
           "/api/v1/market/funding-board": 5,
           "/api/v1/market/signals-15m": 5,
@@ -510,10 +539,135 @@
           "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KH",
           "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)"
         ]
+      },
+      "1796917359": {
+        "total_requests": 1811,
+        "page_and_discovery_hits": 239,
+        "mcp_hits": 828,
+        "x402_challenges_issued": 457,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "mcp_methods": {
+          "initialize": 281,
+          "notifications/initialized": 221,
+          "tools/list": 186,
+          "server/discover": 58,
+          "tools/call": 20,
+          "resources/list": 4,
+          "prompts/list": 4,
+          "bursia/no_existe": 4,
+          "notification": 3,
+          "ping": 2,
+          "mcp-index/does-not-exist": 1,
+          "tasks/get": 1,
+          "GetTask": 1,
+          "message/send": 1,
+          "SendMessage": 1
+        },
+        "mcp_tool_calls": {
+          "free_gateway_catalog": 5,
+          "free_try_endpoint": 4,
+          "api_v1_x402_ping": 4,
+          "free_base_gas_pulse": 3,
+          "api_v1_market_early_protocols": 1,
+          "api_v1_market_funding_board": 1,
+          "__mcp_index_nonexistent__": 1,
+          "__verifymcp_auth_probe_2e0a3f2dfebb95f0__": 1
+        },
+        "mcp_errors": {
+          "method_not_found:bursia/no_existe": 4,
+          "method_not_found:mcp-index/does-not-exist": 1,
+          "method_not_found:tasks/get": 1,
+          "method_not_found:GetTask": 1,
+          "method_not_found:message/send": 1,
+          "method_not_found:SendMessage": 1,
+          "method_not_found:toolhand/no-such-method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 828,
+          "/": 62,
+          "/api/v1/agent/injection-check": 51,
+          "/api/v1/shield/threat": 50,
+          "/api/v1/x402/ping": 50,
+          "/api/v1/agent/web-search": 50,
+          "/api/v1/shield/url": 49,
+          "/api/v1/market/funding-board": 49,
+          "/api/v1/market/signals-15m": 49,
+          "/api/v1/market/token-verdict": 49,
+          "/api/v1/agent/web-extract": 48,
+          "/api/v1/audit/anchor": 48,
+          "/api/v1/market/early-protocols": 48,
+          "/openapi.json": 40,
+          "/.well-known/glama.json": 32
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "RNWY-ToolListRead/1.2 (+https://rnwy.com/methodology)",
+          "agent-tools.cloud-crawler/0.1 (+https://agent-tools.cloud/bot)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Mozilla/5.0 (compatible; x402scan/1.0; +https://x402.org)",
+          "Mozilla/5.0 (compatible; AgentCashDiscovery/1.0)",
+          "node",
+          "ConnectorRank/0.1 (daily MCP health check; initialize + tools/list only)",
+          "python-httpx2/2.9.1",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "mcptry.com indexer (+https://mcptry.com/about)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "unknown",
+          "Glama/1.0 (+https://glama.ai/bot)"
+        ]
+      },
+      "1796973568": {
+        "total_requests": 4,
+        "page_and_discovery_hits": 2,
+        "mcp_hits": 0,
+        "x402_challenges_issued": 0,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "mcp_methods": {},
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/": 2,
+          "/health": 2
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "curl/8.7.1",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
       }
     }
   },
   "radar_opportunities": [
+    {
+      "opportunity_id": "gh-web3-6920954312",
+      "title": "External security report (2026-12-09): gas-guard band, swallowed out-of-gas, upward fallbacks, bridge native-ETH paths",
+      "category": "GITHUB_DEV",
+      "network": "ethereum",
+      "classification": "CONFIRMADA",
+      "expected_value_usd": 92.0,
+      "score": 71.0,
+      "evaluated_at": "2026-12-10T18:09:24.620031+00:00"
+    },
+    {
+      "opportunity_id": "gh-web3-6923599800",
+      "title": "[API Integration Bounty] AUREN Zero-Dependency Risk Monitor ($25 USDC)",
+      "category": "GITHUB_DEV",
+      "network": "base",
+      "classification": "CONFIRMADA",
+      "expected_value_usd": 23.0,
+      "score": 71.0,
+      "evaluated_at": "2026-12-10T18:09:24.615860+00:00"
+    },
     {
       "opportunity_id": "gh-web3-6916373218",
       "title": "🪙 [Web3] [Bounty $3000] Fix ttnn.linear fused-bias reads fo",
@@ -613,26 +767,6 @@
       "expected_value_usd": 6000.0,
       "score": 71.0,
       "evaluated_at": "2026-12-10T06:26:42.219093+00:00"
-    },
-    {
-      "opportunity_id": "devpost-32026",
-      "title": "Hackathon: Open Agentic Web Challenge",
-      "category": "GITHUB_DEV",
-      "network": "base",
-      "classification": "CONFIRMADA",
-      "expected_value_usd": 2000.0,
-      "score": 71.0,
-      "evaluated_at": "2026-12-10T06:26:42.217955+00:00"
-    },
-    {
-      "opportunity_id": "devpost-31572",
-      "title": "Hackathon: Codegeist 2026: Build with context. Ship with confidence.",
-      "category": "GITHUB_DEV",
-      "network": "base",
-      "classification": "CONFIRMADA",
-      "expected_value_usd": 24000.0,
-      "score": 71.0,
-      "evaluated_at": "2026-12-10T06:26:42.216709+00:00"
     }
   ],
   "three_tracks": {
@@ -640,8 +774,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.0,
-      "total_requests": 1018,
-      "mcp_hits": 442
+      "total_requests": 2836,
+      "mcp_hits": 1270
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
