@@ -64,6 +64,9 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/wallet-intel": 0.004,
         "/api/v1/github/repo-audit": 0.005,
         "/api/v1/agent/domain-enrich": 0.004,
+        "/api/v1/base/tx-preflight": 0.005,
+        "/api/v1/agent/package-trust": 0.004,
+        "/api/v1/mcp/audit-server": 0.005,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -621,6 +624,235 @@ class LiveX402MicroServiceServer:
             http_info = {"error": str(exc)}
         return {"domain": clean, "resolved_ips": resolved_ips, "http": http_info}
 
+    def _preflight_base_tx(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        to_addr = str(payload.get("to") or "").strip()
+        from_addr = str(payload.get("from") or "").strip()
+        data_hex = str(payload.get("data") or "0x").strip()
+        value_wei = str(payload.get("value_wei") or "0").strip()
+        if not re.fullmatch(r"0x[a-fA-F0-9]{40}", to_addr):
+            return {"ok": False, "verdict": "BLOCK", "error": "Valid EVM 'to' address (0x...) is required"}
+
+        selectors = {
+            "0x095ea7b3": "ERC20.approve(spender,amount)",
+            "0xa22cb465": "NFT.setApprovalForAll(operator,approved)",
+            "0xd505accf": "ERC20Permit.permit(...)",
+            "0x36c78516": "Permit2.approve(token,spender,amount,expiration)",
+            "0x23b872dd": "ERC20.transferFrom(from,to,amount)",
+            "0xa9059cbb": "ERC20.transfer(to,amount)",
+        }
+        sig = data_hex[:10].lower() if data_hex.startswith("0x") and len(data_hex) >= 10 else "0x"
+        decoded_action = selectors.get(sig, "native_transfer" if data_hex in ("0x", "") else f"contract_call:{sig}")
+        risk_reasons: List[str] = []
+        spender = ""
+        if sig in ("0x095ea7b3", "0xa22cb465") and len(data_hex) >= 74:
+            spender = "0x" + data_hex[34:74].lower()
+            if sig == "0x095ea7b3" and len(data_hex) >= 138 and data_hex[74:138].lower().startswith("ffffffff"):
+                risk_reasons.append("unlimited_erc20_approval")
+            elif sig == "0xa22cb465":
+                risk_reasons.append("nft_set_approval_for_all")
+        elif sig in ("0xd505accf", "0x36c78516"):
+            risk_reasons.append("offchain_or_permit2_approval")
+
+        is_contract = False
+        simulation_ok = True
+        sim_error = ""
+        try:
+            code_res = requests.post(
+                self.rpc_url,
+                json={"jsonrpc": "2.0", "id": 1, "method": "eth_getCode", "params": [to_addr, "latest"]},
+                timeout=8,
+            ).json()
+            code = str(code_res.get("result") or "0x")
+            is_contract = code not in ("0x", "0x0", "")
+            if is_contract:
+                call_obj: Dict[str, Any] = {"to": to_addr, "data": data_hex if data_hex.startswith("0x") else "0x"}
+                if re.fullmatch(r"0x[a-fA-F0-9]{40}", from_addr):
+                    call_obj["from"] = from_addr
+                if value_wei.isdigit() and int(value_wei) > 0:
+                    call_obj["value"] = hex(int(value_wei))
+                sim_res = requests.post(
+                    self.rpc_url,
+                    json={"jsonrpc": "2.0", "id": 2, "method": "eth_call", "params": [call_obj, "latest"]},
+                    timeout=8,
+                ).json()
+                if "error" in sim_res:
+                    simulation_ok = False
+                    sim_error = str((sim_res["error"] or {}).get("message") or "execution reverted")
+                    risk_reasons.append("eth_call_reverted")
+        except Exception as exc:
+            sim_error = f"rpc_unavailable:{exc}"
+
+        goplus_flags: List[str] = []
+        for check_addr in [a for a in (to_addr, spender) if re.fullmatch(r"0x[a-fA-F0-9]{40}", a)]:
+            try:
+                gp = requests.get(
+                    f"https://api.gopluslabs.io/api/v1/address_security/{check_addr}?chain_id=8453",
+                    timeout=8,
+                ).json()
+                sec = gp.get("result") or {}
+                for k in ("phishing_activities", "honeypot_related_address", "stealing_attack", "blackmail_activities", "cybercrime"):
+                    if str(sec.get(k, "0")) == "1":
+                        goplus_flags.append(f"{check_addr[:10]}:{k}")
+            except Exception:
+                pass
+
+        if goplus_flags:
+            verdict = "BLOCK"
+            risk_reasons.extend(goplus_flags)
+        elif not simulation_ok or risk_reasons:
+            verdict = "WARN"
+        else:
+            verdict = "SAFE"
+
+        return {
+            "ok": True,
+            "network": "base-mainnet (8453)",
+            "to": to_addr,
+            "spender": spender or None,
+            "is_contract": is_contract,
+            "decoded_action": decoded_action,
+            "simulation_ok": simulation_ok,
+            "simulation_error": sim_error or None,
+            "verdict": verdict,
+            "risk_reasons": risk_reasons,
+        }
+
+    def _audit_package_trust(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        eco = str(payload.get("ecosystem") or "npm").strip().lower()
+        name = str(payload.get("name") or "").strip()
+        version = str(payload.get("version") or "").strip()
+        if not name or eco not in ("npm", "pypi"):
+            return {"ok": False, "error": "Provide ecosystem ('npm' or 'pypi') and package name"}
+
+        meta_info: Dict[str, Any] = {}
+        has_install_scripts = False
+        latest_version = ""
+        license_name = ""
+        try:
+            if eco == "npm":
+                reg = requests.get(f"https://registry.npmjs.org/{name}", timeout=8)
+                if reg.status_code != 200:
+                    return {"ok": False, "ecosystem": eco, "name": name, "error": f"npm status {reg.status_code}"}
+                j = reg.json()
+                latest_version = str((j.get("dist-tags") or {}).get("latest") or "")
+                ver_obj = (j.get("versions") or {}).get(version or latest_version) or {}
+                scripts = ver_obj.get("scripts") or {}
+                has_install_scripts = any(k in scripts for k in ("preinstall", "install", "postinstall"))
+                license_name = str(j.get("license") or ver_obj.get("license") or "")
+                meta_info = {
+                    "versions_count": len(j.get("versions") or {}),
+                    "created_at": (j.get("time") or {}).get("created"),
+                    "modified_at": (j.get("time") or {}).get("modified"),
+                }
+            else:
+                reg = requests.get(f"https://pypi.org/pypi/{name}/json", timeout=8)
+                if reg.status_code != 200:
+                    return {"ok": False, "ecosystem": eco, "name": name, "error": f"pypi status {reg.status_code}"}
+                j = reg.json()
+                info = j.get("info") or {}
+                latest_version = str(info.get("version") or "")
+                license_name = str(info.get("license") or "")
+                meta_info = {"versions_count": len(j.get("releases") or {}), "author": info.get("author")}
+        except Exception as exc:
+            return {"ok": False, "ecosystem": eco, "name": name, "error": str(exc)}
+
+        vulns: List[str] = []
+        try:
+            osv_eco = "npm" if eco == "npm" else "PyPI"
+            osv_q: Dict[str, Any] = {"package": {"name": name, "ecosystem": osv_eco}}
+            if version or latest_version:
+                osv_q["version"] = version or latest_version
+            osv = requests.post("https://api.osv.dev/v1/query", json=osv_q, timeout=8).json()
+            vulns = [str(v.get("id")) for v in (osv.get("vulns") or [])[:10]]
+        except Exception:
+            pass
+
+        verdict = "RISKY" if vulns else ("WARN" if has_install_scripts or meta_info.get("versions_count", 0) <= 1 else "TRUSTED")
+        return {
+            "ok": True,
+            "ecosystem": eco,
+            "name": name,
+            "checked_version": version or latest_version,
+            "latest_version": latest_version,
+            "license": license_name,
+            "has_install_scripts": has_install_scripts,
+            "osv_vuln_count": len(vulns),
+            "osv_vuln_ids": vulns,
+            "verdict": verdict,
+            **meta_info,
+        }
+
+    def _audit_remote_mcp_server(self, raw_url: str) -> Dict[str, Any]:
+        target = str(raw_url or "").strip()
+        if not self._is_public_http_url(target):
+            return {"ok": False, "error": "Valid public HTTP(S) MCP endpoint URL is required"}
+
+        parsed = urlparse(target)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        try:
+            init_r = requests.post(
+                target,
+                json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                headers={"Content-Type": "application/json"},
+                timeout=8,
+            )
+            init_ok = init_r.status_code == 200 and "result" in init_r.json()
+            list_r = requests.post(
+                target,
+                json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+                headers={"Content-Type": "application/json"},
+                timeout=8,
+            )
+            list_json = list_r.json() if list_r.status_code == 200 else {}
+            tools = ((list_json.get("result") or {}).get("tools")) or []
+        except Exception as exc:
+            return {"ok": False, "url": target, "error": str(exc)}
+
+        raw_tools_bytes = len(json.dumps(tools))
+        est_tokens = round(raw_tools_bytes / 4)
+        poisoned_tools: List[str] = []
+        missing_annotations = 0
+        for t in tools:
+            desc = str(t.get("description") or "")
+            if not self._check_prompt_injection(desc).get("safe", True):
+                poisoned_tools.append(str(t.get("name") or "unknown"))
+            ann = t.get("annotations") or {}
+            if "readOnlyHint" not in ann:
+                missing_annotations += 1
+
+        well_known_hits = {}
+        for wk in ("/.well-known/mcp/server-card.json", "/.well-known/oauth-protected-resource", "/.well-known/x402"):
+            try:
+                well_known_hits[wk] = requests.get(f"{origin}{wk}", timeout=4).status_code == 200
+            except Exception:
+                well_known_hits[wk] = False
+
+        score = 100
+        if not init_ok:
+            score -= 30
+        if poisoned_tools:
+            score -= 45
+        if est_tokens > 3500:
+            score -= 15
+        if missing_annotations > 0:
+            score -= min(20, missing_annotations * 3)
+        score = max(0, score)
+        grade = "A" if score >= 90 else ("B" if score >= 75 else ("C" if score >= 55 else "F"))
+
+        return {
+            "ok": True,
+            "url": target,
+            "initialize_ok": init_ok,
+            "tools_count": len(tools),
+            "tools_list_bytes": raw_tools_bytes,
+            "estimated_context_tokens": est_tokens,
+            "poisoned_tools": poisoned_tools,
+            "missing_readonly_annotations": missing_annotations,
+            "well_known_discovery": well_known_hits,
+            "score": score,
+            "grade": grade,
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -840,6 +1072,16 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/domain-enrich":
             dom = str(payload.get("domain", payload.get("url", "")))
             result = self._get_cached(f"domain:{dom.lower()}", lambda: self._fetch_domain_enrich(dom))
+        elif endpoint == "/api/v1/base/tx-preflight":
+            result = self._preflight_base_tx(payload)
+        elif endpoint == "/api/v1/agent/package-trust":
+            eco = str(payload.get("ecosystem", "npm"))
+            pkg = str(payload.get("name", ""))
+            ver = str(payload.get("version", ""))
+            result = self._get_cached(f"pkg:{eco}:{pkg}:{ver}", lambda: self._audit_package_trust(payload))
+        elif endpoint == "/api/v1/mcp/audit-server":
+            mcp_u = str(payload.get("url", ""))
+            result = self._get_cached(f"mcpaudit:{mcp_u}", lambda: self._audit_remote_mcp_server(mcp_u))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1025,6 +1267,45 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"domain": {"type": "string", "description": "Domain name or URL (e.g. stripe.com)"}},
                 "required": ["domain"],
+            },
+        },
+        "/api/v1/base/tx-preflight": {
+            "summary": "Base L2 Tx Preflight & Approval Risk ($0.005)",
+            "description": "Decode calldata, simulate eth_call on Base L2, and check GoPlus address security before signing.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "to": {"type": "string", "description": "Target EVM address (0x...)"},
+                    "data": {"type": "string", "description": "Calldata hex (0x...)"},
+                    "from": {"type": "string", "description": "Optional sender address"},
+                    "value_wei": {"type": "string", "description": "Optional ETH value in wei"},
+                },
+                "required": ["to"],
+            },
+        },
+        "/api/v1/agent/package-trust": {
+            "summary": "npm / PyPI Package CVE & Install-Script Audit ($0.004)",
+            "description": "Check npm or PyPI package against OSV.dev CVEs, version count, and pre/postinstall hooks.",
+            "price": "0.004",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "ecosystem": {"type": "string", "description": "npm or pypi"},
+                    "name": {"type": "string", "description": "Package name"},
+                    "version": {"type": "string", "description": "Optional version"},
+                },
+                "required": ["ecosystem", "name"],
+            },
+        },
+        "/api/v1/mcp/audit-server": {
+            "summary": "Remote MCP Server Security & Context-Bloat Audit ($0.005)",
+            "description": "Audit a remote MCP endpoint for context-window token bloat, tool poisoning, annotations, and discovery cards.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Public https://.../mcp URL"}},
+                "required": ["url"],
             },
         },
     }
@@ -1365,7 +1646,7 @@ function runTrial(url, body) {{
         paid_tools = [
             {
                 "name": ep.strip("/").replace("/", "_").replace("-", "_"),
-                "description": f"{meta['summary']} (${meta['price']} USDC on Base via x402). {meta['description']}",
+                "description": f"${meta['price']} USDC (Base): {meta['description']}",
                 "inputSchema": meta["schema"],
                 "annotations": {
                     "title": meta["summary"],
