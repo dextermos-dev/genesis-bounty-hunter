@@ -796,6 +796,43 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
         self.assertEqual(opps[0].net_reward_value, 120.0)
         self.assertTrue(opps[0].contract_verified)
 
+    def test_direct_zero_kyc_repos_scanner(self):
+        class FakeResp:
+            status_code = 200
+            def __init__(self, data):
+                self._data = data
+            def json(self):
+                return self._data
+
+        sample_issues = [
+            {
+                "number": 10,
+                "title": "[WALLET] Register test payout identity",
+                "body": "Register wallet",
+                "html_url": "https://github.com/Scottcjn/rustchain-bounties/issues/10",
+                "assignee": None,
+                "assignees": [],
+                "comments": 0,
+                "labels": [],
+            },
+            {
+                "number": 11,
+                "title": "Fix P2P gossip TTL signature check ($150 USDC)",
+                "body": "Bounty: $150 USDC on Base",
+                "html_url": "https://github.com/Scottcjn/Rustchain/issues/11",
+                "assignee": None,
+                "assignees": [],
+                "comments": 1,
+                "labels": [{"name": "bounty"}],
+            },
+        ]
+
+        with patch("agents.crypto_opportunity_hunter.requests.get", return_value=FakeResp(sample_issues)):
+            opps = self.agent.scan_direct_zero_kyc_repos(limit=5)
+        self.assertEqual(len(opps), 1)
+        self.assertEqual(opps[0].net_reward_value, 150.0)
+        self.assertFalse(opps[0].requires_kyc)
+
 
 if __name__ == "__main__":
     unittest.main()

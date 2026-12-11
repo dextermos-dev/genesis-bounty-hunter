@@ -1203,6 +1203,93 @@ class CryptoOpportunityHunterAgent:
             )
         return opportunities
 
+    def scan_direct_zero_kyc_repos(
+        self,
+        limit: int = 5,
+        timeout: int = 10,
+        max_comments: int = 2,
+    ) -> List[CryptoOpportunity]:
+        """
+        Escanea feeds directos /issues de repositorios Zero-KYC sin usar la Search API
+        (evita rate-limits 403 y detecta bounties recién abiertos al instante).
+        """
+        token = self._load_github_token()
+        headers = {
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "curl/8.0",
+        }
+        if token:
+            headers["Authorization"] = f"token {token}"
+
+        repos = (
+            ("Scottcjn/rustchain-bounties", "rustchain"),
+            ("Scottcjn/Rustchain", "rustchain"),
+            ("limitlessprojects/Go-Hybrid", "base"),
+        )
+        opportunities: List[CryptoOpportunity] = []
+        seen_urls = set()
+
+        for repo_slug, network in repos:
+            if len(opportunities) >= limit:
+                break
+            url = f"https://api.github.com/repos/{repo_slug}/issues?state=open&per_page=15"
+            try:
+                resp = requests.get(url, headers=headers, timeout=timeout)
+                if getattr(resp, "status_code", 200) != 200:
+                    continue
+                items = resp.json()
+            except Exception:
+                continue
+
+            for item in items:
+                if len(opportunities) >= limit:
+                    break
+                if item.get("pull_request") is not None:
+                    continue
+                if item.get("assignee") is not None or item.get("assignees"):
+                    continue
+                if int(item.get("comments") or 0) > max_comments:
+                    continue
+
+                title = str(item.get("title") or "").strip()
+                body = str(item.get("body") or "").strip()
+                if title.lower().startswith("[wallet]") or "register " in title.lower():
+                    continue
+
+                labels = {str(lbl.get("name") or "").lower() for lbl in item.get("labels", [])}
+                if labels & {"claimed", "in progress", "assigned", "duplicate", "wontfix"}:
+                    continue
+
+                reward_val = self._extract_reward_amount(f"{title}\n{body}")
+                has_bounty_signal = ("bounty" in labels) or ("bounty" in title.lower()) or (reward_val is not None and reward_val > 0)
+                if not has_bounty_signal or reward_val is None or reward_val <= 0:
+                    continue
+
+                html_url = str(item.get("html_url") or "")
+                if not html_url or html_url in seen_urls:
+                    continue
+                seen_urls.add(html_url)
+
+                opportunities.append(
+                    CryptoOpportunity(
+                        opportunity_id=f"direct_{repo_slug.replace('/', '_')}_{item.get('number')}",
+                        title=f"[{repo_slug}] {title}",
+                        category=OpportunityCategory.GITHUB_DEV,
+                        network=network,
+                        source_url=html_url,
+                        description=body[:300] or title,
+                        requires_kyc=False,
+                        is_lottery=False,
+                        contract_verified=True,
+                        required_capital=0.0,
+                        estimated_gas=0.0,
+                        reward_probability=0.92,
+                        net_reward_value=float(reward_val),
+                        classification=ClassificationStatus.CONFIRMADA,
+                    )
+                )
+        return opportunities
+
     def discover_and_evaluate_all(
         self,
         total_capital_eur: Optional[float] = None,
@@ -1226,6 +1313,7 @@ class CryptoOpportunityHunterAgent:
         sources: tuple = (
             ("github_web3", lambda: self.scan_github_web3_grants_and_testnets(limit=limit_per_source)),
             ("agentizable_base_escrow", lambda: self.scan_agentizable_base_escrow(limit=limit_per_source)),
+            ("direct_zero_kyc_repos", lambda: self.scan_direct_zero_kyc_repos(limit=limit_per_source)),
         )
         if not strict_bounties_only:
             sources = (
