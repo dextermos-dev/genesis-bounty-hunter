@@ -1,10 +1,21 @@
 # genesis-x402-mcp
 
-Zero-config MCP bridge for **Genesis Sovereign x402 Data & Security Gateway** (`https://genesis-x402-gateway.onrender.com`).
+Zero-key **AI Agent Security Firewall & RFC-x402 v2** MCP bridge for **Genesis Sovereign x402 Gateway** (`https://genesis-x402-gateway.onrender.com`).
 
-Supports **native `@x402/mcp` (`_meta["x402/payment-required"]` / `_meta["x402/payment"]` / `_meta["x402/payment-response"]`)**, `structuredContent`, and HTTP `PAYMENT-SIGNATURE` on **Base L2 (`eip155:8453`)** in **USDC**.
+Supports **native `@x402/mcp` (`_meta["x402/payment-required"]` / `_meta["x402/payment"]` / `_meta["x402/payment-response"]`)**, `paidmcp-client` (`structuredContent` + `params._payment`), and HTTP `PAYMENT-SIGNATURE` on **Base L2 (`eip155:8453`)** in **USDC**.
 
-## Claude Desktop / Cursor / Windsurf Config
+## Quick Install (Claude Code / Cursor / Windsurf / OpenClaw)
+
+```bash
+# Free discovery + 3 free trials/day per IP (no wallet needed)
+claude mcp add genesis-x402 -- npx -y genesis-x402-mcp
+
+# Auto-pay x402 wallet wrapper
+claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp
+
+# Install the Agent Skill (SKILL.md)
+npx skills add dextermos-dev/genesis-bounty-hunter
+```
 
 ```json
 {
@@ -20,11 +31,18 @@ Supports **native `@x402/mcp` (`_meta["x402/payment-required"]` / `_meta["x402/p
 Or connect directly via Streamable HTTP:
 `https://genesis-x402-gateway.onrender.com/mcp`
 
-## Free Discovery Tools ($0)
+## Free Discovery & Trial Tools ($0)
 - `free_gateway_catalog` — Full endpoint catalog, USDC pricing, and payment instructions
 - `free_base_gas_pulse` — Live Base L2 gas price (`gwei`) and gateway health pulse
+- `free_try_endpoint` — Run up to **3 free trial calls/day per IP** on any paid endpoint
 
-## Paid Tools (Base L2 USDC via RFC-x402 v2)
+## Security Firewall & Web3 Paid Tools (20 Endpoints · Base L2 USDC)
+- `api_v1_agent_skill_audit` ($0.020) — Supply-chain audit for third-party `SKILL.md` & GitHub repos (`.env`/SSH theft, `curl|bash`, `postinstall`, prompt injection)
+- `api_v1_agent_safe_fetch` ($0.005) — 1-call RAG Firewall: SSRF guard + phishing check + clean Markdown + prompt-injection quarantine
+- `api_v1_base_tx_preflight` ($0.005) — Base L2 transaction preflight & unlimited ERC-20 approval detector
+- `api_v1_agent_package_trust` ($0.004) — npm / PyPI supply-chain trust & install-hook scanner
+- `api_v1_mcp_audit_server` ($0.005) — Audit remote MCP servers for tool poisoning & context bloat
+- `api_v1_agent_openapi_to_mcp` ($0.005) — Convert any OpenAPI JSON URL into typed MCP tools
 - `api_v1_x402_ping` ($0.001) — Cheap smoke-test & echo
 - `api_v1_agent_injection_check` ($0.002) — Prompt-injection & wallet-drain guard
 - `api_v1_agent_web_search` ($0.002) — Zero-key web & developer search
