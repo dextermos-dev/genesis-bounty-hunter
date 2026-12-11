@@ -690,6 +690,8 @@ class CryptoOpportunityHunterAgent:
         queries = [
             f'is:issue is:open no:assignee -label:claimed "USDC" bounty created:>={cutoff}',
             f'is:issue is:open no:assignee -label:claimed (opire OR bountycaster OR x402 OR rustchain) bounty created:>={cutoff}',
+            f'is:issue is:open no:assignee -label:claimed label:bounty ("USDC" OR "Base" OR "Base L2" OR "ZEC") created:>={cutoff}',
+            f'is:issue is:open no:assignee -label:claimed ("/bounty" OR "opire.dev" OR "bountycaster") created:>={cutoff}',
         ]
         excluded_labels = {"claimed", "in progress", "assigned", "duplicate", "wontfix"}
         kyc_markers = (

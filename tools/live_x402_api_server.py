@@ -1822,6 +1822,22 @@ function runTrial(url, body) {{
                     "currency": "USDC",
                     "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
                     "mcp_x402_spec": "Supports _meta['x402/payment'] and HTTP PAYMENT-SIGNATURE",
+                    "free_trial": {
+                        "mcp": "Call free_try_endpoint(endpoint='/api/v1/...', arguments={...}) for up to 3 free calls/day per IP.",
+                        "http": "Append ?trial=1 to any endpoint URL (no API key or wallet needed).",
+                    },
+                    "payment_quickstart": {
+                        "http_headers": ["PAYMENT-SIGNATURE", "X-Payment"],
+                        "mcp_meta_key": "_meta['x402/payment']",
+                        "bazaar_discovery": "https://genesis-x402-gateway.onrender.com/.well-known/x402.json",
+                        "settlement_asset": "USDC on Base (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+                    },
+                    "recommended_high_value_endpoints": [
+                        "/api/v1/base/tx-preflight",
+                        "/api/v1/agent/package-trust",
+                        "/api/v1/mcp/audit-server",
+                        "/api/v1/agent/openapi-to-mcp",
+                    ],
                     "endpoints": [
                         {"endpoint": ep, "tool": ep.strip("/").replace("/", "_").replace("-", "_"), "price_usdc": meta["price"], "summary": meta["summary"]}
                         for ep, meta in endpoint_specs.items()
@@ -1856,6 +1872,14 @@ function runTrial(url, body) {{
                 if ok_trial:
                     t_res = server_instance.handle_request(target_ep, target_args, allow_free_trial=True)
                     t_res["trial_remaining_today"] = remaining
+                    t_res["next_step_after_trial"] = {
+                        "paid_http_url": f"https://genesis-x402-gateway.onrender.com{target_ep}",
+                        "paid_mcp_tool": target_ep.strip("/").replace("/", "_").replace("-", "_"),
+                        "price_usdc": server_instance.ENDPOINT_PRICING[target_ep],
+                        "network": "eip155:8453",
+                        "payment_headers": ["PAYMENT-SIGNATURE", "X-Payment"],
+                        "mcp_meta_key": "_meta['x402/payment']",
+                    }
                     return {
                         "jsonrpc": "2.0",
                         "id": rpc_id,
