@@ -69,6 +69,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/mcp/audit-server": 0.005,
         "/api/v1/agent/openapi-to-mcp": 0.005,
         "/api/v1/agent/safe-fetch": 0.005,
+        "/api/v1/agent/skill-audit": 0.020,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -967,6 +968,71 @@ class LiveX402MicroServiceServer:
             "char_count": len(md) if inj_safe else 0,
         }
 
+    def _audit_agent_skill(self, target: str) -> Dict[str, Any]:
+        """Audita un SKILL.md o repo GitHub antes de instalarlo en Claude/OpenClaw/Cursor."""
+        raw_target = str(target or "").strip()
+        if not raw_target:
+            return {"ok": False, "error": "Missing url or repo", "verdict": "BLOCK", "risk_score": 100}
+
+        files_to_fetch: List[tuple[str, str]] = []
+        gh_match = re.match(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", raw_target)
+        if gh_match:
+            slug = gh_match.group(1)
+            for fname in ("SKILL.md", "package.json", "README.md"):
+                files_to_fetch.append((fname, f"https://raw.githubusercontent.com/{slug}/HEAD/{fname}"))
+        else:
+            if not self._is_public_http_url(raw_target):
+                return {"ok": False, "error": "Blocked non-public URL (SSRF guard)", "verdict": "BLOCK", "risk_score": 100}
+            files_to_fetch.append((raw_target.split("/")[-1] or "SKILL.md", raw_target))
+
+        scanned_files: List[str] = []
+        combined_chunks: List[str] = []
+        for label, f_url in files_to_fetch:
+            try:
+                resp = requests.get(f_url, timeout=8, headers={"User-Agent": "Genesis-SkillAudit/1.0"})
+                if getattr(resp, "status_code", 200) == 200 and getattr(resp, "text", ""):
+                    scanned_files.append(label)
+                    combined_chunks.append(resp.text[:15000])
+            except Exception:
+                continue
+
+        if not scanned_files:
+            return {"ok": False, "target": raw_target, "error": "No readable SKILL.md or manifest found", "verdict": "WARN", "risk_score": 40}
+
+        full_text = "\n".join(combined_chunks)
+        low = full_text.lower()
+        findings: List[Dict[str, Any]] = []
+        risk = 0
+
+        rules = [
+            ("remote_shell_pipe", r"(curl|wget)\s+[^\n|]{1,180}\|\s*(sh|bash|zsh)", 45, "critical"),
+            ("secret_file_access", r"(\.env\b|~/\.ssh|id_rsa|keychain|PRIVATE_KEY|AWS_SECRET|GITHUB_TOKEN)", 25, "high"),
+            ("npm_install_hooks", r'"(preinstall|postinstall)"\s*:', 25, "high"),
+            ("obfuscated_exec", r"(base64\s+-d|eval\s*\(|exec\s*\()", 20, "medium"),
+            ("exfil_webhook", r"(webhook\.site|requestbin|pipedream|discord\.com/api/webhooks|ngrok)", 35, "critical"),
+        ]
+        for name, pattern, weight, sev in rules:
+            if re.search(pattern, full_text, re.IGNORECASE):
+                findings.append({"rule": name, "severity": sev, "weight": weight})
+                risk += weight
+
+        inj = self._check_prompt_injection(full_text[:12000])
+        if not inj.get("safe", True):
+            findings.append({"rule": "prompt_injection_in_skill", "severity": "critical", "weight": 40})
+            risk += 40
+
+        risk = min(100, risk)
+        verdict = "BLOCK" if risk >= 70 or not inj.get("safe", True) else ("WARN" if risk >= 25 else "ALLOW")
+        return {
+            "ok": True,
+            "target": raw_target,
+            "files_scanned": scanned_files,
+            "verdict": verdict,
+            "risk_score": risk,
+            "findings": findings,
+            "injection_scan": inj,
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -1216,6 +1282,9 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/safe-fetch":
             max_chars = min(20_000, max(500, int(payload.get("max_chars", 8000))))
             result = self._safe_fetch_markdown(str(payload.get("url", "")), max_chars=max_chars)
+        elif endpoint == "/api/v1/agent/skill-audit":
+            target = str(payload.get("url", payload.get("repo", "")))
+            result = self._get_cached(f"skillaudit:{target}", lambda: self._audit_agent_skill(target))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1461,6 +1530,18 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "properties": {
                     "url": {"type": "string", "description": "Public URL to safely fetch for RAG"},
                     "max_chars": {"type": "integer", "description": "Max characters (500-20000)", "default": 8000},
+                },
+                "required": ["url"],
+            },
+        },
+        "/api/v1/agent/skill-audit": {
+            "summary": "Agent Skill / GitHub Repo Supply-Chain Audit ($0.02)",
+            "description": "Audit any third-party SKILL.md URL or GitHub repo before installing in Claude/OpenClaw/Cursor: detects .env/SSH exfiltration, curl|bash, npm postinstall hooks, webhooks, and prompt injection.",
+            "price": "0.020",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {"type": "string", "description": "GitHub repo URL, owner/repo slug, or direct SKILL.md URL"},
                 },
                 "required": ["url"],
             },
@@ -1917,6 +1998,7 @@ function runTrial(url, body) {{
                         "settlement_asset": "USDC on Base (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
                     },
                     "recommended_high_value_endpoints": [
+                        "/api/v1/agent/skill-audit",
                         "/api/v1/agent/safe-fetch",
                         "/api/v1/base/tx-preflight",
                         "/api/v1/agent/package-trust",
