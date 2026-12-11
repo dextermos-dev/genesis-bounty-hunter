@@ -693,6 +693,50 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(res["data"]["tools"][0]["name"], "listItems")
         self.assertTrue(res["data"]["tools"][0]["annotations"]["readOnlyHint"])
 
+    def test_11_paidmcp_client_structured_content_and_payment_param(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 1. Unpaid tools/call must include structuredContent + _meta['x402/payment-required'] + GET bazaar info
+        r402 = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 101,
+                "method": "tools/call",
+                "params": {"name": "api_v1_x402_ping", "arguments": {"ping": "paidmcp"}},
+            },
+        )
+        self.assertEqual(r402.status_code, 200)
+        body_402 = r402.json()["result"]
+        self.assertTrue(body_402["isError"])
+        self.assertIn("structuredContent", body_402)
+        self.assertEqual(body_402["structuredContent"]["x402Version"], 2)
+        self.assertEqual(body_402["structuredContent"]["extensions"]["bazaar"]["info"]["input"]["method"], "GET")
+        self.assertEqual(body_402["_meta"]["x402/payment-required"]["accepts"][0]["network"], "eip155:8453")
+
+        # 2. Retry via params._payment (paidmcp-client / flowcp convention)
+        valid_tx = "0x" + "f" * 64
+        r_paid = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 102,
+                "method": "tools/call",
+                "params": {
+                    "name": "api_v1_x402_ping",
+                    "arguments": {"ping": "paidmcp"},
+                    "_payment": {"scheme": "x402", "payload": valid_tx},
+                },
+            },
+        )
+        self.assertEqual(r_paid.status_code, 200)
+        body_paid = r_paid.json()["result"]
+        self.assertFalse(body_paid["isError"])
+        self.assertTrue(body_paid["structuredContent"]["data"]["pong"])
+
 
 if __name__ == "__main__":
     unittest.main()

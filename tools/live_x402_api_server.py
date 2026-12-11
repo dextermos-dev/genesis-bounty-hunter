@@ -942,7 +942,7 @@ class LiveX402MicroServiceServer:
                         "version": "2",
                     },
                     "outputSchema": {
-                        "input": {"type": "http", "method": "POST", "bodyType": "json"},
+                        "input": {"type": "http", "method": "GET", "discoverable": True},
                         "output": {
                             "type": "object",
                             "properties": {
@@ -958,7 +958,7 @@ class LiveX402MicroServiceServer:
                 "bazaar": {
                     "discoverable": True,
                     "info": {
-                        "input": {"type": "http", "method": "POST", "bodyType": "json"},
+                        "input": {"type": "http", "method": "GET", "methods": ["GET", "POST"]},
                         "output": {
                             "type": "json",
                             "example": {"status": 200, "data": {}, "receipt": {"network": "Base L2 (8453)"}},
@@ -1438,7 +1438,8 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 <h2>Quickstart (AgentCash / x402-fetch / Claude &amp; Cursor MCP)</h2>
 <p>Includes <strong>3 free ($0) MCP tools</strong> (<code>free_gateway_catalog</code>, <code>free_base_gas_pulse</code>, <code>free_try_endpoint</code>) plus <strong>3 free HTTP calls/day per IP</strong> via <code>?trial=1</code>.</p>
 <pre>claude mcp add genesis-x402 -- npx -y genesis-x402-mcp</pre>
-<pre>npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402</pre>
+<pre>claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp</pre>
+<pre>npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method GET -p x402</pre>
 <pre>curl -i -X POST "https://genesis-x402-gateway.onrender.com/api/v1/x402/ping?trial=1" -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
 <pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
 <h2>Live Playground (No Wallet Required · 3 Free Calls/Day)</h2>
@@ -1526,6 +1527,7 @@ function runTrial(url, body) {{
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
             "- Free trial (3 calls/day per IP, no key): append `?trial=1` to any endpoint or call MCP tool `free_try_endpoint`.",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
+            "- One-line PaidMCP (auto-pay x402 wallet): `claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp`",
             "- Connect via MCP: `npx -y genesis-x402-mcp` or `https://genesis-x402-gateway.onrender.com/mcp`",
             "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json (alias `/.well-known/openapi.json`)",
             "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402 (aliases `/.well-known/x402-payment.json`, `/.well-known/ai-catalog.json`)",
@@ -1897,6 +1899,7 @@ function runTrial(url, body) {{
                     "result": {
                         "isError": True,
                         "content": [{"type": "text", "text": json.dumps(exhausted)}],
+                        "structuredContent": challenge_spec,
                         "_meta": {"x402/payment-required": challenge_spec},
                     },
                 }
@@ -1908,6 +1911,12 @@ function runTrial(url, body) {{
             raw_meta_pay = meta_obj.get("x402/payment") if isinstance(meta_obj, dict) else None
             if raw_meta_pay is None and isinstance(meta_obj, dict):
                 raw_meta_pay = meta_obj.get("payment")
+            if raw_meta_pay is None:
+                raw_param_pay = params.get("_payment")
+                if isinstance(raw_param_pay, dict):
+                    raw_meta_pay = raw_param_pay.get("payload") or json.dumps(raw_param_pay)
+                elif raw_param_pay is not None:
+                    raw_meta_pay = raw_param_pay
             if isinstance(raw_meta_pay, dict):
                 raw_meta_pay = json.dumps(raw_meta_pay)
             pay_hdr = (
@@ -1926,6 +1935,7 @@ function runTrial(url, body) {{
                     "result": {
                         "isError": True,
                         "content": [{"type": "text", "text": json.dumps(res)}],
+                        "structuredContent": challenge_spec,
                         "_meta": {"x402/payment-required": challenge_spec},
                     },
                 }
