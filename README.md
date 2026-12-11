@@ -40,6 +40,7 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 - **Agent Discovery:** [`/openapi.json`](https://genesis-x402-gateway.onrender.com/openapi.json) · [`/llms.txt`](https://genesis-x402-gateway.onrender.com/llms.txt) · [`/.well-known/agent.json`](https://genesis-x402-gateway.onrender.com/.well-known/agent.json) · [`/api/v1/discover`](https://genesis-x402-gateway.onrender.com/api/v1/discover) · `POST /mcp`
 
 [![Genesis Sovereign x402 Gateway MCP connector](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway/badges/score.svg)](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway)
+[![Genesis Sovereign x402 Data & Security Gateway MCP server](https://mcprush.com/badge/genesis-sovereign-x402-data-security-gateway-mcp/card.svg)](https://mcprush.com/to/genesis-sovereign-x402-data-security-gateway-mcp?ref=badge)
 
 ### Free MCP Tools & Trial (`$0`, no wallet required)
 - `free_gateway_catalog` — Full endpoint catalog & USDC pricing
