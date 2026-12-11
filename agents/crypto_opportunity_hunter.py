@@ -710,13 +710,15 @@ class CryptoOpportunityHunterAgent:
         for idx, query in enumerate(queries):
             if len(opportunities) >= limit:
                 break
-            if idx > 0 and token:
-                time.sleep(0.4)
+            if idx > 0:
+                time.sleep(1.0 if token else 2.0)
             url = (
                 f"https://api.github.com/search/issues?q={requests.utils.quote(query)}"
                 f"&sort=created&order=desc&per_page={max(limit * 3, 15)}"
             )
             resp = requests.get(url, headers=headers, timeout=timeout)
+            if getattr(resp, "status_code", 200) in (403, 429):
+                break
             resp.raise_for_status()
             items = resp.json().get("items", [])
 
