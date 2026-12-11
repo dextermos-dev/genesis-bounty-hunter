@@ -67,6 +67,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": 0.005,
         "/api/v1/agent/package-trust": 0.004,
         "/api/v1/mcp/audit-server": 0.005,
+        "/api/v1/agent/openapi-to-mcp": 0.005,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -853,6 +854,70 @@ class LiveX402MicroServiceServer:
             "grade": grade,
         }
 
+    def _convert_openapi_to_mcp(self, spec_url: str) -> Dict[str, Any]:
+        target = str(spec_url or "").strip()
+        if not self._is_public_http_url(target):
+            return {"ok": False, "error": "Valid public HTTP(S) OpenAPI JSON URL is required"}
+        try:
+            resp = requests.get(target, headers={"Accept": "application/json"}, timeout=8)
+            resp.raise_for_status()
+            spec = resp.json()
+        except Exception as exc:
+            return {"ok": False, "url": target, "error": str(exc)}
+
+        paths = spec.get("paths") or {}
+        mcp_tools: List[Dict[str, Any]] = []
+        for path, methods in list(paths.items())[:25]:
+            if not isinstance(methods, dict):
+                continue
+            for method, op in methods.items():
+                m_low = str(method).lower()
+                if m_low not in ("get", "post", "put", "delete", "patch") or not isinstance(op, dict):
+                    continue
+                op_id = str(op.get("operationId") or f"{m_low}_{path}").strip("/")
+                tool_name = re.sub(r"[^a-zA-Z0-9_]+", "_", op_id).strip("_")[:64]
+                desc = str(op.get("summary") or op.get("description") or f"{m_low.upper()} {path}")[:220]
+                props: Dict[str, Any] = {}
+                required: List[str] = []
+                for p in op.get("parameters") or []:
+                    if isinstance(p, dict) and p.get("name"):
+                        pname = str(p["name"])
+                        props[pname] = p.get("schema") or {"type": "string"}
+                        if p.get("required"):
+                            required.append(pname)
+                rb = ((op.get("requestBody") or {}).get("content") or {}).get("application/json", {}).get("schema")
+                if isinstance(rb, dict) and isinstance(rb.get("properties"), dict):
+                    for k, v in rb["properties"].items():
+                        props[k] = v
+                    for r in rb.get("required") or []:
+                        if r not in required:
+                            required.append(r)
+                mcp_tools.append(
+                    {
+                        "name": tool_name,
+                        "description": desc,
+                        "inputSchema": {"type": "object", "properties": props, "required": required},
+                        "annotations": {
+                            "readOnlyHint": m_low == "get",
+                            "destructiveHint": m_low == "delete",
+                            "idempotentHint": m_low in ("get", "put", "delete"),
+                        },
+                    }
+                )
+                if len(mcp_tools) >= 30:
+                    break
+            if len(mcp_tools) >= 30:
+                break
+
+        return {
+            "ok": True,
+            "source_url": target,
+            "title": (spec.get("info") or {}).get("title", ""),
+            "tools_count": len(mcp_tools),
+            "estimated_context_tokens": round(len(json.dumps(mcp_tools)) / 4),
+            "tools": mcp_tools,
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -876,6 +941,17 @@ class LiveX402MicroServiceServer:
                         "name": "USD Coin",
                         "version": "2",
                     },
+                    "outputSchema": {
+                        "input": {"type": "http", "method": "POST", "bodyType": "json"},
+                        "output": {
+                            "type": "object",
+                            "properties": {
+                                "status": {"type": "integer"},
+                                "data": {"type": "object"},
+                                "receipt": {"type": "object"},
+                            },
+                        },
+                    },
                 }
             ],
             "extensions": {
@@ -883,7 +959,10 @@ class LiveX402MicroServiceServer:
                     "discoverable": True,
                     "info": {
                         "input": {"type": "http", "method": "POST", "bodyType": "json"},
-                        "output": {"type": "json"},
+                        "output": {
+                            "type": "json",
+                            "example": {"status": 200, "data": {}, "receipt": {"network": "Base L2 (8453)"}},
+                        },
                     },
                 }
             },
@@ -1082,6 +1161,9 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/mcp/audit-server":
             mcp_u = str(payload.get("url", ""))
             result = self._get_cached(f"mcpaudit:{mcp_u}", lambda: self._audit_remote_mcp_server(mcp_u))
+        elif endpoint == "/api/v1/agent/openapi-to-mcp":
+            spec_u = str(payload.get("url", ""))
+            result = self._get_cached(f"oa2mcp:{spec_u}", lambda: self._convert_openapi_to_mcp(spec_u))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1305,6 +1387,16 @@ def create_fastapi_app(verify_onchain: bool = True):
             "schema": {
                 "type": "object",
                 "properties": {"url": {"type": "string", "description": "Public https://.../mcp URL"}},
+                "required": ["url"],
+            },
+        },
+        "/api/v1/agent/openapi-to-mcp": {
+            "summary": "OpenAPI JSON to Typed MCP Tools Converter ($0.005)",
+            "description": "Convert any public OpenAPI/Swagger JSON URL into ready-to-use MCP tool schemas with readOnlyHint/destructiveHint annotations.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Public https://.../openapi.json URL"}},
                 "required": ["url"],
             },
         },
