@@ -1487,23 +1487,25 @@ pre{{padding:14px;overflow-x:auto}} table{{width:100%;border-collapse:collapse;m
 th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#7dd3fc}}
 .badge{{display:inline-block;background:#0f172a;border:1px solid #38bdf8;padding:4px 10px;border-radius:999px;font-size:12px;margin-right:8px}}
 </style></head><body>
-<h1>Genesis Sovereign x402 Data &amp; Security Gateway</h1>
-<p><span class="badge">RFC-x402 v2</span><span class="badge">Base L2 (eip155:8453)</span><span class="badge">USDC Pay-Per-Request</span></p>
-<p>Real-time crypto market intelligence, DexScreener token risk verdicts, prompt-injection defense, and RAG web extraction for AI agents. No account, no API key.</p>
+<h1>Genesis Sovereign x402 Gateway &mdash; AI Agent Security Firewall</h1>
+<p><span class="badge">RFC-x402 v2</span><span class="badge">Base L2 (eip155:8453)</span><span class="badge">USDC Pay-Per-Request</span><span class="badge">Zero API Keys</span></p>
+<p>Security &amp; Preflight Firewall for AI agents: SSRF + prompt-injection safe web fetch, npm/PyPI package trust, Base L2 tx preflight, MCP server audit, and real-time crypto market intelligence. No account, no API key.</p>
 <p>
   <a href="https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c">x402scan Catalog</a> &middot;
   <a href="https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway">Glama MCP Connector</a> &middot;
   <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com">Merchant Checkout</a> &middot;
   <a href="/openapi.json">OpenAPI 3.1</a> &middot;
   <a href="/llms.txt">llms.txt</a> &middot;
+  <a href="/.well-known/skill.md">SKILL.md</a> &middot;
   <a href="/.well-known/agent.json">agent.json</a>
 </p>
 <h2>Paid Endpoints (USDC on Base L2)</h2>
 <table><thead><tr><th>Endpoint</th><th>Price</th><th>Capability</th></tr></thead><tbody>{rows_html}</tbody></table>
-<h2>Quickstart (AgentCash / x402-fetch / Claude &amp; Cursor MCP)</h2>
+<h2>Quickstart (Claude / Cursor / OpenClaw / AgentCash)</h2>
 <p>Includes <strong>3 free ($0) MCP tools</strong> (<code>free_gateway_catalog</code>, <code>free_base_gas_pulse</code>, <code>free_try_endpoint</code>) plus <strong>3 free HTTP calls/day per IP</strong> via <code>?trial=1</code>.</p>
 <pre>claude mcp add genesis-x402 -- npx -y genesis-x402-mcp</pre>
 <pre>claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp</pre>
+<pre>npx skills add dextermos-dev/genesis-bounty-hunter</pre>
 <pre>npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method GET -p x402</pre>
 <pre>curl -i -X POST "https://genesis-x402-gateway.onrender.com/api/v1/x402/ping?trial=1" -H "Content-Type: application/json" -d '{{"ping":"ok"}}'</pre>
 <pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
@@ -1553,9 +1555,13 @@ function runTrial(url, body) {{
             "resources": [
                 {
                     "path": path,
-                    "method": "POST",
+                    "url": f"https://genesis-x402-gateway.onrender.com{path}",
+                    "method": "GET",
+                    "methods": ["GET", "POST"],
                     "priceUsdc": cost,
                     "amountUnits": str(int(round(cost * 1_000_000))),
+                    "description": (endpoint_specs.get(path) or {}).get("summary", ""),
+                    "bazaar": {"discoverable": True},
                 }
                 for path, cost in server_instance.ENDPOINT_PRICING.items()
             ],
