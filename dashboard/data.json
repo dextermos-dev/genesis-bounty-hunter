@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T07:19:54.543484+00:00",
+  "updated_at": "2026-12-11T10:07:17.568655+00:00",
   "summary": {
     "total_liquid_usd": 73.03,
     "base_l2_usdc": 48.810608,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-11T07:19:54.543484+00:00",
+    "last_audit": "2026-12-11T10:07:17.568655+00:00",
     "active_pipeline_count": 1,
     "active_pipeline_usd": 150.0
   },
@@ -118,18 +118,18 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 0,
     "revenue_collected_usd": 0.0,
-    "total_requests": 2836,
-    "page_and_discovery_hits": 408,
-    "mcp_hits": 1270,
-    "x402_challenges_issued": 656,
+    "total_requests": 3121,
+    "page_and_discovery_hits": 449,
+    "mcp_hits": 1409,
+    "x402_challenges_issued": 727,
     "trial_calls_total": 0,
     "trial_exhausted_402": 0,
     "trial_endpoints": {},
     "mcp_methods": {
-      "initialize": 318,
-      "notifications/initialized": 250,
-      "tools/list": 208,
-      "server/discover": 62,
+      "initialize": 368,
+      "notifications/initialized": 289,
+      "tools/list": 240,
+      "server/discover": 73,
       "tools/call": 20,
       "resources/list": 4,
       "prompts/list": 4,
@@ -162,7 +162,7 @@
       "method_not_found:SendMessage": 1,
       "method_not_found:toolhand/no-such-method": 1
     },
-    "endpoints_count": 17,
+    "endpoints_count": 18,
     "pricing": {
       "/api/v1/x402/ping": 0.001,
       "/api/v1/agent/injection-check": 0.002,
@@ -180,24 +180,25 @@
       "/api/v1/agent/domain-enrich": 0.004,
       "/api/v1/base/tx-preflight": 0.005,
       "/api/v1/agent/package-trust": 0.004,
-      "/api/v1/mcp/audit-server": 0.005
+      "/api/v1/mcp/audit-server": 0.005,
+      "/api/v1/agent/openapi-to-mcp": 0.005
     },
     "top_paths": {
-      "/mcp": 1270,
-      "/": 130,
-      "/api/v1/agent/injection-check": 72,
-      "/api/v1/agent/web-search": 69,
-      "/api/v1/agent/web-extract": 68,
-      "/api/v1/market/signals-15m": 67,
-      "/api/v1/x402/ping": 67,
-      "/health": 65,
-      "/api/v1/audit/anchor": 65,
-      "/api/v1/market/token-verdict": 60,
-      "/api/v1/market/early-protocols": 59,
-      "/api/v1/market/funding-board": 58,
-      "/api/v1/shield/threat": 56,
-      "/.well-known/glama.json": 54,
-      "/api/v1/shield/url": 54
+      "/mcp": 1409,
+      "/": 145,
+      "/api/v1/agent/injection-check": 80,
+      "/health": 78,
+      "/api/v1/market/signals-15m": 76,
+      "/api/v1/agent/web-extract": 76,
+      "/api/v1/agent/web-search": 76,
+      "/api/v1/x402/ping": 75,
+      "/api/v1/audit/anchor": 74,
+      "/api/v1/market/early-protocols": 66,
+      "/api/v1/market/funding-board": 66,
+      "/api/v1/market/token-verdict": 65,
+      "/.well-known/glama.json": 61,
+      "/api/v1/shield/url": 60,
+      "/api/v1/shield/threat": 56
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -226,10 +227,11 @@
     "npm_url": "https://www.npmjs.com/package/genesis-x402-mcp",
     "registry_url": "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402",
     "tryponcho_url": "https://tryponcho.com/m/genesis-x402-gateway.onrender.com",
+    "tensorblock_url": "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1",
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1796973568",
+    "current_started_at": "1796974359",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -644,6 +646,59 @@
           "Go-http-client/2.0",
           "Go-http-client/1.1"
         ]
+      },
+      "1796974359": {
+        "total_requests": 285,
+        "page_and_discovery_hits": 41,
+        "mcp_hits": 139,
+        "x402_challenges_issued": 71,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "mcp_methods": {
+          "initialize": 50,
+          "notifications/initialized": 39,
+          "tools/list": 32,
+          "server/discover": 11
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 139,
+          "/": 15,
+          "/health": 13,
+          "/api/v1/audit/anchor": 9,
+          "/api/v1/market/signals-15m": 9,
+          "/api/v1/market/funding-board": 8,
+          "/api/v1/x402/ping": 8,
+          "/api/v1/agent/injection-check": 8,
+          "/api/v1/agent/web-extract": 8,
+          "/api/v1/agent/web-search": 7,
+          "/api/v1/market/early-protocols": 7,
+          "/.well-known/glama.json": 7,
+          "/api/v1/shield/url": 6,
+          "/.well-known/agent-card.json": 5,
+          "/api/v1/market/token-verdict": 5
+        },
+        "recent_user_agents": [
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "protogrid-probe/0.1 (+https://protogrid.dev/probe)",
+          "Mozilla/5.0",
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHT",
+          "node",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "python-requests/2.34.2",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "fmf-internal/directory-test",
+          "AgentRecord/1.0 (+https://agentrecord.llpro.ai/llms.txt; daily liveness census; ",
+          "agentprobe/0.1.0 (+https://agentprobe.org/methodology; read-only liveness probe)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)"
+        ]
       }
     }
   },
@@ -774,8 +829,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.0,
-      "total_requests": 2836,
-      "mcp_hits": 1270
+      "total_requests": 3121,
+      "mcp_hits": 1409
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",

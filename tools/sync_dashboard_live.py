@@ -68,6 +68,7 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         "npm_url": "https://www.npmjs.com/package/genesis-x402-mcp",
         "registry_url": "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402",
         "tryponcho_url": "https://tryponcho.com/m/genesis-x402-gateway.onrender.com",
+        "tensorblock_url": "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1",
         "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
         "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     }

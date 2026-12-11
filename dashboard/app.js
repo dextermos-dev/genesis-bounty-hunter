@@ -270,6 +270,7 @@ function renderTrack1Gateway() {
         <a href="${esc(gw.url || "https://genesis-x402-gateway.onrender.com")}" target="_blank" class="action-btn primary">Gateway Live ↗</a>
         <a href="${esc(gw.npm_url || "https://www.npmjs.com/package/genesis-x402-mcp")}" target="_blank" class="action-btn">npm v3.0.2 ↗</a>
         <a href="https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter" target="_blank" class="action-btn">Glama (Nota B) ↗</a>
+        <a href="${esc(gw.tensorblock_url || "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1")}" target="_blank" class="action-btn">TensorBlock Index ↗</a>
         <a href="${esc(gw.registry_url || "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402")}" target="_blank" class="action-btn">MCP Registry ↗</a>
         <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/22480" target="_blank" class="action-btn">PR awesome-mcp #22480 ↗</a>
         <a href="${esc(gw.awesome_remote_mcp_pr || "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837")}" target="_blank" class="action-btn">PR awesome-remote #7837 ↗</a>
