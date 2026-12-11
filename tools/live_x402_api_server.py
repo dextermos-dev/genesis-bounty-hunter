@@ -68,6 +68,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/package-trust": 0.004,
         "/api/v1/mcp/audit-server": 0.005,
         "/api/v1/agent/openapi-to-mcp": 0.005,
+        "/api/v1/agent/safe-fetch": 0.005,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -918,6 +919,54 @@ class LiveX402MicroServiceServer:
             "tools": mcp_tools,
         }
 
+    def _safe_fetch_markdown(self, url: str, max_chars: int = 8000) -> Dict[str, Any]:
+        """Security Firewall: SSRF + phishing check + clean extract + prompt-injection scan."""
+        url_str = str(url or "").strip()
+        url_eval = self.webacy_shield.evaluate_url_safety(url_str)
+        url_risk = float(url_eval.get("risk_score", 0) or 0)
+        url_safe = bool(url_eval.get("safe", url_risk < 60))
+        if not url_safe:
+            return {
+                "ok": False,
+                "url": url_str,
+                "safe_for_rag": False,
+                "blocked_reason": "malicious_or_phishing_url",
+                "url_safety": url_eval,
+                "injection_scan": {"safe": True, "risk_score": 0, "signals": []},
+                "title": "",
+                "markdown": "",
+                "char_count": 0,
+            }
+        extracted = self._extract_clean_web(url_str, max_chars=max_chars)
+        if not extracted.get("ok"):
+            return {
+                "ok": False,
+                "url": url_str,
+                "safe_for_rag": False,
+                "blocked_reason": extracted.get("error", "fetch_failed"),
+                "url_safety": url_eval,
+                "injection_scan": {"safe": True, "risk_score": 0, "signals": []},
+                "title": "",
+                "markdown": "",
+                "char_count": 0,
+            }
+        title = str(extracted.get("title") or "").strip()
+        body_text = str(extracted.get("text") or extracted.get("content") or "").strip()
+        inj = self._check_prompt_injection(body_text[:12000])
+        inj_safe = bool(inj.get("safe", True))
+        md = f"# {title}\n\n{body_text}".strip() if title else body_text
+        return {
+            "ok": inj_safe,
+            "url": url_str,
+            "safe_for_rag": inj_safe,
+            "blocked_reason": None if inj_safe else "prompt_injection_detected",
+            "url_safety": url_eval,
+            "injection_scan": inj,
+            "title": title,
+            "markdown": md if inj_safe else "",
+            "char_count": len(md) if inj_safe else 0,
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -1164,6 +1213,9 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/openapi-to-mcp":
             spec_u = str(payload.get("url", ""))
             result = self._get_cached(f"oa2mcp:{spec_u}", lambda: self._convert_openapi_to_mcp(spec_u))
+        elif endpoint == "/api/v1/agent/safe-fetch":
+            max_chars = min(20_000, max(500, int(payload.get("max_chars", 8000))))
+            result = self._safe_fetch_markdown(str(payload.get("url", "")), max_chars=max_chars)
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1400,6 +1452,19 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "required": ["url"],
             },
         },
+        "/api/v1/agent/safe-fetch": {
+            "summary": "Firewall Safe Web Fetch to Clean Markdown ($0.005)",
+            "description": "1-call Security Firewall for AI RAG: SSRF protection + phishing URL check + clean Markdown extraction + prompt-injection quarantine.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {"type": "string", "description": "Public URL to safely fetch for RAG"},
+                    "max_chars": {"type": "integer", "description": "Max characters (500-20000)", "default": 8000},
+                },
+                "required": ["url"],
+            },
+        },
     }
 
     @app.get("/")
@@ -1528,6 +1593,7 @@ function runTrial(url, body) {{
             "- Free trial (3 calls/day per IP, no key): append `?trial=1` to any endpoint or call MCP tool `free_try_endpoint`.",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- One-line PaidMCP (auto-pay x402 wallet): `claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp`",
+            "- Agent Skill (Claude/Cursor/OpenClaw): https://genesis-x402-gateway.onrender.com/.well-known/skill.md",
             "- Connect via MCP: `npx -y genesis-x402-mcp` or `https://genesis-x402-gateway.onrender.com/mcp`",
             "- OpenAPI spec: https://genesis-x402-gateway.onrender.com/openapi.json (alias `/.well-known/openapi.json`)",
             "- x402 discovery: https://genesis-x402-gateway.onrender.com/.well-known/x402 (aliases `/.well-known/x402-payment.json`, `/.well-known/ai-catalog.json`)",
@@ -1544,6 +1610,14 @@ function runTrial(url, body) {{
         for ep, meta in endpoint_specs.items():
             lines.append(f"- `{ep}` (${meta['price']} USDC): {meta['summary']} — {meta['description']}")
         return Response(content="\n".join(lines) + "\n", media_type="text/plain; charset=utf-8")
+
+    @app.get("/.well-known/skill.md")
+    def well_known_skill_md():
+        skill_file = os.path.join(PROJECT_ROOT, "skills", "genesis-x402-firewall", "SKILL.md")
+        if os.path.exists(skill_file):
+            with open(skill_file, "r", encoding="utf-8") as fh:
+                return Response(content=fh.read(), media_type="text/markdown; charset=utf-8")
+        return Response(content="# Genesis Sovereign x402 Security & Preflight Firewall\n", media_type="text/markdown; charset=utf-8")
 
     @app.get("/.well-known/agent.json")
     @app.get("/.well-known/agent-card.json")
@@ -1835,6 +1909,7 @@ function runTrial(url, body) {{
                         "settlement_asset": "USDC on Base (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
                     },
                     "recommended_high_value_endpoints": [
+                        "/api/v1/agent/safe-fetch",
                         "/api/v1/base/tx-preflight",
                         "/api/v1/agent/package-trust",
                         "/api/v1/mcp/audit-server",
@@ -2054,7 +2129,7 @@ function runTrial(url, body) {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
