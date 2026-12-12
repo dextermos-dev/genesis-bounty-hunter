@@ -843,6 +843,18 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("paid_endpoints", st.json())
         self.assertEqual(st.json()["paid_endpoints"].get("/api/v1/x402/ping"), 1)
 
+    def test_14_cors_expose_headers_and_402_no_store(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        resp = client.get("/api/v1/x402/ping", headers={"Origin": "https://glama.ai"})
+        self.assertEqual(resp.status_code, 402)
+        self.assertEqual(resp.headers.get("cache-control"), "no-store")
+        expose = resp.headers.get("access-control-expose-headers", "")
+        self.assertIn("PAYMENT-REQUIRED", expose)
+        self.assertIn("PAYMENT-RESPONSE", expose)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1261,7 +1261,8 @@ class CryptoOpportunityHunterAgent:
                     continue
 
                 reward_val = self._extract_reward_amount(f"{title}\n{body}")
-                has_bounty_signal = ("bounty" in labels) or ("bounty" in title.lower()) or (reward_val is not None and reward_val > 0)
+                text_low = f"{title}\n{body}".lower()
+                has_bounty_signal = ("bounty" in labels) or any(kw in text_low for kw in ("bounty", "reward:", "usdc", "payout"))
                 if not has_bounty_signal or reward_val is None or reward_val <= 0:
                     continue
 

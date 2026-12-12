@@ -1320,7 +1320,23 @@ class LiveX402MicroServiceServer:
 def create_fastapi_app(verify_onchain: bool = True):
     """App FastAPI auto-descubrible para x402scan, autonomo.fun y agentes MCP."""
     server_instance = LiveX402MicroServiceServer(verify_onchain=verify_onchain)
+    from fastapi.middleware.cors import CORSMiddleware
+
     app = FastAPI(title="Genesis Sovereign x402 Data & Security Gateway", version="3.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=[
+            "PAYMENT-REQUIRED",
+            "PAYMENT-RESPONSE",
+            "X-Payment-Required",
+            "X-Payment-Beneficiary",
+            "X-Payment-Network",
+        ],
+    )
 
     endpoint_specs: Dict[str, Dict[str, Any]] = {
         "/api/v1/x402/ping": {
@@ -2173,6 +2189,7 @@ function runTrial(url, body) {{
                 headers["X-Payment-Required"] = "true"
                 headers["X-Payment-Beneficiary"] = server_instance.OFFICIAL_SETTLEMENT_WALLET
                 headers["X-Payment-Network"] = "Base L2"
+                headers["Cache-Control"] = "no-store"
             elif status_code == 200 and "settlement_response" in response_data:
                 s_resp = response_data.pop("settlement_response")
                 headers["PAYMENT-RESPONSE"] = base64.b64encode(json.dumps(s_resp).encode()).decode()
