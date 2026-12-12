@@ -75,6 +75,7 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 - **Node (`@x402/fetch` + `@x402/evm`):** [examples/x402_fetch_example.mjs](examples/x402_fetch_example.mjs)
 - **Python (`urllib`, zero-dep):** [examples/x402_python_example.py](examples/x402_python_example.py)
 - **LangChain / CrewAI / OpenAI Agents Tool:** [examples/langchain_x402_tool.py](examples/langchain_x402_tool.py)
+- **GitHub Action CI Firewall:** [examples/github_action_firewall.yml](examples/github_action_firewall.yml)
 - **Agent Skill (`SKILL.md`):** `npx skills add dextermos-dev/genesis-bounty-hunter` ([/.well-known/skill.md](https://genesis-x402-gateway.onrender.com/.well-known/skill.md))
 
 ```bash

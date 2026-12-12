@@ -72,6 +72,7 @@ async function loadDashboardData() {
         trial_calls_total: Number(st.trial_calls_total || 0),
         trial_exhausted_402: Number(st.trial_exhausted_402 || 0),
         trial_endpoints: st.trial_endpoints || {},
+        paid_endpoints: st.paid_endpoints || {},
         mcp_methods: st.mcp_methods || {},
         mcp_tool_calls: st.mcp_tool_calls || {},
         mcp_errors: st.mcp_errors || {},
@@ -91,6 +92,7 @@ async function loadDashboardData() {
 
       const aggPaths = {};
       const aggTrials = {};
+      const aggPaidEps = {};
       const aggMethods = {};
       const aggTools = {};
       const aggErrors = {};
@@ -108,6 +110,7 @@ async function loadDashboardData() {
         sumRev += Number(s.revenue_collected_usd || 0);
         mergeMap(aggPaths, s.top_paths);
         mergeMap(aggTrials, s.trial_endpoints);
+        mergeMap(aggPaidEps, s.paid_endpoints);
         mergeMap(aggMethods, s.mcp_methods);
         mergeMap(aggTools, s.mcp_tool_calls);
         mergeMap(aggErrors, s.mcp_errors);
@@ -126,6 +129,7 @@ async function loadDashboardData() {
         trial_calls_total: sumTrial,
         trial_exhausted_402: sumTrialEx,
         trial_endpoints: sortTop(aggTrials),
+        paid_endpoints: sortTop(aggPaidEps),
         mcp_methods: sortTop(aggMethods),
         mcp_tool_calls: sortTop(aggTools),
         mcp_errors: sortTop(aggErrors),
@@ -290,6 +294,14 @@ function renderTrack1Gateway() {
       <div class="table-card-container" style="padding:16px;">
         <div style="font-weight:700;margin-bottom:10px;">Errores MCP Detectados</div>
         ${renderDictRows(gw.mcp_errors, "0 errores MCP (limpio).")}
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Endpoints Pagados (USDC)</div>
+        ${renderDictRows(gw.paid_endpoints, "Sin desglose previo aún.")}
+      </div>
+      <div class="table-card-container" style="padding:16px;">
+        <div style="font-weight:700;margin-bottom:10px;">Pruebas Gratis (?trial=1)</div>
+        ${renderDictRows(gw.trial_endpoints, "Sin pruebas HTTP aún.")}
       </div>
     </div>
 

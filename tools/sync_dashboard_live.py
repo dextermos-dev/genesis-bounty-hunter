@@ -115,6 +115,7 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 "trial_calls_total": int(st.get("trial_calls_total", 0)),
                 "trial_exhausted_402": int(st.get("trial_exhausted_402", 0)),
                 "trial_endpoints": st.get("trial_endpoints") or {},
+                "paid_endpoints": st.get("paid_endpoints") or {},
                 "mcp_methods": st.get("mcp_methods") or {},
                 "mcp_tool_calls": st.get("mcp_tool_calls") or {},
                 "mcp_errors": st.get("mcp_errors") or {},
@@ -129,6 +130,7 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
 
     agg_paths: Dict[str, int] = {}
     agg_trials: Dict[str, int] = {}
+    agg_paid_eps: Dict[str, int] = {}
     agg_mcp_methods: Dict[str, int] = {}
     agg_mcp_tools: Dict[str, int] = {}
     agg_mcp_errors: Dict[str, int] = {}
@@ -138,6 +140,8 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             agg_paths[p] = agg_paths.get(p, 0) + int(cnt)
         for ep, cnt in (sdata.get("trial_endpoints") or {}).items():
             agg_trials[ep] = agg_trials.get(ep, 0) + int(cnt)
+        for ep, cnt in (sdata.get("paid_endpoints") or {}).items():
+            agg_paid_eps[ep] = agg_paid_eps.get(ep, 0) + int(cnt)
         for m, cnt in (sdata.get("mcp_methods") or {}).items():
             agg_mcp_methods[m] = agg_mcp_methods.get(m, 0) + int(cnt)
         for t, cnt in (sdata.get("mcp_tool_calls") or {}).items():
@@ -156,6 +160,7 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     gateway_metrics["trial_calls_total"] = sum(int(s.get("trial_calls_total", 0)) for s in sessions.values())
     gateway_metrics["trial_exhausted_402"] = sum(int(s.get("trial_exhausted_402", 0)) for s in sessions.values())
     gateway_metrics["trial_endpoints"] = dict(sorted(agg_trials.items(), key=lambda kv: kv[1], reverse=True)[:15])
+    gateway_metrics["paid_endpoints"] = dict(sorted(agg_paid_eps.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["mcp_methods"] = dict(sorted(agg_mcp_methods.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["mcp_tool_calls"] = dict(sorted(agg_mcp_tools.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["mcp_errors"] = dict(sorted(agg_mcp_errors.items(), key=lambda kv: kv[1], reverse=True)[:15])

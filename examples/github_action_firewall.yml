@@ -1,0 +1,30 @@
+# Drop this into .github/workflows/agent-firewall.yml in any repository
+# Runs Genesis Sovereign x402 Firewall on every PR (free trial ?trial=1 or paid x402 PAYMENT-SIGNATURE)
+name: AI Agent Supply-Chain Firewall
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firewall-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Audit Repo / SKILL.md via Genesis x402
+        env:
+          X402_SIG: ${{ secrets.GENESIS_X402_PAYMENT_SIGNATURE }}
+        run: |
+          HDR=()
+          Q="?trial=1"
+          if [ -n "$X402_SIG" ]; then
+            HDR=(-H "PAYMENT-SIGNATURE: $X402_SIG")
+            Q=""
+          fi
+          curl -sf "${HDR[@]}" -X POST \
+            "https://genesis-x402-gateway.onrender.com/api/v1/agent/skill-audit${Q}" \
+            -H "Content-Type: application/json" \
+            -d "{\"url\":\"https://github.com/${{ github.repository }}\"}" | tee audit.json
+          python3 -c 'import json; d=json.load(open("audit.json")); v=d.get("data",{}).get("verdict"); print("Verdict:", v); assert v != "BLOCK", f"Blocked by Genesis Firewall: {d}"'

@@ -85,6 +85,7 @@ class LiveX402MicroServiceServer:
         self.webacy_shield = WebacyAgentShield()
         self.total_revenue_collected = 0.0
         self.total_paid_calls = 0
+        self.paid_endpoints: Dict[str, int] = {}
         self._cache: Dict[str, tuple[float, Any]] = {}
         env_verify = os.getenv("X402_VERIFY_ONCHAIN", "0").strip().lower() in ("1", "true", "yes")
         self.verify_onchain = env_verify if verify_onchain is None else verify_onchain
@@ -116,6 +117,10 @@ class LiveX402MicroServiceServer:
             if row:
                 self.total_paid_calls = int(row[0] or 0)
                 self.total_revenue_collected = round(float(row[1] or 0.0), 6)
+            ep_rows = conn.execute(
+                "SELECT endpoint, COUNT(*) FROM x402_consumed_txs GROUP BY endpoint"
+            ).fetchall()
+            self.paid_endpoints = {str(r[0]): int(r[1]) for r in ep_rows if r and r[0]}
 
     def _is_tx_consumed(self, tx_hash: str) -> bool:
         with sqlite3.connect(self.db_path) as conn:
@@ -1228,6 +1233,7 @@ class LiveX402MicroServiceServer:
         if auth_payment_header:
             self.total_revenue_collected = round(self.total_revenue_collected + cost, 6)
             self.total_paid_calls += 1
+            self.paid_endpoints[endpoint] = self.paid_endpoints.get(endpoint, 0) + 1
 
         if endpoint == "/api/v1/x402/ping":
             result = {
@@ -2374,6 +2380,7 @@ function runTrial(url, body) {{
             "mcp_tool_calls": dict(sorted(traffic_stats["mcp_tool_calls"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_errors": dict(sorted(traffic_stats["mcp_errors"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "total_paid_calls": server_instance.total_paid_calls,
+            "paid_endpoints": dict(sorted(server_instance.paid_endpoints.items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),
             "top_paths": top_paths,
             "recent_user_agents": traffic_stats["recent_user_agents"],

@@ -84,6 +84,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
     def test_04_fastapi_app_routes(self):
         from fastapi.testclient import TestClient
 
+        from fastapi.testclient import TestClient
+
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
         h = client.get("/health")
@@ -270,6 +272,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 self.assertEqual(res_bad["status"], 402)
                 self.assertIn("insufficient_funds", res_bad["error"])
 
+        from fastapi.testclient import TestClient
+
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
         resp = client.post(
@@ -370,6 +374,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
     def test_08_mcp_x402_meta_freemium_and_new_endpoints(self):
         import json
+        from fastapi.testclient import TestClient
+
         from fastapi.testclient import TestClient
 
         app = create_fastapi_app(verify_onchain=False)
@@ -696,6 +702,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
     def test_11_paidmcp_client_structured_content_and_payment_param(self):
         from fastapi.testclient import TestClient
 
+        from fastapi.testclient import TestClient
+
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
 
@@ -774,6 +782,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(poisoned["data"]["blocked_reason"], "prompt_injection_detected")
             self.assertEqual(poisoned["data"]["markdown"], "")
 
+        from fastapi.testclient import TestClient
+
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
         sk = client.get("/.well-known/skill.md")
@@ -822,6 +832,16 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(bad_res["status"], 200)
             self.assertEqual(bad_res["data"]["verdict"], "BLOCK")
             self.assertGreaterEqual(bad_res["data"]["risk_score"], 70)
+
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        client.post("/api/v1/x402/ping", json={"ping": "stats"}, headers={"X-Payment": valid_tx})
+        st = client.get("/stats")
+        self.assertEqual(st.status_code, 200)
+        self.assertIn("paid_endpoints", st.json())
+        self.assertEqual(st.json()["paid_endpoints"].get("/api/v1/x402/ping"), 1)
 
 
 if __name__ == "__main__":
