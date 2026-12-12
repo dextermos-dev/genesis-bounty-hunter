@@ -47,9 +47,15 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 - `free_base_gas_pulse` — Live Base L2 gas price in gwei & health pulse
 - `free_try_endpoint` / `?trial=1` — **3 free calls/day per IP** on any paid endpoint
 
-### Paid Endpoints (USDC on Base L2)
+### Paid Endpoints (20 Tools · USDC on Base L2)
 | Endpoint | Price (USDC) | Capability |
 | :--- | :--- | :--- |
+| `GET/POST /api/v1/agent/skill-audit` | `$0.020` | Supply-chain audit for `SKILL.md` & GitHub repos (`.env`/SSH, `curl\|bash`, hooks) |
+| `GET/POST /api/v1/agent/safe-fetch` | `$0.005` | 1-call RAG Firewall: SSRF guard + phishing check + clean Markdown + injection quarantine |
+| `GET/POST /api/v1/base/tx-preflight` | `$0.005` | Base L2 transaction preflight & unlimited ERC-20 approval detector |
+| `GET/POST /api/v1/agent/package-trust` | `$0.004` | npm / PyPI supply-chain trust & install-hook scanner |
+| `GET/POST /api/v1/mcp/audit-server` | `$0.005` | Audit remote MCP servers for tool poisoning & context bloat |
+| `GET/POST /api/v1/agent/openapi-to-mcp` | `$0.005` | Convert any OpenAPI JSON URL into typed MCP tools |
 | `POST /api/v1/x402/ping` | `$0.001` | Ultra-cheap x402 v2 payment smoke-test & echo |
 | `POST /api/v1/agent/injection-check` | `$0.002` | Prompt-injection, jailbreak & wallet-drain detector |
 | `POST /api/v1/agent/web-search` | `$0.002` | Zero-key agent web & developer intelligence search |
@@ -64,6 +70,12 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 | `POST /api/v1/market/signals-15m` | `$0.010` | 365d-backtested 15m mean-reversion signals (NEAR/SUI/XRP) |
 | `POST /api/v1/market/token-verdict` | `$0.015` | Live DexScreener liquidity + GoPlus honeypot/tax token verdict |
 | `POST /api/v1/audit/anchor` | `$0.020` | Solana Anchor Rust AST static security auditor |
+
+### Client Examples (Node / Python / LangChain)
+- **Node (`@x402/fetch` + `@x402/evm`):** [examples/x402_fetch_example.mjs](examples/x402_fetch_example.mjs)
+- **Python (`urllib`, zero-dep):** [examples/x402_python_example.py](examples/x402_python_example.py)
+- **LangChain / CrewAI / OpenAI Agents Tool:** [examples/langchain_x402_tool.py](examples/langchain_x402_tool.py)
+- **Agent Skill (`SKILL.md`):** `npx skills add dextermos-dev/genesis-bounty-hunter` ([/.well-known/skill.md](https://genesis-x402-gateway.onrender.com/.well-known/skill.md))
 
 ```bash
 # 1. One-line install in Claude Code / Cursor
