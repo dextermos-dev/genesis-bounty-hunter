@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 20)
+        self.assertEqual(len(wk.json()["resources"]), 22)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 20)
+        self.assertEqual(len(ag.json()["skills"]), 22)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 23)
+        self.assertEqual(len(tools), 25)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 23)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 25)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 20)
+        self.assertEqual(len(ac_resp.json()["skills"]), 22)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -540,11 +540,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("agentcash", client.get("/llms.txt").text)
         self.assertIn("claude mcp add genesis-x402", client.get("/llms.txt").text)
 
-        # 8. Modo prueba gratuito (3/día por IP) y registro de interés en /stats
+        # 8. Modo prueba gratuito (2/día estándar, 1/día premium) y registro de interés en /stats
         t1 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial1"})
         self.assertEqual(t1.status_code, 200)
         self.assertEqual(t1.json()["receipt"]["mode"], "free_trial")
-        self.assertEqual(t1.json()["trial_remaining_today"], 2)
+        self.assertEqual(t1.json()["trial_remaining_today"], 1)
 
         t2 = client.post(
             "/mcp",
@@ -557,18 +557,14 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         )
         self.assertFalse(t2.json()["result"]["isError"])
 
+        # La 3a llamada gratuita estándar del mismo día debe exigir pago 402
         t3 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial3"})
-        self.assertEqual(t3.status_code, 200)
-        self.assertEqual(t3.json()["trial_remaining_today"], 0)
-
-        # La 4a llamada gratuita del mismo día debe exigir pago 402
-        t4 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial4"})
-        self.assertEqual(t4.status_code, 402)
+        self.assertEqual(t3.status_code, 402)
 
         st2 = client.get("/stats").json()
-        self.assertEqual(st2["trial_calls_total"], 3)
+        self.assertEqual(st2["trial_calls_total"], 2)
         self.assertEqual(st2["trial_exhausted_402"], 1)
-        self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 3)
+        self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 2)
 
         # 9. Rutas de descubrimiento apibase-style + GET /api/v1/discover
         for path in [
@@ -854,6 +850,66 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         expose = resp.headers.get("access-control-expose-headers", "")
         self.assertIn("PAYMENT-REQUIRED", expose)
         self.assertIn("PAYMENT-RESPONSE", expose)
+
+    def test_15_polymarket_edge_extract_structured_and_trial_tiers(self):
+        from fastapi.testclient import TestClient
+
+        valid_tx = "0x" + "5" * 64
+
+        def fake_poly(url, timeout=8, headers=None):
+            m = MagicMock()
+            m.status_code = 200
+            m.raise_for_status.return_value = None
+            if "gamma-api.polymarket.com" in url:
+                m.json.return_value = [
+                    {
+                        "question": "Will BTC hit 120k?",
+                        "slug": "btc-120k",
+                        "liquidity": 25000,
+                        "volume": 100000,
+                        "clobTokenIds": '["yes_tok","no_tok"]',
+                    }
+                ]
+            elif "yes_tok" in url:
+                m.json.return_value = {"asks": [{"price": "0.47"}]}
+            elif "no_tok" in url:
+                m.json.return_value = {"asks": [{"price": "0.49"}]}
+            else:
+                m.text = (
+                    '<html><head><title>Store</title>'
+                    '<meta property="og:title" content="Store OG">'
+                    '<script type="application/ld+json">{"@type":"Product"}</script>'
+                    '</head><body>Contact sales@example.org price $19.99 '
+                    '<a href="https://example.org/buy">Buy</a></body></html>'
+                )
+            return m
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_poly), patch.object(
+            self.server, "_is_public_http_url", return_value=True
+        ):
+            poly = self.server.handle_request("/api/v1/market/polymarket-edge", {}, auth_payment_header=valid_tx)
+            self.assertEqual(poly["status"], 200)
+            self.assertEqual(poly["data"]["arb_candidates_count"], 1)
+            self.assertEqual(poly["data"]["arb_candidates"][0]["combined_ask"], 0.96)
+
+            ext = self.server.handle_request(
+                "/api/v1/agent/extract-structured",
+                {"url": "https://example.org/product"},
+                auth_payment_header=valid_tx,
+            )
+            self.assertEqual(ext["status"], 200)
+            self.assertTrue(ext["data"]["safe_for_rag"])
+            self.assertEqual(ext["data"]["opengraph"]["og:title"], "Store OG")
+            self.assertIn("sales@example.org", ext["data"]["emails"])
+            self.assertIn("$19.99", ext["data"]["prices_detected"])
+
+            app = create_fastapi_app(verify_onchain=False)
+            client = TestClient(app)
+            p1 = client.get("/api/v1/market/polymarket-edge?trial=1")
+            self.assertEqual(p1.status_code, 200)
+            self.assertEqual(p1.json()["trial_remaining_today"], 0)
+            p2 = client.get("/api/v1/market/polymarket-edge?trial=1")
+            self.assertEqual(p2.status_code, 402)
 
 
 if __name__ == "__main__":

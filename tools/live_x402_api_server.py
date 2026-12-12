@@ -70,6 +70,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/openapi-to-mcp": 0.005,
         "/api/v1/agent/safe-fetch": 0.005,
         "/api/v1/agent/skill-audit": 0.020,
+        "/api/v1/market/polymarket-edge": 0.015,
+        "/api/v1/agent/extract-structured": 0.015,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -1038,6 +1040,135 @@ class LiveX402MicroServiceServer:
             "injection_scan": inj,
         }
 
+    def _fetch_polymarket_edge(self, max_markets: int = 12, min_liquidity: float = 5000.0) -> Dict[str, Any]:
+        """Telemetría en vivo de Polymarket Gamma + CLOB orderbook para bots de predicción."""
+        lim = min(25, max(1, int(max_markets)))
+        min_liq = max(0.0, float(min_liquidity))
+        resp = requests.get(
+            f"https://gamma-api.polymarket.com/markets?active=true&closed=false&limit={lim}",
+            timeout=8,
+            headers={"User-Agent": "Genesis-PolymarketEdge/1.0"},
+        )
+        resp.raise_for_status()
+        markets = resp.json() if isinstance(resp.json(), list) else []
+        candidates = [m for m in markets if float(m.get("liquidity") or 0.0) >= min_liq]
+        candidates.sort(key=lambda m: float(m.get("liquidity") or 0.0), reverse=True)
+
+        analyzed: List[Dict[str, Any]] = []
+        arb_candidates: List[Dict[str, Any]] = []
+        for m in candidates[:6]:
+            raw_tokens = m.get("clobTokenIds")
+            if isinstance(raw_tokens, str):
+                try:
+                    token_ids = json.loads(raw_tokens)
+                except Exception:
+                    token_ids = []
+            elif isinstance(raw_tokens, list):
+                token_ids = raw_tokens
+            else:
+                token_ids = []
+            if len(token_ids) != 2:
+                continue
+
+            best_asks: List[float] = []
+            for tid in token_ids:
+                try:
+                    b_resp = requests.get(f"https://clob.polymarket.com/book?token_id={tid}", timeout=6)
+                    if getattr(b_resp, "status_code", 200) != 200:
+                        continue
+                    asks = b_resp.json().get("asks") or []
+                    if asks:
+                        cheapest = min(asks, key=lambda a: float(a.get("price", 999)))
+                        best_asks.append(float(cheapest["price"]))
+                except Exception:
+                    continue
+
+            combined = round(sum(best_asks), 4) if len(best_asks) == 2 else None
+            edge_bps = round((1.0 - combined) * 10_000, 1) if combined is not None else None
+            entry = {
+                "question": m.get("question") or m.get("slug") or "Market",
+                "slug": m.get("slug") or "",
+                "liquidity_usd": round(float(m.get("liquidity") or 0.0), 2),
+                "volume_usd": round(float(m.get("volume") or 0.0), 2),
+                "best_asks": best_asks,
+                "combined_ask": combined,
+                "arb_edge_bps": edge_bps,
+            }
+            analyzed.append(entry)
+            if combined is not None and combined < 0.995:
+                arb_candidates.append(entry)
+
+        return {
+            "ok": True,
+            "markets_scanned": len(markets),
+            "liquid_markets_analyzed": len(analyzed),
+            "arb_candidates_count": len(arb_candidates),
+            "arb_candidates": arb_candidates,
+            "top_markets": analyzed,
+        }
+
+    def _extract_structured_web(self, url: str) -> Dict[str, Any]:
+        """Extrae JSON-LD, OpenGraph, enlaces, precios y emails con firewall SSRF + anti-injection."""
+        url_str = str(url or "").strip()
+        url_eval = self.webacy_shield.evaluate_url_safety(url_str)
+        url_safe = bool(url_eval.get("safe", float(url_eval.get("risk_score", 0) or 0) < 60))
+        if not url_safe or not self._is_public_http_url(url_str):
+            return {
+                "ok": False,
+                "url": url_str,
+                "safe_for_rag": False,
+                "blocked_reason": "blocked_or_unsafe_url",
+                "url_safety": url_eval,
+            }
+
+        resp = requests.get(url_str, timeout=10, headers={"User-Agent": "Genesis-StructuredExtract/1.0"})
+        resp.raise_for_status()
+        raw_html = resp.text[:120_000]
+
+        title_m = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.IGNORECASE | re.DOTALL)
+        title = html.unescape(re.sub(r"\s+", " ", title_m.group(1)).strip()) if title_m else ""
+
+        og: Dict[str, str] = {}
+        for prop, content in re.findall(
+            r'<meta[^>]+property=["\'](og:[^"\']+)["\'][^>]+content=["\']([^"\']*)["\']',
+            raw_html,
+            re.IGNORECASE,
+        ):
+            og[prop.lower()] = html.unescape(content)
+
+        json_ld: List[Any] = []
+        for block in re.findall(
+            r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+            raw_html,
+            re.IGNORECASE | re.DOTALL,
+        )[:5]:
+            try:
+                json_ld.append(json.loads(block.strip()))
+            except Exception:
+                continue
+
+        links = list(dict.fromkeys(re.findall(r'href=["\'](https?://[^"\']+)["\']', raw_html, re.IGNORECASE)))[:25]
+        plain = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.IGNORECASE | re.DOTALL))
+        plain = html.unescape(re.sub(r"\s+", " ", plain)).strip()
+        emails = list(dict.fromkeys(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", plain)))[:10]
+        prices = list(dict.fromkeys(re.findall(r"\$\s*\d+(?:,\d{3})*(?:\.\d{1,4})?", plain)))[:15]
+
+        inj = self._check_prompt_injection(plain[:12000])
+        inj_safe = bool(inj.get("safe", True))
+        return {
+            "ok": inj_safe,
+            "url": url_str,
+            "safe_for_rag": inj_safe,
+            "blocked_reason": None if inj_safe else "prompt_injection_detected",
+            "title": title,
+            "opengraph": og,
+            "json_ld": json_ld if inj_safe else [],
+            "links": links if inj_safe else [],
+            "emails": emails if inj_safe else [],
+            "prices_detected": prices if inj_safe else [],
+            "injection_scan": inj,
+        }
+
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
@@ -1291,6 +1422,13 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/skill-audit":
             target = str(payload.get("url", payload.get("repo", "")))
             result = self._get_cached(f"skillaudit:{target}", lambda: self._audit_agent_skill(target))
+        elif endpoint == "/api/v1/market/polymarket-edge":
+            max_m = int(payload.get("max_markets", 12))
+            min_l = float(payload.get("min_liquidity", 5000.0))
+            result = self._get_cached(f"polyedge:{max_m}:{min_l}", lambda: self._fetch_polymarket_edge(max_m, min_l))
+        elif endpoint == "/api/v1/agent/extract-structured":
+            u = str(payload.get("url", ""))
+            result = self._get_cached(f"extractstruct:{u}", lambda: self._extract_structured_web(u))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1565,6 +1703,28 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "properties": {
                     "url": {"type": "string", "description": "GitHub repo URL, owner/repo slug, or direct SKILL.md URL"},
                 },
+                "required": ["url"],
+            },
+        },
+        "/api/v1/market/polymarket-edge": {
+            "summary": "Polymarket Live CLOB Orderbook & Arbitrage Edge ($0.015)",
+            "description": "Real-time Polymarket Gamma + CLOB best_ask YES/NO spread telemetry and structural arbitrage edge in bps.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "max_markets": {"type": "integer", "default": 12},
+                    "min_liquidity": {"type": "number", "default": 5000},
+                },
+            },
+        },
+        "/api/v1/agent/extract-structured": {
+            "summary": "Structured Web Extractor (JSON-LD, OpenGraph, Links, Prices) ($0.015)",
+            "description": "Extract JSON-LD, OpenGraph, links, emails, and detected prices from any public URL with SSRF guard and prompt-injection quarantine.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Public URL to extract structured data from"}},
                 "required": ["url"],
             },
         },
@@ -2021,11 +2181,12 @@ function runTrial(url, body) {{
                     },
                     "recommended_high_value_endpoints": [
                         "/api/v1/agent/skill-audit",
+                        "/api/v1/market/polymarket-edge",
+                        "/api/v1/agent/extract-structured",
                         "/api/v1/agent/safe-fetch",
                         "/api/v1/base/tx-preflight",
                         "/api/v1/agent/package-trust",
                         "/api/v1/mcp/audit-server",
-                        "/api/v1/agent/openapi-to-mcp",
                     ],
                     "endpoints": [
                         {"endpoint": ep, "tool": ep.strip("/").replace("/", "_").replace("-", "_"), "price_usdc": meta["price"], "summary": meta["summary"]}
@@ -2337,9 +2498,12 @@ function runTrial(url, body) {{
 
         fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
         ip = fwd or (request.client.host if request.client else "unknown")
-        day_key = f"{datetime.now(timezone.utc).strftime('%Y-%m-%d')}:{ip}"
+        cost = float(server_instance.ENDPOINT_PRICING.get(endpoint, 0.0))
+        daily_limit = 1 if cost >= 0.015 else 2
+        tier_tag = "premium" if cost >= 0.015 else "standard"
+        day_key = f"{datetime.now(timezone.utc).strftime('%Y-%m-%d')}:{ip}:{tier_tag}"
         used = trial_quota.get(day_key, 0)
-        if used >= 3:
+        if used >= daily_limit:
             traffic_stats["trial_exhausted_402"] += 1
             return False, 0
         trial_quota[day_key] = used + 1
@@ -2349,7 +2513,7 @@ function runTrial(url, body) {{
         traffic_stats["trial_calls_total"] += 1
         te = traffic_stats["trial_endpoints"]
         te[endpoint] = te.get(endpoint, 0) + 1
-        return True, 3 - (used + 1)
+        return True, daily_limit - (used + 1)
 
     @app.middleware("http")
     async def track_traffic_middleware(request: Request, call_next):
