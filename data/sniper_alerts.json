@@ -1,224 +1,294 @@
 {
-  "updated_at": "2026-12-30T07:48:16.019254+00:00",
-  "count": 33,
+  "updated_at": "2026-12-30T15:57:59.252788+00:00",
+  "count": 38,
   "hits": [
     {
-      "repo": "amirmomeni177/bounty-watch",
-      "number": 190,
-      "title": "New in-scope 2026-12-30: 2 program(s) added targets",
-      "url": "https://github.com/amirmomeni177/bounty-watch/issues/190",
-      "reward_usd": 8000.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "NoFxAiOS/nofx",
-      "number": 1875,
-      "title": "[Bounty Proposal] Traditional Chinese (zh-TW) translation of prompt guide \u2014 $50",
-      "url": "https://github.com/NoFxAiOS/nofx/issues/1875",
+      "repo": "alfrexo95/bounty-bot",
+      "number": 142,
+      "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
+      "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 0.0,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "gundarev/BountyScout",
-      "number": 30,
-      "title": "\ud83c\udfaf Bounty Alert: 10 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/30",
-      "reward_usd": 50.0,
-      "age_hours": 0.7,
+      "age_hours": 159.0,
       "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "run-llama/llama_index",
-      "number": 25232,
-      "title": "[Bounty Proposal][Docs] Japanese (ja) README (README.ja.md) \u2014 $30 USDC fixed",
-      "url": "https://github.com/run-llama/llama_index/issues/25232",
-      "reward_usd": 30.0,
-      "age_hours": 1.5,
-      "repo_idle_days": 8,
-      "comments": 0
-    },
-    {
-      "repo": "google/adk-python",
-      "number": 9068,
-      "title": "[Bounty Proposal][Docs] Japanese (ja) README (README.ja.md) \u2014 $30 USDC fixed",
-      "url": "https://github.com/google/adk-python/issues/9068",
-      "reward_usd": 30.0,
-      "age_hours": 1.5,
-      "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
       "repo": "bad-antics/lateralus-lang",
-      "number": 3408,
-      "title": "[bounty] Python port proposal \u2014 compare measured airflow with design targets",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/3408",
+      "number": 3429,
+      "title": "[bounty] Python port request - flag control-chart alarms in a single pass",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/3429",
       "reward_usd": 25.0,
-      "age_hours": 1.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "zen8labs/Credenza",
-      "number": 4,
-      "title": "[Bounty $0] List GameCube .dol homebrew in the library",
-      "url": "https://github.com/zen8labs/Credenza/issues/4",
-      "reward_usd": 20.0,
-      "age_hours": 4.6,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "HCTDIP/corps-jobs",
-      "number": 312,
-      "title": "Railway \u8d4f\u91d1\uff1a\u6709 8 \u6761\u503c\u5f97\u62a2",
-      "url": "https://github.com/HCTDIP/corps-jobs/issues/312",
-      "reward_usd": 10.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "legend-2134/neat-v2",
-      "number": 1,
-      "title": "xmr-ptlc Solana program (69SqWpCE...FLK8c) still has an active Upgrade Authority despite \"Permanently Immutable\" claim",
-      "url": "https://github.com/legend-2134/neat-v2/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "chz160/the-far-line",
-      "number": 287,
-      "title": "Person menu gives block and report in two taps",
-      "url": "https://github.com/chz160/the-far-line/issues/287",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "chz160/the-far-line",
-      "number": 266,
-      "title": "Mudwater, Gallows Bridge and the Plank Walk can be walked from end to end",
-      "url": "https://github.com/chz160/the-far-line/issues/266",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "vllm-project/vllm-omni",
-      "number": 13386,
-      "title": "[RFC]: MAGI-2 RL Rollout Support: Conditioning Capture, Weight Refresh, and Distributed Parity",
-      "url": "https://github.com/vllm-project/vllm-omni/issues/13386",
-      "reward_usd": 0.0,
       "age_hours": 0.4,
       "repo_idle_days": 0,
-      "comments": 1
+      "comments": 0
     },
     {
-      "repo": "InferMatrixLab/InferRSI",
-      "number": 2026,
-      "title": "task(apps): remove unnecessary version gates, repair stale links and migrate MindIE knowledge reads",
-      "url": "https://github.com/InferMatrixLab/InferRSI/issues/2026",
+      "repo": "vyperlang/vyper",
+      "number": 5548,
+      "title": "Venom -O3: TailMergePass merges terminal blocks with different error_msg, misattributing reverts in error_map",
+      "url": "https://github.com/vyperlang/vyper/issues/5548",
       "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 6
+      "age_hours": 0.1,
+      "repo_idle_days": 7,
+      "comments": 0
     },
     {
-      "repo": "ShkodnikAI/Metalogos-",
-      "number": 2480,
-      "title": "\u041d\u0430\u0440\u044f\u0434 \u21161168 (\u0432\u043e\u043b\u043d\u0430 W-H, P1, [std][adr]): ADR-0247 + \u0441\u043f\u0435\u043a\u0430 non-permeability.md v0.2 \u2014 \u0444\u043e\u0440\u043c\u0430\u0442 audit-evidence \u043f\u0430\u043a\u0435\u0442\u0430 (\u0441\u043e\u0441\u0442\u0430\u0432, \u043a\u0430\u043d\u043e\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043f\u043e\u0440\u044f\u0434\u043e\u043a, digest-\u043f\u0438\u043d, \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0437\u043c)",
-      "url": "https://github.com/ShkodnikAI/Metalogos-/issues/2480",
+      "repo": "andrelin/shop-titans-companion",
+      "number": 34,
+      "title": "Let players mark which premium items they own",
+      "url": "https://github.com/andrelin/shop-titans-companion/issues/34",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
+      "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "VlcekM/MeitouClient",
-      "number": 4511,
-      "title": "Feedback: further improvements to the research menu",
-      "url": "https://github.com/VlcekM/MeitouClient/issues/4511",
+      "repo": "titantf/titan",
+      "number": 5839,
+      "title": "Player bounties, staff: Approve is offered on your own contract, and the server always refuses it",
+      "url": "https://github.com/titantf/titan/issues/5839",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
+      "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Arrow-air/website",
-      "number": 343,
-      "title": "Add a dependency-free image alt-text checker for docs and site content",
-      "url": "https://github.com/Arrow-air/website/issues/343",
+      "repo": "dseelinger/d47",
+      "number": 3072,
+      "title": "Give NPC chatter 300 situations",
+      "url": "https://github.com/dseelinger/d47/issues/3072",
       "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "IF-Link-Tech-Team/IF.Loft",
-      "number": 21,
-      "title": "bug(v9): \u516c\u5171\u573a\u9986\u5bfb\u5b9d\u7ebf\u7d22\u5728\u5c0f\u9547\u603b\u89c8\u4e0d\u53ef\u89c1 + \u5496\u5561\u9986\u516c\u5171\u83dc\u7566\u6613\u6c38\u4e45\u9501\u6b7b + \u59d4\u6258\u677f\u72b6\u6001\u4e0e\u524d\u7aef\u4ea4\u4e92\u7f3a\u53e3",
-      "url": "https://github.com/IF-Link-Tech-Team/IF.Loft/issues/21",
-      "reward_usd": 0.0,
-      "age_hours": 0.9,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "amirmomeni177/bounty-watch",
-      "number": 189,
-      "title": "Scope digest 2026-12-30: 7 changes across 7 bounty programs",
-      "url": "https://github.com/amirmomeni177/bounty-watch/issues/189",
-      "reward_usd": 0.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Syncriel/void-trader",
-      "number": 6,
-      "title": "[Idea]",
-      "url": "https://github.com/Syncriel/void-trader/issues/6",
-      "reward_usd": 0.0,
-      "age_hours": 1.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "gundarev/BountyScout",
-      "number": 27,
-      "title": "\ud83c\udfaf Bounty Alert: 13 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/27",
-      "reward_usd": 0.0,
-      "age_hours": 1.6,
+      "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "bilalsatti12/youtube-automation-agent",
-      "number": 140,
-      "title": "CI | Run the five standalone regression suites missing from the main workflow",
-      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/140",
+      "number": 242,
+      "title": "Thumbnail Studio | Disable layer movement at the stack boundaries",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/242",
       "reward_usd": 0.0,
-      "age_hours": 1.9,
+      "age_hours": 0.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "bilalsatti12/youtube-automation-agent",
-      "number": 139,
-      "title": "Storyboard preview | Keep keyboard focus after a successful narration copy",
-      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/139",
+      "number": 241,
+      "title": "Recording demo | Make the standalone preview visible in standards mode",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/241",
       "reward_usd": 0.0,
-      "age_hours": 1.9,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 240,
+      "title": "Thumbnail Studio | Restore the added layer when redoing an insertion",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/240",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 239,
+      "title": "Thumbnail Studio | End layer dragging when pointer capture is cancelled",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/239",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 238,
+      "title": "Asset API | Normalize fractional paging values before querying SQLite",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/238",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 237,
+      "title": "Thumbnail Studio | Reset edit history when opening another design",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/237",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 236,
+      "title": "Asset library | Expose the existing oldest-first sort in the dashboard",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/236",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 235,
+      "title": "Asset library | Keep the selected upload type after refreshing the list",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/235",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 234,
+      "title": "Asset library | Browse beyond the first 100 results",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/234",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 233,
+      "title": "Asset library | Search for literal underscores and percent signs in filenames",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/233",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 232,
+      "title": "Shot list export | Keep Unicode separators inside a single TSV row",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/232",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 231,
+      "title": "WebVTT export | Keep invalid font sizes out of cue styles",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/231",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 230,
+      "title": "Subtitle storage | Detect stale edits from a second browser tab",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/230",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 229,
+      "title": "Subtitle storage | Reject oversized cue lists instead of silently truncating them",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/229",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 228,
+      "title": "Subtitle review | Count visible characters consistently for emoji and combining marks",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/228",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 227,
+      "title": "Subtitle review | Detect overlaps with a longer nonadjacent cue",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/227",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 226,
+      "title": "Subtitle editor | Preserve the full time range when merging nested cues",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/226",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 225,
+      "title": "Subtitle editor | Warn before a negative offset collapses early cues",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/225",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bilalsatti12/youtube-automation-agent",
+      "number": 224,
+      "title": "Subtitles | Preserve existing cues when an import has no usable timing blocks",
+      "url": "https://github.com/bilalsatti12/youtube-automation-agent/issues/224",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Aur-Dev-re/veille-jeux-retro",
+      "number": 146035,
+      "title": "eBay Italie : POWER RANGERS MIGHTY MORPHIN SEGA MEGA DRIVE  \ud83d\udc8eOTTIMO - TESTATO \ud83c\udf81",
+      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/146035",
+      "reward_usd": 0.0,
+      "age_hours": 2.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Aur-Dev-re/veille-jeux-retro",
+      "number": 146032,
+      "title": "eBay Italie : GRANDIA 2 SPECIAL PACK SEGA DREAMCAST JAP COMPLETO \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
+      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/146032",
+      "reward_usd": 0.0,
+      "age_hours": 2.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "yannicschuller/flowplan",
+      "number": 1955,
+      "title": "Columns Enhancements",
+      "url": "https://github.com/yannicschuller/flowplan/issues/1955",
+      "reward_usd": 0.0,
+      "age_hours": 2.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "lucianowxc/quizzes",
+      "number": 15,
+      "title": "[Rebalanceamento] Qual nome de suco congelado em saquinhos combina com voc\u00ea?",
+      "url": "https://github.com/lucianowxc/quizzes/issues/15",
+      "reward_usd": 0.0,
+      "age_hours": 2.8,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -228,8 +298,8 @@
       "title": "\u53e4\u5df4\u88ab\u7f8e\u56fd\u8f70\u70b8\u540e\u53c8\u706b\u4e86=\u80e1\u4e71\u5bf9\u5916\u63f4\u52a9\u548c\u53d7\u63f4\u52a9\u56fd\u62d2\u4e0d\u8fd8\u94b1+\u4e2d\u56fd\u56e0\u53e4\u5df4\u635f\u5931\u591a\u5c11\u4ebf\u4eba\u6c11\u5e01\u5404\u79cd\u7c7b\u578b\u7684\u8d44\u6e90",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1951",
       "reward_usd": 0.0,
-      "age_hours": 5.1,
-      "repo_idle_days": 1,
+      "age_hours": 13.2,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
@@ -238,7 +308,7 @@
       "title": "\ud83d\udccb Weekly Triage Preparation - 2026-12-29",
       "url": "https://github.com/dagimhaile1627-ux/project-management-excel/issues/28",
       "reward_usd": 0.0,
-      "age_hours": 10.7,
+      "age_hours": 18.9,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -248,17 +318,7 @@
       "title": "[Quiz] suco congelado saquinhos",
       "url": "https://github.com/lucianowxc/quizzes/issues/13",
       "reward_usd": 0.0,
-      "age_hours": 14.4,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "ReC82/Dig",
-      "number": 260,
-      "title": "[P1][\u00c9preuves] Une partie gratuite par jour et co\u00fbt progressif des nouvelles parties en gemmes",
-      "url": "https://github.com/ReC82/Dig/issues/260",
-      "reward_usd": 0.0,
-      "age_hours": 15.4,
+      "age_hours": 22.6,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -268,18 +328,8 @@
       "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-29)",
       "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/163",
       "reward_usd": 0.0,
-      "age_hours": 27.1,
+      "age_hours": 35.2,
       "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1617,
-      "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 87% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1617",
-      "reward_usd": 0.0,
-      "age_hours": 36.6,
-      "repo_idle_days": 0,
       "comments": 0
     },
     {
@@ -288,7 +338,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-06: Read-only DeFAI MCP and independent conformance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/816",
       "reward_usd": 0.0,
-      "age_hours": 78.7,
+      "age_hours": 86.9,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -298,7 +348,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-04: LP accounting and reward distribution (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/814",
       "reward_usd": 0.0,
-      "age_hours": 78.7,
+      "age_hours": 86.9,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -308,7 +358,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-03: Raydium and Orca farm discovery and provenance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/813",
       "reward_usd": 0.0,
-      "age_hours": 78.7,
+      "age_hours": 86.9,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -318,7 +368,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $7.47274e+51] paraspell/xcm-tools#2915 \u2014 [",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 126.8,
+      "age_hours": 135.0,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -328,7 +378,7 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 148.7,
+      "age_hours": 156.9,
       "repo_idle_days": 5,
       "comments": 10
     }
