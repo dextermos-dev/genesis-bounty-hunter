@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T02:29:18.483512+00:00",
+  "updated_at": "2026-12-31T10:30:53.035083+00:00",
   "threat_intel": {
     "entries": {
       "npm:express": {
         "target": "npm:express",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:42.337274+00:00",
-        "last_seen": "2026-12-31T02:29:13.994657+00:00",
+        "last_seen": "2026-12-31T10:30:47.789127+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "3f960d94b6674b7e",
@@ -32,7 +32,7 @@
         "target": "npm:axios",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:42.852184+00:00",
-        "last_seen": "2026-12-31T02:29:14.172373+00:00",
+        "last_seen": "2026-12-31T10:30:48.030415+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "5e46596577cfb14c",
@@ -64,7 +64,7 @@
         "target": "npm:viem",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:43.383664+00:00",
-        "last_seen": "2026-12-31T02:29:14.626467+00:00",
+        "last_seen": "2026-12-31T10:30:48.462652+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "cffb7ed2a9927d10",
@@ -124,7 +124,7 @@
         "target": "npm:ethers",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:43.771170+00:00",
-        "last_seen": "2026-12-31T02:29:14.815751+00:00",
+        "last_seen": "2026-12-31T10:30:48.769857+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "03471a4639b79fb2",
@@ -156,7 +156,7 @@
         "target": "npm:langchain",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:44.511348+00:00",
-        "last_seen": "2026-12-31T02:29:15.504238+00:00",
+        "last_seen": "2026-12-31T10:30:49.499137+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "4d251624d0925637",
@@ -209,7 +209,7 @@
         "target": "npm:@x402/fetch",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:45.177899+00:00",
-        "last_seen": "2026-12-31T02:29:15.703902+00:00",
+        "last_seen": "2026-12-31T10:30:49.867202+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "cc7a0e35b468d0a0",
@@ -255,7 +255,7 @@
         "target": "npm:@x402/evm",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:46.051763+00:00",
-        "last_seen": "2026-12-31T02:29:15.858161+00:00",
+        "last_seen": "2026-12-31T10:30:50.125205+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "cc7a0e35b468d0a0",
@@ -301,10 +301,10 @@
         "target": "github:dextermos-dev/genesis-bounty-hunter",
         "kind": "github_skill",
         "first_seen": "2026-12-13T07:48:48.624416+00:00",
-        "last_seen": "2026-12-31T02:29:16.795004+00:00",
+        "last_seen": "2026-12-31T10:30:50.626364+00:00",
         "verdict": "BLOCK",
         "risk_score": 65,
-        "content_hash": "a036b53d7b3c3bf8",
+        "content_hash": "808b6bfc43a2b434",
         "rug_pull_diff": false,
         "findings": [
           {
@@ -321,13 +321,7 @@
         ],
         "extra": {
           "files_scanned": [
-            "README.md",
-            "main.py",
-            "packages/genesis-x402-elizaos/index.js",
-            "products/base_agent_gateway/index.ts",
-            "products/coinbase_agentkit_action_provider/index.ts",
-            "products/cyfrin_audit_mcp/index.ts",
-            "products/mermail_autonomous_skill/src/index.js"
+            "README.md"
           ]
         },
         "history": [
@@ -372,6 +366,13 @@
             "risk_score": 65,
             "content_hash": "a036b53d7b3c3bf8",
             "findings_count": 2
+          },
+          {
+            "ts": "2026-12-31T10:30:50.626364+00:00",
+            "verdict": "BLOCK",
+            "risk_score": 65,
+            "content_hash": "808b6bfc43a2b434",
+            "findings_count": 2
           }
         ]
       }
@@ -383,7 +384,7 @@
         "verdict": "BLOCK",
         "risk_score": 65,
         "rug_pull_diff": false,
-        "last_seen": "2026-12-31T02:29:16.795004+00:00"
+        "last_seen": "2026-12-31T10:30:50.626364+00:00"
       }
     ]
   },
