@@ -1938,11 +1938,13 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertIn("robots_txt_search_only", aeo["generated_fixes"])
 
     def test_39_idempotency_conflict_409_on_payload_or_endpoint_mismatch(self):
+        import time as _t
+        uniq_key = f"idem-conflict-test-{int(_t.time() * 1000)}"
         first = self.server.handle_request(
             "/api/v1/x402/ping",
             {"echo": "alpha"},
             allow_free_trial=True,
-            idempotency_key="idem-conflict-test-1",
+            idempotency_key=uniq_key,
         )
         self.assertEqual(first["status"], 200)
         self.assertNotIn("idempotent_replay", first)
@@ -1951,7 +1953,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/api/v1/x402/ping",
             {"echo": "alpha"},
             allow_free_trial=True,
-            idempotency_key="idem-conflict-test-1",
+            idempotency_key=uniq_key,
         )
         self.assertEqual(replay["status"], 200)
         self.assertTrue(replay.get("idempotent_replay"))
@@ -1960,7 +1962,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/api/v1/x402/ping",
             {"echo": "beta"},
             allow_free_trial=True,
-            idempotency_key="idem-conflict-test-1",
+            idempotency_key=uniq_key,
         )
         self.assertEqual(mismatch_payload["status"], 409)
         self.assertEqual(mismatch_payload["error"], "idempotency_key_conflict")
@@ -1969,10 +1971,39 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/api/v1/market/dex-quote",
             {"echo": "alpha"},
             allow_free_trial=True,
-            idempotency_key="idem-conflict-test-1",
+            idempotency_key=uniq_key,
         )
         self.assertEqual(mismatch_endpoint["status"], 409)
         self.assertEqual(mismatch_endpoint["error"], "idempotency_key_conflict")
+
+    def test_40_aeo_sitemap_omitted_when_missing_html_escaped_and_n8n_trial_ready(self):
+        # 1. Generated llms.txt omits sitemap.xml when /sitemap.xml returns 404
+        def fake_no_sitemap(url, headers=None, timeout=6, allow_redirects=True):
+            if url.endswith("/robots.txt") or url.endswith("/llms.txt") or url.endswith("/sitemap.xml"):
+                return MagicMock(status_code=404, text="")
+            return MagicMock(status_code=200, text="<html><head><title>Test</title></head><body><p>Hello</p></body></html>")
+
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", side_effect=fake_no_sitemap
+        ), patch("tools.live_x402_api_server.requests.head", return_value=MagicMock(status_code=404)):
+            aeo = self.server._audit_aeo_readiness("https://nositemap.dev")
+            self.assertNotIn("sitemap.xml", aeo["generated_fixes"]["llms_txt"])
+            self.assertNotIn("sitemap.xml", aeo["generated_fixes"]["robots_txt"])
+
+        # 2. Landing page has no pre-filled stripe.com value, escapes recommendations HTML, and n8n template uses ?trial=1
+        import json
+        from fastapi.testclient import TestClient
+        from tools.live_x402_api_server import create_fastapi_app
+
+        client = TestClient(create_fastapi_app(verify_onchain=False))
+        home_html = client.get("/").text
+        self.assertNotIn('value="stripe.com"', home_html)
+        self.assertIn("escHtml(x)", home_html)
+
+        tpl = client.get("/n8n-template.json").json()
+        urls = [n["parameters"].get("url", "") for n in tpl["nodes"] if "url" in n.get("parameters", {})]
+        self.assertTrue(len(urls) == 2 and all("?trial=1" in u for u in urls))
+        self.assertNotIn("YOUR_GENESIS_KEY", json.dumps(tpl))
 
 
 if __name__ == "__main__":
