@@ -1,36 +1,206 @@
 {
-  "updated_at": "2027-01-01T00:15:02.305096+00:00",
+  "updated_at": "2027-01-01T17:16:49.262273+00:00",
   "endpoints_live": 36,
-  "x402dash_indexed": 0,
+  "x402dash_indexed": 36,
   "metrics": {
-    "real_api_and_mcp_hits": 103,
-    "paid_calls": 2,
-    "revenue_usd": 58.0,
-    "paid_conversion_pct": 1.9417,
-    "mcp_tools_list": 8,
-    "mcp_tools_call": 0,
-    "mcp_call_ratio_pct": 0.0,
-    "trial_calls_total": 0,
-    "not_found_hits": 1
+    "real_api_and_mcp_hits": 843,
+    "paid_calls": 6,
+    "revenue_usd": 58.008,
+    "paid_conversion_pct": 0.7117,
+    "mcp_tools_list": 74,
+    "mcp_tools_call": 8,
+    "mcp_call_ratio_pct": 10.81,
+    "trial_calls_total": 6,
+    "not_found_hits": 8
   },
   "gaps": {
-    "non_get_query_count": 0,
-    "low_liveness": [],
-    "unindexed_on_x402dash_sample": [
-      "/api/v1/x402/ping",
-      "/api/v1/agent/injection-check",
-      "/api/v1/agent/web-search",
-      "/api/v1/agent/web-extract",
-      "/api/v1/shield/url",
-      "/api/v1/shield/threat",
-      "/api/v1/shield/batch-threat",
-      "/api/v1/market/dex-quote",
-      "/api/v1/base/wallet-age",
-      "/api/v1/market/defi-yield"
-    ]
+    "non_get_query_count": 6,
+    "low_liveness": [
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/domain-enrich",
+        "liveness": 95.27,
+        "latency_ms": 2479.38
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/extract-structured",
+        "liveness": 95.27,
+        "latency_ms": 2489.61
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/webhooks/register",
+        "liveness": 95.25,
+        "latency_ms": 2479.83
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/x402/ping",
+        "liveness": 95.23,
+        "latency_ms": 2849.54
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/github/repo-audit",
+        "liveness": 95.22,
+        "latency_ms": 2418.74
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/shield/url",
+        "liveness": 95.2,
+        "latency_ms": 2430.99
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/dex-quote",
+        "liveness": 92.94,
+        "latency_ms": 1997.84
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/harness/audit-pr",
+        "liveness": 92.94,
+        "latency_ms": 2144.51
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/base/wallet-intel",
+        "liveness": 92.94,
+        "latency_ms": 2267.5
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/web-extract",
+        "liveness": 92.92,
+        "latency_ms": 2270.55
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/early-protocols",
+        "liveness": 92.92,
+        "latency_ms": 2583.47
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/intel/threat-feed",
+        "liveness": 92.92,
+        "latency_ms": 2698.35
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/defi-yield",
+        "liveness": 92.9,
+        "latency_ms": 2417.88
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/token-verdict",
+        "liveness": 92.9,
+        "latency_ms": 2435.77
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/shield/threat",
+        "liveness": 92.9,
+        "latency_ms": 2523.96
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/skill-audit",
+        "liveness": 92.9,
+        "latency_ms": 2538.32
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/package-trust",
+        "liveness": 92.9,
+        "latency_ms": 2605.88
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/safe-fetch",
+        "liveness": 92.9,
+        "latency_ms": 2643.95
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/aeo-audit",
+        "liveness": 92.9,
+        "latency_ms": 2679.83
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/llm-compute-index",
+        "liveness": 92.9,
+        "latency_ms": 2785.25
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/aeo-pack",
+        "liveness": 92.9,
+        "latency_ms": 2829.8
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/injection-check",
+        "liveness": 92.89,
+        "latency_ms": 2213.68
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/funding-board",
+        "liveness": 92.89,
+        "latency_ms": 2339.73
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/base/tx-preflight",
+        "liveness": 92.89,
+        "latency_ms": 2553.03
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/web-search",
+        "liveness": 92.88,
+        "latency_ms": 2179.26
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/mcp/audit-server",
+        "liveness": 92.88,
+        "latency_ms": 2712.61
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/deep-research",
+        "liveness": 92.87,
+        "latency_ms": 2401.54
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/base/wallet-age",
+        "liveness": 92.87,
+        "latency_ms": 2415.52
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/signals-15m",
+        "liveness": 92.87,
+        "latency_ms": 2416.83
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/guard/compress-and-protect",
+        "liveness": 92.87,
+        "latency_ms": 2433.58
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/credits/purchase",
+        "liveness": 92.87,
+        "latency_ms": 2505.23
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/audit/anchor",
+        "liveness": 92.87,
+        "latency_ms": 2571.01
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/intel/arb-history",
+        "liveness": 92.86,
+        "latency_ms": 2557.28
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/shield/batch-threat",
+        "liveness": 92.85,
+        "latency_ms": 2404.42
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/polymarket-edge",
+        "liveness": 92.85,
+        "latency_ms": 2686.15
+      },
+      {
+        "id": "genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/openapi-to-mcp",
+        "liveness": 92.84,
+        "latency_ms": 2569.78
+      }
+    ],
+    "unindexed_on_x402dash_sample": []
   },
   "recommendations": [
-    "Inspect 1 404 hits in /stats to capture missing discovery/API paths.",
-    "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search'])."
+    "Inspect 8 404 hits in /stats to capture missing discovery/API paths.",
+    "6 x402dash listings still not 'get-query' (verify Bazaar queryParams re-crawl)."
   ]
 }
