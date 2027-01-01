@@ -473,6 +473,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(w_res["data"]["usdc_balance"], 48.5)
         self.assertFalse(w_res["data"]["is_contract"])
 
+        from datetime import datetime, timedelta, timezone
         gh_mock = MagicMock()
         gh_mock.status_code = 200
         gh_mock.raise_for_status.return_value = None
@@ -484,7 +485,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "language": "Python",
             "license": {"spdx_id": "MIT"},
             "archived": False,
-            "pushed_at": "2026-12-10T06:00:00Z",
+            "pushed_at": (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "html_url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
         }
         with patch("tools.live_x402_api_server.requests.get", return_value=gh_mock):
@@ -2004,6 +2005,19 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         urls = [n["parameters"].get("url", "") for n in tpl["nodes"] if "url" in n.get("parameters", {})]
         self.assertTrue(len(urls) == 2 and all("?trial=1" in u for u in urls))
         self.assertNotIn("YOUR_GENESIS_KEY", json.dumps(tpl))
+
+    def test_41_mcp_free_alias_serves_jsonrpc_and_sse(self):
+        from fastapi.testclient import TestClient
+        from tools.live_x402_api_server import create_fastapi_app
+
+        client = TestClient(create_fastapi_app(verify_onchain=False))
+        r_post = client.post("/mcp-free", json={"jsonrpc": "2.0", "id": 41, "method": "tools/list", "params": {}})
+        self.assertEqual(r_post.status_code, 200)
+        self.assertTrue(len(r_post.json()["result"]["tools"]) > 0)
+
+        r_get = client.get("/mcp-free")
+        self.assertEqual(r_get.status_code, 200)
+        self.assertIn("data: /mcp", r_get.text)
 
 
 if __name__ == "__main__":
