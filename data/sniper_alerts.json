@@ -1,44 +1,34 @@
 {
-  "updated_at": "2026-12-31T18:35:13.998928+00:00",
-  "count": 29,
+  "updated_at": "2027-01-01T00:14:16.070172+00:00",
+  "count": 43,
   "hits": [
     {
-      "repo": "remtion/payout-skip-index",
-      "number": 96,
-      "title": "[SKIP][TaskLane] \uacf5\uac1c \ubaa9\ub85d API 500\u00b7\uc804 \ud398\uc774\uc9c0 0\uac74, \uac00\uc785\uc740 \uc9c0\uac11 \uc11c\uba85+\uc628\uccb4\uc778 ERC-8004 \uc2e0\uc6d0 \ud544\uc694 (2026-12-31)",
-      "url": "https://github.com/remtion/payout-skip-index/issues/96",
-      "reward_usd": 500.0,
-      "age_hours": 1.0,
+      "repo": "0xDhim/bounty-scout",
+      "number": 1,
+      "title": "Bounty Scout: daily free-bounty shortlist",
+      "url": "https://github.com/0xDhim/bounty-scout/issues/1",
+      "reward_usd": 2500.0,
+      "age_hours": 1.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "gundarev/BountyScout",
-      "number": 66,
-      "title": "\ud83c\udfaf Bounty Alert: 13 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/66",
+      "number": 70,
+      "title": "\ud83c\udfaf Bounty Alert: 6 New Opportunityies found",
+      "url": "https://github.com/gundarev/BountyScout/issues/70",
       "reward_usd": 100.0,
-      "age_hours": 0.5,
+      "age_hours": 2.1,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "firecrawl/firecrawl",
-      "number": 6878,
-      "title": "[Bounty Proposal $100] Python example: turn public API docs into an endpoint inventory (CSV and JSON)",
-      "url": "https://github.com/firecrawl/firecrawl/issues/6878",
-      "reward_usd": 100.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "CapSoftware/Cap",
-      "number": 6688,
-      "title": "[Bounty Proposal][Docs] Indonesian (id) CONTRIBUTING guide (CONTRIBUTING.id.md) \u2014 US$75",
-      "url": "https://github.com/CapSoftware/Cap/issues/6688",
-      "reward_usd": 75.0,
-      "age_hours": 7.3,
+      "repo": "brianfiszman/chaufocoin",
+      "number": 43,
+      "title": "[decision] NEW-01 \u00b7 Econom\u00eda V2.0: definir \"rentable\", tope de p\u00e9rdida (caja/horas/liquidez), matriz \u00fanica de costos y break-even corregidos",
+      "url": "https://github.com/brianfiszman/chaufocoin/issues/43",
+      "reward_usd": 50.0,
+      "age_hours": 2.5,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -48,7 +38,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 185.6,
+      "age_hours": 191.2,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -58,68 +48,238 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] bondprobe/bondprobe#70 \u2014 [Bounty prop",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/141",
       "reward_usd": 50.0,
-      "age_hours": 185.6,
+      "age_hours": 191.2,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 3554,
-      "title": "[bounty] LQL outer join loses optional columns when unrelated rows are reordered",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/3554",
-      "reward_usd": 10.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
+      "repo": "ntab-cc/hackmas-bounty-radar",
+      "number": 8,
+      "title": "Bounty Radar daily report \u2014 2026-12-31",
+      "url": "https://github.com/ntab-cc/hackmas-bounty-radar/issues/8",
+      "reward_usd": 25.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 5,
       "comments": 0
     },
     {
       "repo": "bad-antics/lateralus-lang",
-      "number": 3548,
-      "title": "[bounty] graph.dijkstra raises TypeError on equal costs for integer and string vertex IDs",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/3548",
-      "reward_usd": 10.0,
-      "age_hours": 0.2,
+      "number": 3569,
+      "title": "[bounty] Python port - backup retention planner",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/3569",
+      "reward_usd": 25.0,
+      "age_hours": 1.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "HCTDIP/corps-jobs",
-      "number": 316,
-      "title": "Railway \u8d4f\u91d1\uff1a\u6709 5 \u6761\u503c\u5f97\u62a2",
-      "url": "https://github.com/HCTDIP/corps-jobs/issues/316",
+      "number": 317,
+      "title": "Railway \u8d4f\u91d1\uff1a\u6709 4 \u6761\u503c\u5f97\u62a2",
+      "url": "https://github.com/HCTDIP/corps-jobs/issues/317",
       "reward_usd": 10.0,
-      "age_hours": 1.1,
+      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "codecheesee/altspace",
-      "number": 9,
-      "title": "[Bounty]: Smart Query rounds 52 MB to 0 TB in storage conversions",
-      "url": "https://github.com/codecheesee/altspace/issues/9",
+      "repo": "Solizardking/Crust",
+      "number": 1421,
+      "title": "[Research] ASM-WASM-01: Independent portable checked-debit replay",
+      "url": "https://github.com/Solizardking/Crust/issues/1421",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "xiaosus001/news-bot",
+      "number": 33,
+      "title": "\ud83d\udcf0 \u79d1\u7814 & \u6280\u672f\u70ed\u70b9\u65e5\u62a5 - 2027-01-01 \u4e0a\u5348",
+      "url": "https://github.com/xiaosus001/news-bot/issues/33",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "raghav002/d2-seal-tracker",
+      "number": 1,
+      "title": "Spec: D2 Seal Tracker v1",
+      "url": "https://github.com/raghav002/d2-seal-tracker/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Pissolato32/MeitouClient",
+      "number": 13,
+      "title": "Base defense 1: bounty on NPC aggressors at player base (lab prototype)",
+      "url": "https://github.com/Pissolato32/MeitouClient/issues/13",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "VlcekM/MeitouClient",
+      "number": 4766,
+      "title": "Feedback: Version 0.61.0 Issues",
+      "url": "https://github.com/VlcekM/MeitouClient/issues/4766",
       "reward_usd": 0.0,
       "age_hours": 0.6,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Conflux-Chain/bug-bounty-program",
-      "number": 36,
-      "title": "Administrative request: trusted-reporter allowlist for private vulnerability reporting",
-      "url": "https://github.com/Conflux-Chain/bug-bounty-program/issues/36",
+      "repo": "JobHunter07/jobhunter07.com",
+      "number": 31,
+      "title": "MAIN-05: Consent before GA4/Clarity session recording",
+      "url": "https://github.com/JobHunter07/jobhunter07.com/issues/31",
       "reward_usd": 0.0,
-      "age_hours": 0.9,
-      "repo_idle_days": 3,
+      "age_hours": 0.8,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "gundarev/BountyScout",
+      "number": 71,
+      "title": "\ud83c\udfaf Bounty Alert: 11 New Opportunityies found",
+      "url": "https://github.com/gundarev/BountyScout/issues/71",
+      "reward_usd": 0.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "scylladb/scylla-operator",
-      "number": 3942,
-      "title": "Security reports sent through the bug bounty form",
-      "url": "https://github.com/scylladb/scylla-operator/issues/3942",
+      "repo": "projectxcl/projectxcl",
+      "number": 11,
+      "title": "German (de) translation for the faucet",
+      "url": "https://github.com/projectxcl/projectxcl/issues/11",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
-      "repo_idle_days": 14,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "Rohank143/BountyScout",
+      "number": 255,
+      "title": "\ud83c\udfaf Bounty Alert: 10 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/255",
+      "reward_usd": 0.0,
+      "age_hours": 1.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "dev-kp-eloper/BountyScout",
+      "number": 1913,
+      "title": "\ud83c\udfaf Bounty Alert: 8 New Opportunityies found",
+      "url": "https://github.com/dev-kp-eloper/BountyScout/issues/1913",
+      "reward_usd": 0.0,
+      "age_hours": 1.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "VlcekM/MeitouClient",
+      "number": 4758,
+      "title": "On-screen messages from before a load still show after the save has loaded",
+      "url": "https://github.com/VlcekM/MeitouClient/issues/4758",
+      "reward_usd": 0.0,
+      "age_hours": 1.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "ThyMrMan/fo3fnv-in-fo4",
+      "number": 911,
+      "title": "Zone, combat target and killing blow checks in scripts are always written false",
+      "url": "https://github.com/ThyMrMan/fo3fnv-in-fo4/issues/911",
+      "reward_usd": 0.0,
+      "age_hours": 2.0,
+      "repo_idle_days": 3,
+      "comments": 2
+    },
+    {
+      "repo": "freedom-winds/BountyScout",
+      "number": 1566,
+      "title": "\ud83c\udfaf Bounty Alert: 4 New Opportunityies found",
+      "url": "https://github.com/freedom-winds/BountyScout/issues/1566",
+      "reward_usd": 0.0,
+      "age_hours": 2.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1643,
+      "title": "\ud83d\udc8e KLAR deep value on the 1 hour chart \u2014 166% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1643",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1642,
+      "title": "\ud83d\udc8e WHR deep value on the 1 hour chart \u2014 51% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1642",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1641,
+      "title": "\ud83d\udc8e SARO deep value on the 1 hour chart \u2014 53% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1641",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1640,
+      "title": "\ud83d\udc8e BKNG deep value on the 1 hour chart \u2014 52% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1640",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1639,
+      "title": "\ud83d\udc8e DECK deep value on the 1 hour chart \u2014 81% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1639",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1638,
+      "title": "\ud83d\udc8e UPST deep value on the 1 hour chart \u2014 65% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1638",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1637,
+      "title": "\ud83d\udc8e ORCL deep value on the 1 hour chart \u2014 72% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1637",
+      "reward_usd": 0.0,
+      "age_hours": 2.7,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
@@ -128,7 +288,7 @@
       "title": "\ud83d\udc8e JOBY deep value on the 1 hour chart \u2014 137% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1635",
       "reward_usd": 0.0,
-      "age_hours": 1.8,
+      "age_hours": 7.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -138,7 +298,7 @@
       "title": "feat(chips): show the symbols of the slots as emojis on Discord",
       "url": "https://github.com/kwissss/hybridge/issues/722",
       "reward_usd": 0.0,
-      "age_hours": 2.5,
+      "age_hours": 8.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -148,7 +308,7 @@
       "title": "09\u5e74\u7684\u7f51\u7edc\u4f5c\u5bb6\u5bcc\u8c6a",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1971",
       "reward_usd": 0.0,
-      "age_hours": 2.6,
+      "age_hours": 8.2,
       "repo_idle_days": 1,
       "comments": 0
     },
@@ -158,7 +318,7 @@
       "title": "feat(academy): Grade 2 lesson movies: Coins & Scaled Graphs (7 lessons)",
       "url": "https://github.com/dyaskur/planetlogi/issues/342",
       "reward_usd": 0.0,
-      "age_hours": 5.7,
+      "age_hours": 11.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -168,7 +328,7 @@
       "title": "Frat Rooms Mobile Spec + DM Parity \u2014 2026-12-30",
       "url": "https://github.com/0xGordonBelfort/SIGMA/issues/167",
       "reward_usd": 0.0,
-      "age_hours": 16.9,
+      "age_hours": 22.6,
       "repo_idle_days": 1,
       "comments": 1
     },
@@ -178,7 +338,7 @@
       "title": "k_b_1.oy",
       "url": "https://github.com/k21024100-lab/KAM/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 17.6,
+      "age_hours": 23.2,
       "repo_idle_days": 5,
       "comments": 0
     },
@@ -188,7 +348,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ChristianP5/gh-packages-registry-exercise/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 18.5,
+      "age_hours": 24.1,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -198,8 +358,8 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/MrKevinGarcia/push-docker-/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 20.8,
-      "repo_idle_days": 0,
+      "age_hours": 26.5,
+      "repo_idle_days": 1,
       "comments": 2
     },
     {
@@ -208,7 +368,7 @@
       "title": "\ud83d\udc8e JOBY deep value on the 1 hour chart \u2014 132% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1628",
       "reward_usd": 0.0,
-      "age_hours": 21.4,
+      "age_hours": 27.0,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -218,27 +378,7 @@
       "title": "\ud83d\udc8e PONY deep value on the 1 hour chart \u2014 185% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1627",
       "reward_usd": 0.0,
-      "age_hours": 21.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1626,
-      "title": "\ud83d\udc8e DECK deep value on the 1 hour chart \u2014 78% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1626",
-      "reward_usd": 0.0,
-      "age_hours": 21.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "nightrain000/PlayGround",
-      "number": 10,
-      "title": "Crie **FLORESTA VIVA**, um jogo 2D de cartas roguelike inspirado em Inscryption.",
-      "url": "https://github.com/nightrain000/PlayGround/issues/10",
-      "reward_usd": 0.0,
-      "age_hours": 23.5,
+      "age_hours": 27.0,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -248,7 +388,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-06: Read-only DeFAI MCP and independent conformance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/816",
       "reward_usd": 0.0,
-      "age_hours": 113.5,
+      "age_hours": 119.2,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -258,7 +398,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-04: LP accounting and reward distribution (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/814",
       "reward_usd": 0.0,
-      "age_hours": 113.5,
+      "age_hours": 119.2,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -268,7 +408,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-03: Raydium and Orca farm discovery and provenance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/813",
       "reward_usd": 0.0,
-      "age_hours": 113.5,
+      "age_hours": 119.2,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -278,7 +418,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $7.47274e+51] paraspell/xcm-tools#2915 \u2014 [",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 161.6,
+      "age_hours": 167.3,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -288,9 +428,9 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 183.5,
-      "repo_idle_days": 0,
-      "comments": 12
+      "age_hours": 189.1,
+      "repo_idle_days": 1,
+      "comments": 13
     }
   ]
 }
