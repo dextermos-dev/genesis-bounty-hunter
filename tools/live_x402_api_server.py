@@ -1276,32 +1276,46 @@ class LiveX402MicroServiceServer:
                 pass
 
         if not hasattr(self, "_retry_guard_ledger"):
-            self._retry_guard_ledger: Dict[str, str] = {}
+            self._retry_guard_ledger: Dict[str, Dict[str, str]] = {}
         ledger_key = f"{action}:{key}" if key else ""
         record_flag = str(payload.get("record", "true")).lower() not in ("false", "0", "no")
+        req_state = str(payload.get("state") or "committed").strip().lower()
+        if req_state not in ("in_flight", "pending", "unknown", "committed"):
+            req_state = "committed"
         verdict = "ALLOW_NEW"
         rec_status = 200
         safe_to_retry = True
         collision = False
+        reconcile_required = False
         if ledger_key:
-            prev_hash = self._retry_guard_ledger.get(ledger_key)
-            if prev_hash is None:
+            prev = self._retry_guard_ledger.get(ledger_key)
+            if prev is None:
                 if record_flag:
                     if len(self._retry_guard_ledger) > 5000:
                         self._retry_guard_ledger.clear()
-                    self._retry_guard_ledger[ledger_key] = canon_hash
-            elif prev_hash == canon_hash:
-                verdict = "DUPLICATE_REPLAY"
-            else:
+                    self._retry_guard_ledger[ledger_key] = {"hash": canon_hash, "state": req_state}
+            elif prev["hash"] != canon_hash:
                 verdict = "CONFLICT_PAYLOAD_MISMATCH"
                 rec_status = 409
                 safe_to_retry = False
                 collision = True
+            elif prev["state"] in ("in_flight", "pending", "unknown"):
+                if req_state == "committed" and str(payload.get("finalize", "")).lower() in ("true", "1", "yes"):
+                    prev["state"] = "committed"
+                    verdict = "DUPLICATE_REPLAY"
+                else:
+                    verdict = "IN_FLIGHT_UNKNOWN"
+                    rec_status = 202
+                    safe_to_retry = False
+                    reconcile_required = True
+            else:
+                verdict = "DUPLICATE_REPLAY"
         return {
             "ok": True,
             "verdict": verdict,
             "recommended_http_status": rec_status,
             "safe_to_retry": safe_to_retry,
+            "reconcile_required": reconcile_required,
             "collision_detected": collision,
             "canonical_sha256": canon_hash,
             "ignored_fields": sorted(ignore_set),

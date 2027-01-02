@@ -2097,6 +2097,23 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(g4["data"]["verdict"], "QUOTA_EXHAUSTED")
         self.assertEqual(g4["data"]["recommended_http_status"], 429)
 
+        # 2b. IN_FLIGHT_UNKNOWN crash-window state + finalize
+        g5 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-crash", "action": "charge", "state": "in_flight", "payload": {"amount": 5}},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g5["data"]["verdict"], "ALLOW_NEW")
+        g6 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-crash", "action": "charge", "payload": {"amount": 5}},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g6["data"]["verdict"], "IN_FLIGHT_UNKNOWN")
+        self.assertEqual(g6["data"]["recommended_http_status"], 202)
+        self.assertFalse(g6["data"]["safe_to_retry"])
+        self.assertTrue(g6["data"]["reconcile_required"])
+
         # 3. _extract_clean_web Shiki data-language, div line breaks & thead-less tables
         sample_html = (
             "<html><head><title>Docs</title></head><body>"
