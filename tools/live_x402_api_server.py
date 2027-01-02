@@ -134,6 +134,12 @@ class LiveX402MicroServiceServer:
         "/api/v1/github/repo-audit": {"repo": "GitHub owner/repo (e.g. coinbase/x402)"},
         "/api/v1/market/funding-board": {"symbol": "Optional perpetual symbol filter (e.g. BTC, ETH)", "limit": "Max funding rows to return"},
         "/api/v1/credits/purchase": {"plan": "Prepaid pack ID (default x402_micro_100 = 100 calls for $0.25 USDC)"},
+        "/api/v1/agent/package-trust": {"ecosystem": "npm|pypi|crates", "name": "Package name (e.g. express)", "version": "Optional package version"},
+        "/api/v1/mcp/audit-server": {"url": "Public MCP server endpoint URL (https://...)"},
+        "/api/v1/agent/openapi-to-mcp": {"url": "Public OpenAPI JSON/YAML spec URL (https://...)"},
+        "/api/v1/agent/extract-structured": {"url": "Public HTTP/HTTPS URL to extract structured JSON from"},
+        "/api/v1/intel/threat-feed": {"target": "Optional EVM address or domain to check in threat feed"},
+        "/api/v1/intel/arb-history": {"min_spread_bps": "Optional minimum spread in basis points (default 20)"},
     }
 
     ENDPOINT_PRICING = {

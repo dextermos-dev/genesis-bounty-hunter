@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T21:34:47.731822+00:00",
+  "updated_at": "2027-01-01T12:04:16.416943+00:00",
   "summary": {
-    "total_liquid_usd": 70.83,
-    "base_l2_usdc": 48.664359,
+    "total_liquid_usd": 70.67,
+    "base_l2_usdc": 48.667359,
     "active_eval_usd": 0,
     "cycle_pending_usd": 425.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-25T21:34:47.731822+00:00",
+    "last_audit": "2027-01-01T12:04:16.416943+00:00",
     "active_pipeline_count": 10,
     "active_pipeline_usd": 425.0,
     "virtuals_acp_seller": {
@@ -17,13 +17,13 @@
     }
   },
   "wallet_audit": {
-    "total_liquid_usd": 70.83,
+    "total_liquid_usd": 70.67,
     "settlement_wallet_0x8366": {
       "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "network": "Base L2 / Ethereum",
-      "usdc_base": 48.664359,
+      "usdc_base": 48.667359,
       "usdc_eth": 1.17,
-      "total_usd": 49.83
+      "total_usd": 49.84
     },
     "secondary_wallet_0x8e25": {
       "address": "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F",
@@ -38,7 +38,7 @@
       "usdc_base": 0.049,
       "bnb_bsc": 0.044489,
       "eth_base": 0.0,
-      "total_usd": 20.82
+      "total_usd": 20.65
     },
     "secundaria_wallet_0x5fdF8": {
       "address": "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6",
@@ -52,8 +52,8 @@
       {
         "name": "Bounties",
         "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
-        "total_usd": 49.83,
-        "detail": "Base 48.66 USDC · ETH 1.17 USDC"
+        "total_usd": 49.84,
+        "detail": "Base 48.67 USDC · ETH 1.17 USDC"
       },
       {
         "name": "A eliminar",
@@ -64,7 +64,7 @@
       {
         "name": "Principal",
         "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
-        "total_usd": 20.82,
+        "total_usd": 20.65,
         "detail": "BSC 0.044489 BNB · Base 0.0490 USDC"
       },
       {
@@ -231,78 +231,78 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 3,
     "revenue_collected_usd": 0.003,
-    "total_requests": 70110,
-    "page_and_discovery_hits": 7384,
-    "mcp_hits": 20162,
-    "x402_challenges_issued": 37332,
-    "trial_calls_total": 55,
-    "trial_exhausted_402": 27,
+    "total_requests": 112663,
+    "page_and_discovery_hits": 14877,
+    "mcp_hits": 29880,
+    "x402_challenges_issued": 60983,
+    "trial_calls_total": 72,
+    "trial_exhausted_402": 71,
     "trial_endpoints": {
-      "/api/v1/agent/safe-fetch": 13,
-      "/api/v1/x402/ping": 9,
+      "/api/v1/agent/safe-fetch": 17,
+      "/api/v1/x402/ping": 13,
+      "/api/v1/agent/aeo-audit": 10,
       "/api/v1/agent/package-trust": 5,
-      "/api/v1/agent/aeo-audit": 5,
-      "/api/v1/agent/domain-enrich": 4,
+      "/api/v1/agent/domain-enrich": 5,
+      "/api/v1/base/wallet-age": 4,
+      "/api/v1/agent/web-search": 3,
+      "/api/v1/shield/url": 3,
       "/api/v1/agent/web-extract": 3,
-      "/api/v1/base/wallet-age": 3,
       "/api/v1/agent/injection-check": 2,
-      "/api/v1/agent/web-search": 2,
-      "/api/v1/shield/url": 2,
       "/api/v1/shield/threat": 2,
       "/api/v1/base/wallet-intel": 2,
       "/api/v1/agent/skill-audit": 2,
       "/api/v1/market/early-protocols": 1
     },
     "mcp_methods": {
-      "initialize": 6345,
-      "notifications/initialized": 5079,
-      "tools/list": 4355,
-      "server/discover": 1194,
-      "prompts/list": 592,
-      "resources/list": 575,
-      "tools/call": 462,
-      "resources/templates/list": 90,
-      "notification": 34,
-      "bursia/no_existe": 27,
-      "ping": 21,
-      "mcp-index/does-not-exist": 13,
-      "signal_lab/audit_probe_unknown_method": 9,
-      "eth_chainId": 4,
-      "boternity/index-unknown-method": 3
+      "initialize": 9587,
+      "notifications/initialized": 7499,
+      "tools/list": 6392,
+      "server/discover": 1623,
+      "prompts/list": 1008,
+      "resources/list": 971,
+      "tools/call": 711,
+      "resources/templates/list": 180,
+      "notification": 50,
+      "bursia/no_existe": 37,
+      "ping": 31,
+      "mcp-index/does-not-exist": 19,
+      "signal_lab/audit_probe_unknown_method": 16,
+      "resources/read": 7,
+      "boternity/index-unknown-method": 6
     },
     "mcp_tool_calls": {
-      "api_v1_x402_ping": 138,
+      "api_v1_x402_ping": 203,
+      "get_gateway_catalog": 75,
+      "free_base_gas_pulse": 72,
       "free_gateway_catalog": 44,
-      "free_base_gas_pulse": 36,
-      "get_gateway_catalog": 26,
-      "free_try_endpoint": 24,
-      "api_v1_shield_threat": 18,
-      "api_v1_market_polymarket_edge": 13,
-      "__mcp_index_nonexistent__": 12,
-      "api_v1_harness_audit_pr": 12,
-      "api_v1_agent_safe_fetch": 11,
-      "api_v1_agent_domain_enrich": 10,
-      "api_v1_agent_skill_audit": 8,
-      "api_v1_agent_deep_research": 8,
-      "api_v1_agent_package_trust": 8,
-      "api_v1_market_dex_quote": 8
+      "free_try_endpoint": 37,
+      "api_v1_shield_threat": 28,
+      "api_v1_market_polymarket_edge": 20,
+      "api_v1_harness_audit_pr": 19,
+      "__mcp_index_nonexistent__": 18,
+      "api_v1_agent_safe_fetch": 15,
+      "api_v1_agent_domain_enrich": 15,
+      "api_v1_agent_package_trust": 14,
+      "api_v1_market_dex_quote": 14,
+      "api_v1_base_tx_preflight": 12,
+      "api_v1_agent_extract_structured": 12
     },
     "mcp_errors": {
-      "method_not_found:bursia/no_existe": 27,
-      "method_not_found:mcp-index/does-not-exist": 13,
-      "method_not_found:signal_lab/audit_probe_unknown_method": 9,
-      "method_not_found:eth_chainId": 4,
-      "invalid_json": 3,
-      "method_not_found:boternity/index-unknown-method": 3,
-      "method_not_found:message/send": 2,
-      "method_not_found:SendMessage": 2,
-      "method_not_found:toolhand/no-such-method": 2,
+      "method_not_found:bursia/no_existe": 37,
+      "method_not_found:mcp-index/does-not-exist": 19,
+      "method_not_found:signal_lab/audit_probe_unknown_method": 16,
+      "method_not_found:boternity/index-unknown-method": 6,
+      "method_not_found:eth_chainId": 6,
+      "method_not_found:message/send": 4,
+      "method_not_found:SendMessage": 4,
+      "invalid_json": 4,
+      "method_not_found:getSlot": 4,
+      "method_not_found:toolhand/no-such-method": 3,
+      "method_not_found:tasks/send": 3,
       "method_not_found:resources/read": 2,
       "method_not_found:tasks/get": 1,
       "method_not_found:GetTask": 1,
-      "method_not_found:mcpscore/unknown-method-c7a7bf26f94c": 1,
-      "method_not_found:prompts/get": 1,
-      "method_not_found:24": 1
+      "method_not_found:mcpscore/unknown-method-c7a7bf26f94c": 1
     },
     "endpoints_count": 36,
     "pricing": {
@@ -344,21 +344,21 @@
       "/api/v1/credits/purchase": 0.25
     },
     "top_paths": {
-      "/mcp": 20162,
-      "/api/v1/x402/ping": 3279,
-      "/": 2108,
-      "/api/v1/agent/injection-check": 1581,
-      "/api/v1/agent/web-extract": 1572,
-      "/api/v1/agent/web-search": 1561,
-      "/api/v1/shield/threat": 1556,
-      "/api/v1/market/token-verdict": 1550,
-      "/api/v1/market/funding-board": 1506,
-      "/api/v1/market/early-protocols": 1497,
-      "/api/v1/shield/url": 1486,
-      "/api/v1/market/signals-15m": 1484,
-      "/api/v1/audit/anchor": 1445,
-      "/health": 1255,
-      "/openapi.json": 832
+      "/mcp": 29880,
+      "/api/v1/x402/ping": 5311,
+      "/": 4610,
+      "/api/v1/agent/injection-check": 2559,
+      "/api/v1/agent/web-extract": 2527,
+      "/api/v1/agent/web-search": 2502,
+      "/api/v1/shield/threat": 2476,
+      "/api/v1/market/token-verdict": 2445,
+      "/api/v1/shield/url": 2432,
+      "/api/v1/market/signals-15m": 2389,
+      "/api/v1/market/funding-board": 2389,
+      "/openapi.json": 2346,
+      "/api/v1/audit/anchor": 2343,
+      "/api/v1/market/early-protocols": 2073,
+      "/health": 1255
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -391,7 +391,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1798233837",
+    "current_started_at": "1798763213",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -4409,43 +4409,49 @@
         ]
       },
       "1798233837": {
-        "total_requests": 43,
-        "page_and_discovery_hits": 11,
-        "mcp_hits": 11,
-        "x402_challenges_issued": 17,
+        "total_requests": 153,
+        "page_and_discovery_hits": 27,
+        "mcp_hits": 20,
+        "x402_challenges_issued": 101,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
         "paid_endpoints": {},
         "mcp_methods": {
-          "initialize": 4,
-          "notifications/initialized": 3,
-          "tools/list": 2,
+          "initialize": 7,
+          "notifications/initialized": 6,
+          "tools/list": 4,
           "resources/list": 1,
-          "prompts/list": 1
+          "prompts/list": 1,
+          "server/discover": 1
         },
         "mcp_tool_calls": {},
         "mcp_errors": {},
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
         "top_paths": {
-          "/mcp": 11,
-          "/": 7,
-          "/api/v1/shield/batch-threat": 2,
-          "/api/v1/market/early-protocols": 2,
-          "/api/v1/market/funding-board": 2,
-          "/api/v1/market/signals-15m": 2,
-          "/api/v1/market/token-verdict": 2,
-          "/api/v1/shield/threat": 2,
-          "/api/v1/audit/anchor": 1,
-          "/api/v1/x402/ping": 1,
-          "/llms.txt": 1,
-          "/openapi.json": 1,
-          "/.well-known/x402": 1,
-          "/.well-known/agent-card.json": 1,
-          "/api/v1/market/llm-compute-index": 1
+          "/mcp": 20,
+          "/": 16,
+          "/api/v1/x402/ping": 6,
+          "/api/v1/market/early-protocols": 5,
+          "/api/v1/market/funding-board": 5,
+          "/openapi.json": 5,
+          "/api/v1/market/signals-15m": 5,
+          "/api/v1/market/token-verdict": 5,
+          "/api/v1/shield/batch-threat": 4,
+          "/api/v1/shield/threat": 4,
+          "/api/v1/audit/anchor": 3,
+          "/llms.txt": 3,
+          "/api/v1/mcp/audit-server": 3,
+          "/api/v1/shield/url": 3,
+          "/api/v1/agent/web-search": 3
         },
         "recent_user_agents": [
+          "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)",
+          "atpp-scan/1.0 (+https://trust.redthreadsec.com/technical)",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.",
+          "python-httpx/0.28.1",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
           "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
@@ -4455,9 +4461,744 @@
           "node",
           "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
           "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)"
+        ]
+      },
+      "1798236135": {
+        "total_requests": 2805,
+        "page_and_discovery_hits": 394,
+        "mcp_hits": 573,
+        "x402_challenges_issued": 1742,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 190,
+          "notifications/initialized": 150,
+          "tools/list": 122,
+          "server/discover": 26,
+          "prompts/list": 22,
+          "resources/list": 20,
+          "tools/call": 9,
+          "resources/templates/list": 4,
+          "eth_chainId": 1,
+          "ping": 1,
+          "boternity/index-unknown-method": 1,
+          "notification": 1,
+          "bursia/no_existe": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 4,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "__verifymcp_auth_probe_3a9ab652d91a2d41__": 1,
+          "free_base_gas_pulse": 1,
+          "get_gateway_catalog": 1
+        },
+        "mcp_errors": {
+          "method_not_found:eth_chainId": 1,
+          "method_not_found:boternity/index-unknown-method": 1,
+          "method_not_found:bursia/no_existe": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 573,
+          "/": 156,
+          "/api/v1/x402/ping": 135,
+          "/openapi.json": 90,
+          "/api/v1/agent/injection-check": 71,
+          "/api/v1/agent/web-extract": 69,
+          "/api/v1/market/early-protocols": 68,
+          "/api/v1/market/funding-board": 68,
+          "/api/v1/shield/url": 68,
+          "/api/v1/market/signals-15m": 66,
+          "/api/v1/agent/web-search": 65,
+          "/api/v1/audit/anchor": 65,
+          "/api/v1/shield/threat": 65,
+          "/api/v1/market/token-verdict": 64,
+          "/llms.txt": 51
+        },
+        "recent_user_agents": [
+          "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)",
+          "teppi-probe/0.1.0",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "Ryft-MCP-Census/1.0 (+https://ryftapi.com/mcp-census)",
+          "Mozilla/5.0 (compatible; ZeroBot/1.0; +https://zero.xyz/bot)",
+          "MCP-Trust-Radar/0.5",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "contextdogbot/0.1 (+https://contextdog.com/bot)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "CyberXYZ-MCP-Check/1.0 (+https://cyberxyz.io/mcp-check)",
+          "node",
+          "ASR-Revenue/1.0 (+https://agentserviceranking.com)",
+          "python-httpx/0.28.1",
+          "agent-trust-probe/1.0 (+https://trust.llorm.com/ranking)"
+        ]
+      },
+      "1798272428": {
+        "total_requests": 217,
+        "page_and_discovery_hits": 27,
+        "mcp_hits": 38,
+        "x402_challenges_issued": 145,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 13,
+          "notifications/initialized": 10,
+          "tools/list": 8,
+          "tools/call": 3,
+          "server/discover": 1,
+          "prompts/list": 1,
+          "resources/list": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_market_dex_quote": 1,
+          "free_base_gas_pulse": 1,
+          "free_try_endpoint": 1
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 38,
+          "/": 14,
+          "/api/v1/x402/ping": 10,
+          "/api/v1/market/funding-board": 7,
+          "/api/v1/audit/anchor": 6,
+          "/api/v1/agent/injection-check": 5,
+          "/api/v1/market/signals-15m": 5,
+          "/api/v1/market/token-verdict": 5,
+          "/openapi.json": 5,
+          "/api/v1/agent/web-search": 5,
+          "/api/v1/market/early-protocols": 5,
+          "/api/v1/agent/openapi-to-mcp": 4,
+          "/api/v1/guard/compress-and-protect": 4,
+          "/api/v1/agent/web-extract": 4,
+          "/api/v1/agent/skill-audit": 4
+        },
+        "recent_user_agents": [
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "nofreecrawl-checker/1.0 (+https://nofreecrawl.com/list)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) B2BTradingCreatorDirectory/4.0",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "Mozilla/5.0 (compatible; BOTERNITYBot/1.0; +https://boternity.com/bot)",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "Enerlio GmbH FACTANKER marc@enerlio.de",
+          "knoey-ekosystem-catalog/0.1 (+https://knoey.com)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "lowdown-scanner/0.6.5",
+          "GenesisEdgeWarmup/1.0",
+          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)"
+        ]
+      },
+      "1798276418": {
+        "total_requests": 7311,
+        "page_and_discovery_hits": 1371,
+        "mcp_hits": 1522,
+        "x402_challenges_issued": 4119,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/safe-fetch": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 491,
+          "notifications/initialized": 383,
+          "tools/list": 314,
+          "server/discover": 68,
+          "prompts/list": 66,
+          "resources/list": 64,
+          "tools/call": 41,
+          "resources/templates/list": 13,
+          "getSlot": 4,
+          "notification": 3,
+          "mcp-index/does-not-exist": 1,
+          "signal_lab/audit_probe_unknown_method": 1,
+          "bursia/no_existe": 1,
+          "message/send": 1,
+          "SendMessage": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 13,
+          "get_gateway_catalog": 9,
+          "free_base_gas_pulse": 5,
+          "api_v1_agent_safe_fetch": 2,
+          "api_v1_agent_deep_research": 2,
+          "__mcp_index_nonexistent__": 1,
+          "api_v1_shield_threat": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_agent_package_trust": 1,
+          "free_try_endpoint": 1,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "api_v1_agent_skill_audit": 1,
+          "api_v1_market_dex_quote": 1,
+          "api_v1_base_tx_preflight": 1
+        },
+        "mcp_errors": {
+          "method_not_found:getSlot": 4,
+          "method_not_found:mcp-index/does-not-exist": 1,
+          "method_not_found:signal_lab/audit_probe_unknown_method": 1,
+          "invalid_json": 1,
+          "method_not_found:bursia/no_existe": 1,
+          "method_not_found:message/send": 1,
+          "method_not_found:SendMessage": 1,
+          "method_not_found:tasks/send": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 1522,
+          "/": 450,
+          "/api/v1/x402/ping": 325,
+          "/openapi.json": 262,
+          "/api/v1/agent/injection-check": 164,
+          "/api/v1/agent/web-extract": 160,
+          "/api/v1/agent/web-search": 159,
+          "/api/v1/shield/url": 158,
+          "/api/v1/market/early-protocols": 156,
+          "/llms.txt": 153,
+          "/api/v1/shield/threat": 153,
+          "/api/v1/market/signals-15m": 152,
+          "/api/v1/market/funding-board": 151,
+          "/api/v1/audit/anchor": 151,
+          "/api/v1/market/token-verdict": 151
+        },
+        "recent_user_agents": [
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Deno/2.9.6",
+          "node",
+          "histor/0.14.32 (+https://histor.modelmarket.dev/#crawler; read-only: discover + ",
+          "python-httpx/0.28.1",
+          "agent-index/0.1 (read-only research crawler; low rate)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "AIVE-MCP-Discover/1.0 (+https://aive.global/mcp-trust/census; one server/discove",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "github-scanner (read-only)",
+          "MCP-Auth-Posture-Scanner/2.0 (+https://agentscan.netsecurelab.org/; research)"
+        ]
+      },
+      "1798368814": {
+        "total_requests": 6609,
+        "page_and_discovery_hits": 1276,
+        "mcp_hits": 1470,
+        "x402_challenges_issued": 3566,
+        "trial_calls_total": 3,
+        "trial_exhausted_402": 34,
+        "trial_endpoints": {
+          "/api/v1/x402/ping": 2,
+          "/api/v1/agent/safe-fetch": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 490,
+          "notifications/initialized": 377,
+          "tools/list": 322,
+          "prompts/list": 60,
+          "server/discover": 59,
+          "resources/list": 57,
+          "tools/call": 45,
+          "resources/templates/list": 11,
+          "signal_lab/audit_probe_unknown_method": 2,
+          "notification": 2,
+          "ping": 2,
+          "admin/getConfig": 1,
+          "bursia/no_existe": 1
+        },
+        "mcp_tool_calls": {
+          "get_gateway_catalog": 10,
+          "api_v1_x402_ping": 9,
+          "free_try_endpoint": 7,
+          "free_base_gas_pulse": 6,
+          "api_v1_shield_threat": 2,
+          "api_v1_guard_compress_and_protect": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_shield_batch_threat": 1,
+          "../../admin": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "api_v1_agent_deep_research": 1,
+          "api_v1_agent_safe_fetch": 1
+        },
+        "mcp_errors": {
+          "method_not_found:signal_lab/audit_probe_unknown_method": 2,
+          "method_not_found:admin/getConfig": 1,
+          "method_not_found:bursia/no_existe": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 1470,
+          "/": 406,
+          "/api/v1/x402/ping": 336,
+          "/openapi.json": 230,
+          "/api/v1/agent/injection-check": 155,
+          "/api/v1/agent/web-extract": 147,
+          "/api/v1/shield/url": 147,
+          "/api/v1/agent/web-search": 145,
+          "/api/v1/market/early-protocols": 142,
+          "/api/v1/shield/threat": 141,
+          "/api/v1/audit/anchor": 139,
+          "/llms.txt": 139,
+          "/api/v1/market/funding-board": 138,
+          "/api/v1/market/signals-15m": 138,
+          "/api/v1/market/token-verdict": 138
+        },
+        "recent_user_agents": [
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "GenesisEdgeWarmup/1.0",
+          "onchain-agent-hygiene/1.0 (+https://onchain-agent.app)",
+          "Mozilla/5.0",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "ElectraIndexBot/1.0 (+https://electraindex.com/sources#live-check)",
+          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Mozilla/5.0 (compatible; ZeroBot/1.0; +https://zero.xyz/bot)",
+          "node",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; ",
+          "python-httpx2/2.18.1",
+          "unknown",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)"
+        ]
+      },
+      "1798452444": {
+        "total_requests": 6115,
+        "page_and_discovery_hits": 998,
+        "mcp_hits": 1404,
+        "x402_challenges_issued": 3371,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 480,
+          "notifications/initialized": 332,
+          "tools/list": 285,
+          "prompts/list": 63,
+          "resources/list": 60,
+          "server/discover": 60,
+          "tools/call": 40,
+          "resources/templates/list": 14,
+          "notification": 3,
+          "ping": 2,
+          "mcp-index/does-not-exist": 1,
+          "bursia/no_existe": 1,
+          "eth_chainId": 1,
+          "boternity/index-unknown-method": 1,
+          "resources/read": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 11,
+          "free_base_gas_pulse": 10,
+          "get_gateway_catalog": 4,
+          "api_v1_shield_threat": 2,
+          "free_try_endpoint": 2,
+          "api_v1_market_dex_quote": 1,
+          "api_v1_base_tx_preflight": 1,
+          "__mcp_index_nonexistent__": 1,
+          "__verifymcp_auth_probe_8118d512564849dc__": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_guard_compress_and_protect": 1,
+          "api_v1_shield_batch_threat": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_harness_audit_pr": 1
+        },
+        "mcp_errors": {
+          "method_not_found:mcp-index/does-not-exist": 1,
+          "method_not_found:bursia/no_existe": 1,
+          "method_not_found:eth_chainId": 1,
+          "method_not_found:boternity/index-unknown-method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 1404,
+          "/": 374,
+          "/api/v1/x402/ping": 282,
+          "/openapi.json": 204,
+          "/api/v1/agent/injection-check": 138,
+          "/api/v1/agent/web-extract": 138,
+          "/api/v1/agent/web-search": 138,
+          "/api/v1/shield/url": 137,
+          "/api/v1/market/early-protocols": 134,
+          "/api/v1/shield/threat": 132,
+          "/api/v1/audit/anchor": 131,
+          "/api/v1/market/signals-15m": 129,
+          "/api/v1/market/funding-board": 129,
+          "/api/v1/market/token-verdict": 128,
+          "/llms.txt": 119
+        },
+        "recent_user_agents": [
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "AgentAlmanac-Snapshot/1.0 (+https://agentalmanac.org)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "MCP-Cloud-AboutBot/1.0 (+https://github.com/mcp-cloud)",
+          "mcp-scraper/1.0 (+https://mcp-cloud.ai)",
+          "python-httpx/0.28.1",
+          "AgentToolsBot/0.1 (+https://agenttools-sooty.vercel.app/llms.txt)",
+          "GenesisEdgeWarmup/1.0",
+          "allagents-verify/1 (+https://allagents.app/badges)",
+          "unknown",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; ",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Seed-AI-Agent/1.0",
+          "agent-trust-probe/1.0 (+https://trust.llorm.com/ranking)"
+        ]
+      },
+      "1798534512": {
+        "total_requests": 42,
+        "page_and_discovery_hits": 9,
+        "mcp_hits": 3,
+        "x402_challenges_issued": 30,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/": 5,
+          "/api/v1/agent/injection-check": 3,
+          "/mcp": 3,
+          "/api/v1/shield/threat": 2,
+          "/api/v1/mcp/audit-server": 2,
+          "/openapi.json": 2,
+          "/api/v1/agent/domain-enrich": 2,
+          "/api/v1/x402/ping": 2,
+          "/api/v1/base/wallet-age": 2,
+          "/api/v1/shield/url": 2,
+          "/api/v1/market/token-verdict": 2,
+          "/api/v1/agent/deep-research": 1,
+          "/api/v1/audit/anchor": 1,
+          "/llms.txt": 1,
+          "/api/v1/market/signals-15m": 1
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Hello from Palo Alto Networks, find out more about our scans in https://docs-cor",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "node",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "python-httpx/0.28.1",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
+        ]
+      },
+      "1798536084": {
+        "total_requests": 15711,
+        "page_and_discovery_hits": 2668,
+        "mcp_hits": 3810,
+        "x402_challenges_issued": 8745,
+        "trial_calls_total": 5,
+        "trial_exhausted_402": 3,
+        "trial_endpoints": {
+          "/api/v1/agent/aeo-audit": 3,
+          "/api/v1/agent/safe-fetch": 1,
+          "/api/v1/x402/ping": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 1275,
+          "notifications/initialized": 935,
+          "tools/list": 791,
+          "server/discover": 180,
+          "prompts/list": 172,
+          "resources/list": 163,
+          "tools/call": 89,
+          "resources/templates/list": 43,
+          "bursia/no_existe": 5,
+          "resources/read": 4,
+          "prompts/get": 4,
+          "notification": 4,
+          "ping": 4,
+          "signal_lab/audit_probe_unknown_method": 3,
+          "mcp-index/does-not-exist": 3
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 23,
+          "get_gateway_catalog": 19,
+          "free_base_gas_pulse": 11,
+          "api_v1_shield_threat": 5,
+          "__mcp_index_nonexistent__": 3,
+          "api_v1_market_dex_quote": 3,
+          "api_v1_market_polymarket_edge": 3,
+          "api_v1_base_tx_preflight": 2,
+          "api_v1_agent_domain_enrich": 2,
+          "api_v1_guard_compress_and_protect": 2,
+          "api_v1_shield_batch_threat": 2,
+          "free_try_endpoint": 2,
+          "api_v1_agent_extract_structured": 2,
+          "api_v1_agent_package_trust": 2,
+          "api_v1_harness_audit_pr": 2
+        },
+        "mcp_errors": {
+          "method_not_found:bursia/no_existe": 5,
+          "method_not_found:signal_lab/audit_probe_unknown_method": 3,
+          "method_not_found:mcp-index/does-not-exist": 3,
+          "method_not_found:message/send": 1,
+          "method_not_found:SendMessage": 1,
+          "method_not_found:tasks/send": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 3810,
+          "/": 850,
+          "/api/v1/x402/ping": 769,
+          "/openapi.json": 570,
+          "/api/v1/agent/injection-check": 369,
+          "/api/v1/agent/web-extract": 361,
+          "/api/v1/shield/url": 359,
+          "/api/v1/agent/web-search": 353,
+          "/api/v1/shield/threat": 351,
+          "/api/v1/market/signals-15m": 337,
+          "/api/v1/market/funding-board": 333,
+          "/api/v1/market/token-verdict": 333,
+          "/api/v1/audit/anchor": 332,
+          "/llms.txt": 325,
+          "/api/v1/shield/batch-threat": 241
+        },
+        "recent_user_agents": [
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Mozilla/5.0 (compatible; AgentNativeBot/1.0; +https://crawler.agentnativeco.ai/)",
+          "agents-trust-probe/1",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "wicketwarden-lockzone/0.4 (+https://qevrulan.com/llms.txt)",
+          "python-httpx/0.28.1",
+          "node",
+          "agent-evidence-scanner/0.2 (manifest observation; contact: mailto:contact@mcpspe",
+          "run.zero-MCP-Directory/0.1.0 (+https://run-zero.de/mcp-servers/about-checks)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, lik",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "HexagramMcpToolWatch/0.1 (read-only tool-definition change monitoring feasibilit",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "GenesisEdgeWarmup/1.0"
+        ]
+      },
+      "1798748974": {
+        "total_requests": 616,
+        "page_and_discovery_hits": 121,
+        "mcp_hits": 144,
+        "x402_challenges_issued": 335,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 51,
+          "notifications/initialized": 41,
+          "tools/list": 34,
+          "server/discover": 7,
+          "tools/call": 5,
+          "prompts/list": 2,
+          "resources/list": 2,
+          "ping": 1,
+          "boternity/index-unknown-method": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 1,
+          "get_gateway_catalog": 1,
+          "api_v1_agent_safe_fetch": 1,
+          "api_v1_agent_skill_audit": 1,
+          "api_v1_base_tx_preflight": 1
+        },
+        "mcp_errors": {
+          "method_not_found:boternity/index-unknown-method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 144,
+          "/": 44,
+          "/api/v1/x402/ping": 30,
+          "/openapi.json": 26,
+          "/api/v1/agent/web-extract": 15,
+          "/api/v1/market/signals-15m": 14,
+          "/llms.txt": 14,
+          "/api/v1/shield/threat": 14,
+          "/api/v1/shield/url": 14,
+          "/api/v1/market/token-verdict": 13,
+          "/api/v1/agent/injection-check": 13,
+          "/api/v1/market/early-protocols": 13,
+          "/api/v1/agent/web-search": 13,
+          "/api/v1/audit/anchor": 13,
+          "/api/v1/market/dex-quote": 11
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "agent-trust-probe/1.0 (+https://trust.llorm.com/ranking)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "python-httpx/0.28.1",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "NestDaddy-MCP-Directory/1.0 (+https://nestdaddy.com/mcp/servers)",
+          "Hello from Palo Alto Networks, find out more about our scans in https://docs-cor",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "apix402data-network-verifier/5.9",
+          "node",
+          "agent-tools.cloud-crawler/0.1 (+https://agent-tools.cloud/bot)"
+        ]
+      },
+      "1798759863": {
+        "total_requests": 32,
+        "page_and_discovery_hits": 8,
+        "mcp_hits": 12,
+        "x402_challenges_issued": 12,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 4,
+          "notifications/initialized": 3,
+          "tools/list": 2,
+          "prompts/list": 1,
+          "resources/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 12,
+          "/": 5,
+          "/api/v1/x402/ping": 3,
+          "/openapi.json": 2,
+          "/api/v1/market/signals-15m": 2,
+          "/api/v1/market/token-verdict": 2,
+          "/api/v1/market/funding-board": 1,
+          "/api/v1/market/early-protocols": 1,
+          "/api/v1/agent/extract-structured": 1,
+          "/llms.txt": 1,
+          "/api/v1/market/llm-compute-index": 1,
+          "/api/v1/shield/threat": 1
+        },
+        "recent_user_agents": [
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "GenesisEdgeWarmup/1.0",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "python-httpx/0.28.1",
+          "node"
+        ]
+      },
+      "1798763213": {
+        "total_requests": 2985,
+        "page_and_discovery_hits": 605,
+        "mcp_hits": 733,
+        "x402_challenges_issued": 1502,
+        "trial_calls_total": 8,
+        "trial_exhausted_402": 7,
+        "trial_endpoints": {
+          "/api/v1/agent/aeo-audit": 2,
+          "/api/v1/agent/safe-fetch": 1,
+          "/api/v1/agent/domain-enrich": 1,
+          "/api/v1/agent/web-search": 1,
+          "/api/v1/base/wallet-age": 1,
+          "/api/v1/shield/url": 1,
+          "/api/v1/x402/ping": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 244,
+          "notifications/initialized": 185,
+          "tools/list": 156,
+          "prompts/list": 29,
+          "resources/list": 28,
+          "server/discover": 27,
+          "tools/call": 17,
+          "resources/templates/list": 5,
+          "notification": 3,
+          "bursia/no_existe": 1,
+          "toolhand/no-such-method": 1,
+          "signal_lab/audit_probe_unknown_method": 1,
+          "mcp-index/does-not-exist": 1
+        },
+        "mcp_tool_calls": {
+          "get_gateway_catalog": 5,
+          "api_v1_x402_ping": 4,
+          "free_base_gas_pulse": 2,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_guard_compress_and_protect": 1,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "__mcp_index_nonexistent__": 1
+        },
+        "mcp_errors": {
+          "method_not_found:bursia/no_existe": 1,
+          "method_not_found:toolhand/no-such-method": 1,
+          "method_not_found:signal_lab/audit_probe_unknown_method": 1,
+          "method_not_found:mcp-index/does-not-exist": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 733,
+          "/": 189,
+          "/api/v1/x402/ping": 135,
+          "/openapi.json": 119,
+          "/llms.txt": 74,
+          "/api/v1/agent/web-extract": 61,
+          "/api/v1/agent/injection-check": 60,
+          "/api/v1/agent/web-search": 60,
+          "/api/v1/shield/threat": 59,
+          "/api/v1/market/signals-15m": 58,
+          "/api/v1/shield/url": 58,
+          "/api/v1/audit/anchor": 58,
+          "/api/v1/market/token-verdict": 56,
+          "/api/v1/market/early-protocols": 54,
+          "/api/v1/market/funding-board": 53
+        },
+        "recent_user_agents": [
+          "SingularityLayer-HealthCheck/1.0 (+https://studio.x402layer.cc)",
+          "mcpcost/0.3.7 (+https://mcpcost.ulehla.dev/bot)",
+          "GenesisEdgeWarmup/1.0",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "agora-probe/0.1 (+https://openforallofus.com/probe)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "node",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "AgentServiceRanking-Monitor/1.0 (+https://agentserviceranking.com)",
+          "agent-world-probe/py-0.95 (research; MCP census)",
+          "VentruHealth/1.0 (+https://ventru.net/docs; MCP directory liveness probe)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "InvokeRankBot/0.1 (+https://invokerank.com/bot; bot@invokerank.com)"
         ]
       }
     },
@@ -4592,8 +5333,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.003,
-      "total_requests": 70110,
-      "mcp_hits": 20162
+      "total_requests": 112663,
+      "mcp_hits": 29880
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
@@ -4620,333 +5361,333 @@
     }
   },
   "hermes_activity": {
-    "updated_at": "2026-12-25T21:27:47Z",
+    "updated_at": "2027-01-01T12:04:12Z",
     "mission": "Crecimiento autónomo continuo (Base USDC + Solana USDC) via x402 Gateway y Bounties Zero-KYC",
     "provider": "Python Autónomo (--no-agent · 0 tokens · 0% GPU)",
     "entries": [
       {
-        "timestamp": "2026-12-25T21:27:47Z",
+        "timestamp": "2027-01-01T12:04:12Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 11 peticiones sesión (0 compras reales no-ping, 57.1% bots). Competencia x402dash líder: 141.45 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 12 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 337.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 2978 peticiones sesión (0 compras reales no-ping, 80.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 77.6 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 337.1 ms",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.72 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 77.6 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T20:56:38Z",
+        "timestamp": "2027-01-01T11:17:18Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "analyzed": "x402: 2762 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 122.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.67 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 122.8 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T10:33:43Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 2634 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 66.5 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.68 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 66.5 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T10:02:33Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 2418 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 136.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.67 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 136.8 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T09:00:58Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 2055 peticiones sesión (0 compras reales no-ping, 80.0% bots). Competencia x402dash líder: 2043.15 ms (post-json). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.2 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.65 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.2 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T08:00:01Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 1713 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 93.3 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.63 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 93.3 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T07:15:55Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 1460 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 120.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $48.67 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 120.0 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T05:48:08Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 1150 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 246.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.66 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 246.7 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T05:14:28Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 932 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 68.6 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.74 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 68.6 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T03:29:19Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 646 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 0 (). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 160.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.7 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 160.1 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T02:55:12Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 499 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 68.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.62 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 68.1 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T01:45:02Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 165 peticiones sesión (0 compras reales no-ping, 80.0% bots). Competencia x402dash líder: 1825.53 ms (get-query). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 104.5 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.65 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 104.5 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2027-01-01T00:52:30Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 39 peticiones sesión (0 compras reales no-ping, 57.1% bots). Competencia x402dash líder: 1825.53 ms (get-query). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.66 | Pagos x402: 3 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T19:46:37Z",
+        "timestamp": "2026-12-31T23:51:18Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "analyzed": "x402: 21 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2223.63 ms (get-query). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.68 | Pagos x402: 3 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T18:45:18Z",
+        "timestamp": "2026-12-31T23:09:28Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 558 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 2223.63 ms (get-query). PRs distribución abiertos: 7 (punkpeye/awesome-remote-mcp-servers#7837, stacklok/toolhive-catalog#2227). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 129.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.71 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 129.0 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T17:44:36Z",
+        "timestamp": "2026-12-31T22:23:39Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 423 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 2223.63 ms (get-query). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 69.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $48.67 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 69.8 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T16:43:04Z",
+        "timestamp": "2026-12-31T21:35:27Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 60 peticiones sesión (0 compras reales no-ping, 76.9% bots). Competencia x402dash líder: 2223.63 ms (get-query). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 169.5 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $48.67 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 169.5 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T15:18:29Z",
+        "timestamp": "2026-12-31T20:07:08Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 15704 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 213.3 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.58 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 213.3 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T14:41:10Z",
+        "timestamp": "2026-12-31T19:35:27Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 15553 peticiones sesión (0 compras reales no-ping, 73.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 100.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $69.4 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 100.0 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T13:40:14Z",
+        "timestamp": "2026-12-31T17:47:48Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 14944 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 6 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 67.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.93 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 67.0 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T12:39:15Z",
+        "timestamp": "2026-12-31T15:34:12Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 14530 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 146.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $70.99 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 146.0 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T11:08:22Z",
+        "timestamp": "2026-12-31T15:02:59Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 14423 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 177.9 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $71.05 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 177.9 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T09:36:17Z",
+        "timestamp": "2026-12-31T14:32:06Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 14232 peticiones sesión (0 compras reales no-ping, 73.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 87.9 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $71.1 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 87.9 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T08:25:43Z",
+        "timestamp": "2026-12-31T14:00:53Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 14109 peticiones sesión (0 compras reales no-ping, 73.3% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 111.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $71.12 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 111.4 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-25T06:30:05Z",
+        "timestamp": "2026-12-31T13:29:16Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 13916 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 2337.57 ms (get). PRs distribución abiertos: 8 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 13 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2207, 'closed', 1, 'bug(documents): data.position falsely increments a'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 87.3 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-25T05:22:00Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-25T03:17:11Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-25T01:28:14Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-25T00:27:05Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T23:13:50Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T22:16:52Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T20:39:18Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T19:22:02Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T18:21:31Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T17:28:59Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T16:57:59Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.667359 USDC | 4 Wallets: $71.17 | Pagos x402: 3 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 87.3 ms",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       }
     ]

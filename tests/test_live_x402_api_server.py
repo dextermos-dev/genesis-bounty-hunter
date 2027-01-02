@@ -2019,6 +2019,14 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(r_get.status_code, 200)
         self.assertIn("data: /mcp", r_get.text)
 
+    def test_42_all_priced_endpoints_have_bazaar_query_params(self):
+        missing = [ep for ep in self.server.ENDPOINT_PRICING if ep not in self.server.ENDPOINT_QUERY_PARAMS]
+        self.assertEqual(missing, [])
+        for ep, price in self.server.ENDPOINT_PRICING.items():
+            ch = self.server.build_402_challenge(ep, price)
+            self.assertIn("queryParams", ch["extensions"]["bazaar"]["info"]["input"])
+            self.assertTrue(len(self.server.ENDPOINT_QUERY_PARAMS[ep]) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()
