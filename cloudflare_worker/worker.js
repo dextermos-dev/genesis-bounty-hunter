@@ -223,4 +223,13 @@ export default {
       headers: outHeaders,
     });
   },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      fetch(`${ORIGIN}/health`, {
+        method: "GET",
+        headers: { "User-Agent": "GenesisEdgeWarmup/1.0" },
+      }).catch(() => {})
+    );
+  },
 };

@@ -3,3 +3,6 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 account_id = "485b36ac21ba8a8d9c45eb53892f1502"
 workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
