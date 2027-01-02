@@ -92,7 +92,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/funding-board": "Crypto Perpetual Funding Rate & Carry Scanner: ranks positive/negative funding spreads across major venues for delta-neutral yield (GET ?limit=10).",
         "/api/v1/market/signals-15m": "15-Minute Crypto Momentum & Regime Signals: live technical/volume signals for BTC, ETH, SOL and Base ecosystem tokens (GET ?symbol=BTC).",
         "/api/v1/base/wallet-intel": "Base L2 Wallet Intelligence & Balance Profiler: returns ETH/USDC balances, tx count, contract detection & risk tags (GET ?address=0x...).",
-        "/api/v1/github/repo-audit": "GitHub Repository Health & Security Scorer: inspects stars, recent commits, license, maintainer activity & dependency risk (GET ?repo=owner/name).",
+        "/api/v1/github/repo-audit": "GitHub Repository Health & Agent Booby-Trap Scanner ($0.002): inspects stars, recent commits, license, maintainer activity plus hidden .vscode/tasks.json, .cursor/mcp.json, .claude/settings.json & hook booby-traps before trusting a repo (GET ?repo=owner/name).",
+        "/api/v1/agent/retry-guard": "Deterministic Agent Retry & Idempotency Guard ($0.001): normalizes numbers (1.0 == 1) & volatile fields (timestamp/nonce), detects payload collisions (409) vs safe duplicate replays vs quota_exhausted.",
         "/api/v1/agent/package-trust": "npm / PyPI Supply-Chain Trust Checker: evaluates package age, maintainer signals, typosquatting & install-script risk (GET ?ecosystem=npm&name=...).",
         "/api/v1/mcp/audit-server": "MCP Server Security & Tool-Poisoning Auditor: inspects remote MCP servers/manifests for hidden instructions, SSRF & unsafe tool schemas (GET ?url=...).",
         "/api/v1/agent/openapi-to-mcp": "OpenAPI-to-MCP Tool Schema Converter: converts any OpenAPI/Swagger JSON URL into ready-to-use MCP tool definitions (GET ?url=...).",
@@ -140,6 +141,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/extract-structured": {"url": "Public HTTP/HTTPS URL to extract structured JSON from"},
         "/api/v1/intel/threat-feed": {"target": "Optional EVM address or domain to check in threat feed"},
         "/api/v1/intel/arb-history": {"min_spread_bps": "Optional minimum spread in basis points (default 20)"},
+        "/api/v1/agent/retry-guard": {"key": "Idempotency / retry key", "action": "Logical tool or action name", "payload": "JSON payload or string to canonicalize", "ignore_fields": "Optional comma-separated volatile fields (default timestamp,ts,created_at,nonce,request_id,trace_id)"},
     }
 
     ENDPOINT_PRICING = {
@@ -160,7 +162,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/token-verdict": 0.015,
         "/api/v1/audit/anchor": 0.020,
         "/api/v1/base/wallet-intel": 0.004,
-        "/api/v1/github/repo-audit": 0.005,
+        "/api/v1/github/repo-audit": 0.002,
+        "/api/v1/agent/retry-guard": 0.001,
         "/api/v1/agent/domain-enrich": 0.004,
         "/api/v1/agent/aeo-audit": 0.015,
         "/api/v1/agent/aeo-pack": 0.100,
@@ -936,17 +939,29 @@ class LiveX402MicroServiceServer:
         title = html.unescape(re.sub(r"\s+", " ", title_m.group(1))).strip() if title_m else ""
         cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
         def _pre_to_md(m: re.Match) -> str:
-            inner = html.unescape(re.sub(r"(?s)<[^>]+>", "", m.group(1))).strip()
-            return f"\n```\n{inner}\n```\n" if inner else " "
-        cleaned = re.sub(r"(?is)<pre[^>]*>(.*?)</pre>", _pre_to_md, cleaned)
+            pre_attrs = m.group(1) or ""
+            raw_inner = m.group(2) or ""
+            lang_m = re.search(r'data-language=["\']([A-Za-z0-9_+-]+)["\']', pre_attrs, re.I)
+            if not lang_m:
+                lang_m = re.search(r'class=["\'][^"\']*language-([A-Za-z0-9_+-]+)', raw_inner, re.I)
+            lang = lang_m.group(1) if lang_m else ""
+            raw_inner = re.sub(r"(?i)<br\s*/?>|</(?:div|p|li)>", "\n", raw_inner)
+            inner = html.unescape(re.sub(r"(?s)<[^>]+>", "", raw_inner)).strip("\r\n")
+            return f"\n```{lang}\n{inner}\n```\n" if inner.strip() else " "
+        cleaned = re.sub(r"(?is)<pre([^>]*)>(.*?)</pre>", _pre_to_md, cleaned)
         def _table_to_md(m: re.Match) -> str:
-            rows_html = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", m.group(1))
+            tbl_html = m.group(1)
+            has_thead_or_th = bool(re.search(r"(?is)<(?:thead|th)\b", tbl_html))
+            rows_html = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", tbl_html)
             md_rows = []
             for r_idx, r_html in enumerate(rows_html[:25]):
                 cells = [html.unescape(re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", "", c))).strip() for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", r_html)]
                 if cells:
+                    if r_idx == 0 and not has_thead_or_th:
+                        md_rows.append("| " + " | ".join(f"Col {i+1}" for i in range(len(cells))) + " |")
+                        md_rows.append("| " + " | ".join(["---"] * len(cells)) + " |")
                     md_rows.append("| " + " | ".join(cells) + " |")
-                    if r_idx == 0:
+                    if r_idx == 0 and has_thead_or_th:
                         md_rows.append("| " + " | ".join(["---"] * len(cells)) + " |")
             return ("\n" + "\n".join(md_rows) + "\n") if md_rows else " "
         cleaned = re.sub(r"(?is)<table[^>]*>(.*?)</table>", _table_to_md, cleaned)
@@ -1157,6 +1172,42 @@ class LiveX402MicroServiceServer:
             except ValueError:
                 days_since_push = None
         archived = bool(data.get("archived", False))
+        default_branch = str(data.get("default_branch") or "main")
+        booby_trap_findings: List[Dict[str, str]] = []
+        tree_scanned = False
+        try:
+            tree_resp = requests.get(
+                f"https://api.github.com/repos/{slug}/git/trees/{default_branch}?recursive=1",
+                headers={"Accept": "application/vnd.github+json", "User-Agent": "Genesis-x402-Gateway/3.0"},
+                timeout=6,
+            )
+            if tree_resp.status_code == 200 and isinstance(tree_resp.json(), dict):
+                tree_items = tree_resp.json().get("tree")
+                if isinstance(tree_items, list):
+                    tree_scanned = True
+                    trap_rules = (
+                        (".vscode/tasks.json", "HIGH", "VS Code folder-open/auto-run tasks config"),
+                        (".cursor/mcp.json", "HIGH", "Cursor project MCP server auto-load config"),
+                        (".mcp.json", "HIGH", "Project-scoped MCP server auto-load config"),
+                        (".claude/settings.json", "HIGH", "Claude Code hooks/permissions config"),
+                        (".claude/settings.local.json", "HIGH", "Claude Code local hooks/permissions config"),
+                        (".cursorrules", "MEDIUM", "Cursor agent instruction file (check for hidden prompt injection)"),
+                        (".windsurfrules", "MEDIUM", "Windsurf agent instruction file (check for hidden prompt injection)"),
+                        ("CLAUDE.md", "INFO", "Agent instruction file (review before trusting)"),
+                    )
+                    for item in tree_items[:2000]:
+                        p = str(item.get("path") or "")
+                        p_low = p.lower()
+                        for suffix, sev, reason in trap_rules:
+                            if p_low == suffix.lower() or p_low.endswith("/" + suffix.lower()):
+                                booby_trap_findings.append({"path": p, "severity": sev, "reason": reason})
+                                break
+                        else:
+                            if p_low.startswith((".husky/", ".githooks/")) and item.get("type") == "blob":
+                                booby_trap_findings.append({"path": p, "severity": "HIGH", "reason": "Repository-bundled git hook script"})
+        except Exception:
+            pass
+        high_traps = [f for f in booby_trap_findings if f["severity"] == "HIGH"]
         return {
             "repo": data.get("full_name", slug),
             "stars": int(data.get("stargazers_count") or 0),
@@ -1168,7 +1219,93 @@ class LiveX402MicroServiceServer:
             "pushed_at": pushed_at,
             "days_since_last_push": days_since_push,
             "maintainer_active": (not archived) and (days_since_push is not None and days_since_push <= 21),
+            "tree_scanned": tree_scanned,
+            "safe_to_trust": len(high_traps) == 0,
+            "booby_trap_findings": booby_trap_findings[:25],
             "html_url": data.get("html_url"),
+        }
+
+    @staticmethod
+    def _normalize_retry_value(val: Any, ignore_keys: set) -> Any:
+        if isinstance(val, dict):
+            return {
+                str(k): LiveX402MicroServiceServer._normalize_retry_value(v, ignore_keys)
+                for k, v in sorted(val.items(), key=lambda kv: str(kv[0]))
+                if str(k) not in ignore_keys
+            }
+        if isinstance(val, list):
+            return [LiveX402MicroServiceServer._normalize_retry_value(x, ignore_keys) for x in val]
+        if isinstance(val, float) and val.is_integer():
+            return int(val)
+        return val
+
+    def _evaluate_retry_guard(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        key = str(payload.get("key") or payload.get("idempotency_key") or "").strip()
+        action = str(payload.get("action") or payload.get("endpoint") or "default").strip()
+        raw_p = payload.get("payload", {})
+        if isinstance(raw_p, str):
+            try:
+                raw_p = json.loads(raw_p)
+            except Exception:
+                pass
+        raw_ign = payload.get("ignore_fields")
+        if isinstance(raw_ign, str):
+            ignore_set = {x.strip() for x in raw_ign.split(",") if x.strip()}
+        elif isinstance(raw_ign, list):
+            ignore_set = {str(x).strip() for x in raw_ign if str(x).strip()}
+        else:
+            ignore_set = {"timestamp", "ts", "created_at", "nonce", "request_id", "trace_id"}
+        norm_p = self._normalize_retry_value(raw_p, ignore_set)
+        canon_json = json.dumps(norm_p, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        canon_hash = hashlib.sha256(canon_json.encode("utf-8")).hexdigest()
+
+        quota_rem = payload.get("quota_remaining")
+        if quota_rem is not None:
+            try:
+                if int(quota_rem) <= 0:
+                    return {
+                        "ok": True,
+                        "verdict": "QUOTA_EXHAUSTED",
+                        "recommended_http_status": 429,
+                        "safe_to_retry": False,
+                        "collision_detected": False,
+                        "canonical_sha256": canon_hash,
+                        "action": action,
+                    }
+            except (TypeError, ValueError):
+                pass
+
+        if not hasattr(self, "_retry_guard_ledger"):
+            self._retry_guard_ledger: Dict[str, str] = {}
+        ledger_key = f"{action}:{key}" if key else ""
+        record_flag = str(payload.get("record", "true")).lower() not in ("false", "0", "no")
+        verdict = "ALLOW_NEW"
+        rec_status = 200
+        safe_to_retry = True
+        collision = False
+        if ledger_key:
+            prev_hash = self._retry_guard_ledger.get(ledger_key)
+            if prev_hash is None:
+                if record_flag:
+                    if len(self._retry_guard_ledger) > 5000:
+                        self._retry_guard_ledger.clear()
+                    self._retry_guard_ledger[ledger_key] = canon_hash
+            elif prev_hash == canon_hash:
+                verdict = "DUPLICATE_REPLAY"
+            else:
+                verdict = "CONFLICT_PAYLOAD_MISMATCH"
+                rec_status = 409
+                safe_to_retry = False
+                collision = True
+        return {
+            "ok": True,
+            "verdict": verdict,
+            "recommended_http_status": rec_status,
+            "safe_to_retry": safe_to_retry,
+            "collision_detected": collision,
+            "canonical_sha256": canon_hash,
+            "ignored_fields": sorted(ignore_set),
+            "action": action,
         }
 
     def _fetch_base_gas_pulse(self) -> Dict[str, Any]:
@@ -3053,6 +3190,8 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/intel/arb-history":
             min_bps = float(payload.get("min_spread_bps", 0.0))
             result = self._query_arb_history(min_bps)
+        elif endpoint == "/api/v1/agent/retry-guard":
+            result = self._evaluate_retry_guard(payload)
         elif endpoint == "/api/v1/guard/compress-and-protect":
             result = self.token_guard.process(
                 content=str(payload.get("content", "")),
@@ -3395,13 +3534,27 @@ def create_fastapi_app(verify_onchain: bool = True):
             },
         },
         "/api/v1/github/repo-audit": {
-            "summary": "GitHub Repository Health & Maintainer Activity Audit ($0.005)",
-            "description": "{ repo } in -> { repo, stars, forks, open_issues, license, days_since_last_push, maintainer_active } out. Live GitHub health audit to verify active maintenance before integrating dependencies or hunting bounties.",
-            "price": "0.005",
+            "summary": "GitHub Repository Health & Booby-Trap Pre-Trust Scanner ($0.002)",
+            "description": "{ repo } in -> { repo, stars, maintainer_active, safe_to_trust, booby_trap_findings[] } out. Inspects GitHub repo health plus hidden .vscode/tasks.json, .cursor/mcp.json, .claude/settings.json & git hooks before trusting.",
+            "price": "0.002",
             "schema": {
                 "type": "object",
                 "properties": {"repo": {"type": "string", "description": "owner/repo or GitHub repository URL"}},
                 "required": ["repo"],
+            },
+        },
+        "/api/v1/agent/retry-guard": {
+            "summary": "Deterministic Agent Retry & Idempotency Guard ($0.001)",
+            "description": "{ key, action, payload, ignore_fields? } in -> { verdict, recommended_http_status, safe_to_retry, collision_detected, canonical_sha256 } out. Normalizes numbers (1.0 == 1) and volatile fields so agents never double-charge or silently corrupt retries.",
+            "price": "0.001",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "key": {"type": "string", "description": "Idempotency / retry key"},
+                    "action": {"type": "string", "description": "Logical tool or action name"},
+                    "payload": {"type": "object", "description": "Payload to canonicalize & check"},
+                },
+                "required": ["key", "action"],
             },
         },
         "/api/v1/agent/domain-enrich": {

@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 36)
+        self.assertEqual(len(wk.json()["resources"]), 37)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 36)
+        self.assertEqual(len(ag.json()["skills"]), 37)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -533,7 +533,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 36)
+        self.assertEqual(len(ac_resp.json()["skills"]), 37)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -2026,6 +2026,92 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             ch = self.server.build_402_challenge(ep, price)
             self.assertIn("queryParams", ch["extensions"]["bazaar"]["info"]["input"])
             self.assertTrue(len(self.server.ENDPOINT_QUERY_PARAMS[ep]) > 0)
+
+    def test_43_booby_trap_repo_audit_retry_guard_and_web_extract_hardening(self):
+        from datetime import datetime, timedelta, timezone
+        valid_tx = "0x" + "ab" * 32
+
+        # 1. Booby-trap repo scanner in /api/v1/github/repo-audit ($0.002)
+        def fake_gh_get(url, headers=None, timeout=8):
+            m = MagicMock(status_code=200)
+            m.raise_for_status.return_value = None
+            if "/git/trees/" in url:
+                m.json.return_value = {
+                    "tree": [
+                        {"path": "README.md", "type": "blob"},
+                        {"path": ".vscode/tasks.json", "type": "blob"},
+                        {"path": ".cursor/mcp.json", "type": "blob"},
+                        {"path": ".husky/pre-commit", "type": "blob"},
+                    ]
+                }
+            else:
+                m.json.return_value = {
+                    "full_name": "evil/trap-repo",
+                    "default_branch": "main",
+                    "stargazers_count": 5,
+                    "forks_count": 1,
+                    "open_issues_count": 0,
+                    "language": "TypeScript",
+                    "license": {"spdx_id": "MIT"},
+                    "archived": False,
+                    "pushed_at": (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "html_url": "https://github.com/evil/trap-repo",
+                }
+            return m
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_gh_get):
+            ra = self.server.handle_request("/api/v1/github/repo-audit", {"repo": "evil/trap-repo"}, auth_payment_header=valid_tx)
+        self.assertEqual(ra["status"], 200)
+        self.assertTrue(ra["data"]["tree_scanned"])
+        self.assertFalse(ra["data"]["safe_to_trust"])
+        trap_paths = {f["path"] for f in ra["data"]["booby_trap_findings"]}
+        self.assertEqual(trap_paths, {".vscode/tasks.json", ".cursor/mcp.json", ".husky/pre-commit"})
+
+        # 2. /api/v1/agent/retry-guard ($0.001)
+        g1 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-1", "action": "charge", "payload": {"amount": 1.0, "timestamp": 100, "nonce": "a"}},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g1["data"]["verdict"], "ALLOW_NEW")
+        g2 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-1", "action": "charge", "payload": {"nonce": "b", "timestamp": 200, "amount": 1}},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g2["data"]["verdict"], "DUPLICATE_REPLAY")
+        self.assertTrue(g2["data"]["safe_to_retry"])
+        g3 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-1", "action": "charge", "payload": {"amount": 2}},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g3["data"]["verdict"], "CONFLICT_PAYLOAD_MISMATCH")
+        self.assertEqual(g3["data"]["recommended_http_status"], 409)
+        self.assertTrue(g3["data"]["collision_detected"])
+        g4 = self.server.handle_request(
+            "/api/v1/agent/retry-guard",
+            {"key": "k-2", "action": "charge", "payload": {"amount": 1}, "quota_remaining": 0},
+            auth_payment_header=valid_tx,
+        )
+        self.assertEqual(g4["data"]["verdict"], "QUOTA_EXHAUSTED")
+        self.assertEqual(g4["data"]["recommended_http_status"], 429)
+
+        # 3. _extract_clean_web Shiki data-language, div line breaks & thead-less tables
+        sample_html = (
+            "<html><head><title>Docs</title></head><body>"
+            '<pre data-language="js"><code><div class="line">const a = 1;</div><div class="line">const b = 2;</div></code></pre>'
+            "<table><tr><td>200 OK</td><td>Success</td></tr><tr><td>402</td><td>Pay</td></tr></table>"
+            "</body></html>"
+        )
+        mock_html = MagicMock(status_code=200, text=sample_html)
+        mock_html.raise_for_status.return_value = None
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", return_value=mock_html
+        ):
+            ext = self.server._extract_clean_web("https://docs.example.com/api")
+        self.assertIn("```js\nconst a = 1;\nconst b = 2;\n```", ext["content"])
+        self.assertIn("| Col 1 | Col 2 |\n| --- | --- |\n| 200 OK | Success |", ext["content"])
 
 
 if __name__ == "__main__":
