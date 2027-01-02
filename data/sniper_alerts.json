@@ -1,45 +1,125 @@
 {
-  "updated_at": "2027-01-01T23:27:55.818463+00:00",
-  "count": 30,
+  "updated_at": "2027-01-02T05:50:53.761750+00:00",
+  "count": 34,
   "hits": [
     {
+      "repo": "fastify/fastify",
+      "number": 7562,
+      "title": "[Bounty Proposal $100] Native Urdu README translation",
+      "url": "https://github.com/fastify/fastify/issues/7562",
+      "reward_usd": 100.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "resend/resend-examples",
+      "number": 334,
+      "title": "[Bounty Proposal $100] Java/Spring Boot example: transactional email with Resend",
+      "url": "https://github.com/resend/resend-examples/issues/334",
+      "reward_usd": 100.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "firecrawl/firecrawl",
+      "number": 6936,
+      "title": "[Bounty Proposal $100] Java/Spring Boot example: crawl a docs site with Firecrawl into a pgvector RAG knowledge base with cited answers",
+      "url": "https://github.com/firecrawl/firecrawl/issues/6936",
+      "reward_usd": 100.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
       "repo": "gundarev/BountyScout",
-      "number": 93,
-      "title": "\ud83c\udfaf Bounty Alert: 12 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/93",
-      "reward_usd": 450.0,
+      "number": 101,
+      "title": "\ud83c\udfaf Bounty Alert: 7 New Opportunityies found",
+      "url": "https://github.com/gundarev/BountyScout/issues/101",
+      "reward_usd": 100.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "firecrawl/firecrawl",
+      "number": 6931,
+      "title": "[Bounty Proposal $100] Python example: generate llms.txt from a docs site crawl",
+      "url": "https://github.com/firecrawl/firecrawl/issues/6931",
+      "reward_usd": 100.0,
       "age_hours": 2.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "xamimran/expensify-bounty-alert",
-      "number": 103,
-      "title": "$175 | [$175] Member - The old approver displays in filter approver result list",
-      "url": "https://github.com/xamimran/expensify-bounty-alert/issues/103",
-      "reward_usd": 175.0,
-      "age_hours": 1.6,
-      "repo_idle_days": 9,
+      "repo": "superplanehq/superplane",
+      "number": 10528,
+      "title": "[Bounty Proposal $90] Gotify send-only integration with tests and demo",
+      "url": "https://github.com/superplanehq/superplane/issues/10528",
+      "reward_usd": 90.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 1,
       "comments": 0
     },
     {
-      "repo": "gundarev/BountyScout",
-      "number": 94,
-      "title": "\ud83c\udfaf Bounty Alert: 10 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/94",
-      "reward_usd": 70.0,
-      "age_hours": 1.4,
+      "repo": "twentyhq/twenty",
+      "number": 34871,
+      "title": "[Bounty Proposal $75] Native Urdu README translation",
+      "url": "https://github.com/twentyhq/twenty/issues/34871",
+      "reward_usd": 75.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "CapSoftware/Cap",
+      "number": 6789,
+      "title": "[Bounty Proposal $75] Native Urdu README translation",
+      "url": "https://github.com/CapSoftware/Cap/issues/6789",
+      "reward_usd": 75.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "archestra-ai/archestra",
+      "number": 13252,
+      "title": "[Bounty Proposal $75] Additional LLM provider integration with tests",
+      "url": "https://github.com/archestra-ai/archestra/issues/13252",
+      "reward_usd": 75.0,
+      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "xamimran/expensify-bounty-alert",
-      "number": 104,
-      "title": "$70 | [$70] Investigate workflow job failing on main: lint / Oxlint check",
-      "url": "https://github.com/xamimran/expensify-bounty-alert/issues/104",
-      "reward_usd": 70.0,
-      "age_hours": 1.6,
-      "repo_idle_days": 9,
+      "repo": "activepieces/activepieces",
+      "number": 18764,
+      "title": "[Bounty Proposal $75] Firecrawl piece: scrape/crawl actions for Activepieces",
+      "url": "https://github.com/activepieces/activepieces/issues/18764",
+      "reward_usd": 75.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "BasedHardware/omi",
+      "number": 31939,
+      "title": "[Bounty Proposal $50] Native Urdu README (README.ur.md) with language links",
+      "url": "https://github.com/BasedHardware/omi/issues/31939",
+      "reward_usd": 50.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "NoFxAiOS/nofx",
+      "number": 1921,
+      "title": "[Docs bounty proposal] Correct the Compose port defaults in six translated READMEs",
+      "url": "https://github.com/NoFxAiOS/nofx/issues/1921",
+      "reward_usd": 50.0,
+      "age_hours": 1.7,
+      "repo_idle_days": 4,
       "comments": 0
     },
     {
@@ -48,7 +128,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 214.5,
+      "age_hours": 220.8,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -58,47 +138,137 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] bondprobe/bondprobe#70 \u2014 [Bounty prop",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/141",
       "reward_usd": 50.0,
-      "age_hours": 214.5,
+      "age_hours": 220.8,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "ntab-cc/hackmas-bounty-radar",
-      "number": 9,
-      "title": "Bounty Radar daily report \u2014 2027-01-01",
-      "url": "https://github.com/ntab-cc/hackmas-bounty-radar/issues/9",
-      "reward_usd": 25.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 6,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 3647,
-      "title": "[bounty] stdlib.deque tutorial",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/3647",
-      "reward_usd": 25.0,
-      "age_hours": 1.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 3643,
-      "title": "[bounty] ltlcfg keys shadow Config methods and overwrite internal storage",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/3643",
-      "reward_usd": 10.0,
-      "age_hours": 2.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "frapplive/Frapp",
-      "number": 9522,
-      "title": "Recruitment bounty board: ask for a photo as proof",
-      "url": "https://github.com/frapplive/Frapp/issues/9522",
+      "repo": "VlcekM/MeitouClient",
+      "number": 4931,
+      "title": "Feedback: Mourn guards",
+      "url": "https://github.com/VlcekM/MeitouClient/issues/4931",
       "reward_usd": 0.0,
-      "age_hours": 0.1,
+      "age_hours": 0.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "odiseo159-beep/mergit",
+      "number": 54,
+      "title": "Credit for whoever suggested it",
+      "url": "https://github.com/odiseo159-beep/mergit/issues/54",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "odiseo159-beep/mergit",
+      "number": 53,
+      "title": "A page that lists suggestions",
+      "url": "https://github.com/odiseo159-beep/mergit/issues/53",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "odiseo159-beep/mergit",
+      "number": 52,
+      "title": "The daily sweep: funded and expired",
+      "url": "https://github.com/odiseo159-beep/mergit/issues/52",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "odiseo159-beep/mergit",
+      "number": 51,
+      "title": "The action that checks each suggestion",
+      "url": "https://github.com/odiseo159-beep/mergit/issues/51",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "odiseo159-beep/mergit",
+      "number": 50,
+      "title": "Rules for bounty suggestions, as pure functions",
+      "url": "https://github.com/odiseo159-beep/mergit/issues/50",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 3,
+      "comments": 0
+    },
+    {
+      "repo": "Monkestation/Monkestation2.0",
+      "number": 13479,
+      "title": "Mod Defib Not Working With Revival Surgery",
+      "url": "https://github.com/Monkestation/Monkestation2.0/issues/13479",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "flyoung588/NARQUE-Genesis",
+      "number": 2,
+      "title": "Can your agent take this job with no money up front? / \u96f6\u8d44\u91d1\u7684\u673a\u5668\uff0c\u54ea\u4e9b\u5de5\u4f5c\u503c\u5f97\u7ee7\u7eed\u770b\uff1f",
+      "url": "https://github.com/flyoung588/NARQUE-Genesis/issues/2",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "OpenLedger-Foundation/Kora-Contract",
+      "number": 1439,
+      "title": "Security contact / Private Vulnerability Reporting request",
+      "url": "https://github.com/OpenLedger-Foundation/Kora-Contract/issues/1439",
+      "reward_usd": 0.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 7,
+      "comments": 0
+    },
+    {
+      "repo": "infokandiglaze-prog/elles-dansent",
+      "number": 196,
+      "title": "Clips : nouvelles cha\u00eenes \u00e0 valider \u2014 2027-01-02",
+      "url": "https://github.com/infokandiglaze-prog/elles-dansent/issues/196",
+      "reward_usd": 0.0,
+      "age_hours": 2.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SAKANA12138/AI-Paper-Daily-Agent",
+      "number": 165,
+      "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2027-01-02)",
+      "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/165",
+      "reward_usd": 0.0,
+      "age_hours": 2.6,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "keiyamada-ui/keiyamada-ui.github.io",
+      "number": 196,
+      "title": "\ud83d\udce3 \u3053\u3068\u308a \u4eca\u65e5\u306e\u6295\u7a3f 2027-01-02",
+      "url": "https://github.com/keiyamada-ui/keiyamada-ui.github.io/issues/196",
+      "reward_usd": 0.0,
+      "age_hours": 4.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "anjanneogi13/daily-stock-agent",
+      "number": 739,
+      "title": "\ud83d\udcca Weekly Report \u2014 2027-01-02",
+      "url": "https://github.com/anjanneogi13/daily-stock-agent/issues/739",
+      "reward_usd": 0.0,
+      "age_hours": 4.7,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -108,119 +278,9 @@
       "title": "eBay France : \ud83d\udc8e MINT ! Neo Geo mini en boite boxed Japonaise SNK Jap !",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/148119",
       "reward_usd": 0.0,
-      "age_hours": 0.2,
+      "age_hours": 6.5,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "Monkestation/Monkestation2.0",
-      "number": 13476,
-      "title": "Can't pick up \"Cleaner slime mutation syringe\" as borg with Xeno upgrades",
-      "url": "https://github.com/Monkestation/Monkestation2.0/issues/13476",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "gundarev/BountyScout",
-      "number": 95,
-      "title": "\ud83c\udfaf Bounty Alert: 4 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/95",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "loremipsum1077/NSD3Recomp",
-      "number": 632,
-      "title": "Mod request: Actions complete instantly",
-      "url": "https://github.com/loremipsum1077/NSD3Recomp/issues/632",
-      "reward_usd": 0.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "ThyMrMan/fo3fnv-in-fo4",
-      "number": 1106,
-      "title": "Dialogue topics are listed out of order, and add-ons' lines always come last",
-      "url": "https://github.com/ThyMrMan/fo3fnv-in-fo4/issues/1106",
-      "reward_usd": 0.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 4,
-      "comments": 1
-    },
-    {
-      "repo": "ritik4ever/stellar-bounty-board",
-      "number": 2099,
-      "title": "Malware in pull request #1135",
-      "url": "https://github.com/ritik4ever/stellar-bounty-board/issues/2099",
-      "reward_usd": 0.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 8,
-      "comments": 0
-    },
-    {
-      "repo": "Wisdom-Intercessor/WisdomPact",
-      "number": 302,
-      "title": "audit: legal review of foundational Principles 1\u20133 \u2014 Earth dignity, environmental protection and resource justice",
-      "url": "https://github.com/Wisdom-Intercessor/WisdomPact/issues/302",
-      "reward_usd": 0.0,
-      "age_hours": 1.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "parun-mtg/parun",
-      "number": 16908,
-      "title": "No spell can target an emblem, a dungeon, the monarchy or day and night",
-      "url": "https://github.com/parun-mtg/parun/issues/16908",
-      "reward_usd": 0.0,
-      "age_hours": 1.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "johnAzani/YouTube-automation",
-      "number": 630,
-      "title": "\ud83d\udcca Channel Analytics Snapshot (The Provision Table): 2027-01-01",
-      "url": "https://github.com/johnAzani/YouTube-automation/issues/630",
-      "reward_usd": 0.0,
-      "age_hours": 1.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "frapplive/Frapp",
-      "number": 9507,
-      "title": "Recruitment bounty board: brothers earn rush points for recruitment work and spend them on prizes the chair picks",
-      "url": "https://github.com/frapplive/Frapp/issues/9507",
-      "reward_usd": 0.0,
-      "age_hours": 1.7,
-      "repo_idle_days": 0,
-      "comments": 3
-    },
-    {
-      "repo": "Monkestation/Monkestation2.0",
-      "number": 13475,
-      "title": "Cocaine capitalization",
-      "url": "https://github.com/Monkestation/Monkestation2.0/issues/13475",
-      "reward_usd": 0.0,
-      "age_hours": 2.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "ThyMrMan/fo3fnv-in-fo4",
-      "number": 1094,
-      "title": "Everyone is the same height: people's own heights are not carried",
-      "url": "https://github.com/ThyMrMan/fo3fnv-in-fo4/issues/1094",
-      "reward_usd": 0.0,
-      "age_hours": 2.3,
-      "repo_idle_days": 4,
-      "comments": 1
     },
     {
       "repo": "infokandiglaze-prog/elles-dansent",
@@ -228,27 +288,7 @@
       "title": "Clips : nouvelles cha\u00eenes \u00e0 valider \u2014 2027-01-01",
       "url": "https://github.com/infokandiglaze-prog/elles-dansent/issues/194",
       "reward_usd": 0.0,
-      "age_hours": 4.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "omacom/omarchy-plugin-marketplace",
-      "number": 20448,
-      "title": "[Plugin]: Bounty Board",
-      "url": "https://github.com/omacom/omarchy-plugin-marketplace/issues/20448",
-      "reward_usd": 0.0,
-      "age_hours": 8.0,
-      "repo_idle_days": 0,
-      "comments": 2
-    },
-    {
-      "repo": "flashierpeak/VIModLoader",
-      "number": 125,
-      "title": "(MOD) Chop Shop - Job",
-      "url": "https://github.com/flashierpeak/VIModLoader/issues/125",
-      "reward_usd": 0.0,
-      "age_hours": 11.9,
+      "age_hours": 11.0,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -258,8 +298,8 @@
       "title": "[Crust DeFAI bounty] DEFAI-06: Read-only DeFAI MCP and independent conformance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/816",
       "reward_usd": 0.0,
-      "age_hours": 142.4,
-      "repo_idle_days": 0,
+      "age_hours": 148.8,
+      "repo_idle_days": 1,
       "comments": 20
     },
     {
@@ -268,8 +308,8 @@
       "title": "[Crust DeFAI bounty] DEFAI-04: LP accounting and reward distribution (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/814",
       "reward_usd": 0.0,
-      "age_hours": 142.4,
-      "repo_idle_days": 0,
+      "age_hours": 148.8,
+      "repo_idle_days": 1,
       "comments": 20
     },
     {
@@ -278,8 +318,8 @@
       "title": "[Crust DeFAI bounty] DEFAI-03: Raydium and Orca farm discovery and provenance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/813",
       "reward_usd": 0.0,
-      "age_hours": 142.4,
-      "repo_idle_days": 0,
+      "age_hours": 148.8,
+      "repo_idle_days": 1,
       "comments": 20
     },
     {
@@ -288,7 +328,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $7.47274e+51] paraspell/xcm-tools#2915 \u2014 [",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 190.5,
+      "age_hours": 196.9,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -298,7 +338,7 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 212.4,
+      "age_hours": 218.7,
       "repo_idle_days": 2,
       "comments": 13
     }
