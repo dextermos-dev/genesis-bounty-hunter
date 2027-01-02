@@ -576,6 +576,9 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             "/.well-known/ai-catalog.json",
             "/.well-known/api-catalog",
             "/mcp/server-card",
+            "/.well-known/mcp",
+            "/ai.txt",
+            "/api/a2a",
             "/.well-known/oauth-authorization-server/mcp",
         ]:
             resp = client.get(path)

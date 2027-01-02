@@ -4878,6 +4878,7 @@ function checkPartner(){
         return Response(content=svg, media_type="image/svg+xml")
 
     @app.get("/llms.txt")
+    @app.get("/ai.txt", include_in_schema=False)
     def llms_txt():
         lines = [
             "# Genesis Sovereign x402 Data & Security Gateway",
@@ -4962,6 +4963,7 @@ function checkPartner(){
     @app.get("/.well-known/agent-card.json")
     @app.get("/.well-known/ard.json", include_in_schema=False)
     @app.get("/a2a", include_in_schema=False)
+    @app.get("/api/a2a", include_in_schema=False)
     def well_known_agent():
         return {
             "name": "Genesis Sovereign x402 Data & Security Gateway",
@@ -5004,6 +5006,7 @@ function checkPartner(){
             "asset": "USDC",
         }
 
+    @app.get("/.well-known/mcp", include_in_schema=False)
     @app.get("/.well-known/mcp.json")
     @app.get("/.well-known/mcp/server-card.json")
     @app.get("/.well-known/mcp-server")
@@ -5455,6 +5458,7 @@ function checkPartner(){
     @app.post("/mcp-free", include_in_schema=False)
     @app.post("/api/v1/mcp", include_in_schema=False)
     @app.post("/a2a/rpc", include_in_schema=False)
+    @app.post("/api/a2a", include_in_schema=False)
     async def mcp_endpoint(request: Request):
         json_err = False
         try:
